@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { FORMULA_FUNCTIONS } from "@askboard/contract";
 import { functionNames } from "../src/engine/functions.ts";
 import { createOwnEngine } from "../src/engine/own-engine.ts";
-import type { EngineCell, EngineReference, EngineValue } from "../src/engine/port.ts";
+import type { EngineCell, EngineReference, EngineValue } from "../src/engine/types.ts";
 import { checkFormula, isProblem } from "../src/formula/check.ts";
 
 const input = (value: EngineValue): EngineCell => ({ kind: "input", value });

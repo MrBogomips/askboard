@@ -116,7 +116,7 @@ Deferred by the PRD (§8.2) or the architecture (the spine's Deferred section):
 - Registering molecules for reuse (FR-16).
 - Exporting molecules and a molecule repository on GitHub (FR-17).
 - The full benchmark, with settings the user chooses (part of FR-32).
-- The Bun executable form, with its launcher and `askboard doctor` (AD-19). The plain JavaScript bundle on Node ships until AXFX admits the executable.
+- The Bun executable form, with its launcher and `askboard doctor` (AD-19, deferred; it needs AXFX NFR-1). The plain JavaScript bundle on Node ships.
 - Boards in the Claude Desktop Browser pane (NFR-8).
 
 Planned after 1.0.0 by the PO, with Claude Code the focus until then:

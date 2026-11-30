@@ -1,4 +1,4 @@
-// AskBoard's own restricted evaluator behind the `FormulaEngine` port (AD-13, formula spike row 1):
+// AskBoard's own restricted evaluator (AD-13, formula spike row 1):
 // its own parser (in the graph's formula check), a topological order, and the whitelisted
 // functions as code. No `eval` or other dynamic code. `load` orders and evaluates every cell;
 // `set` and `recalc` re-evaluate only the cells downstream of the changed inputs.
@@ -6,7 +6,7 @@
 import { MAX_SERIAL, MIN_SERIAL } from "../dates.ts";
 import { orderNodes } from "../order.ts";
 import { evaluateCell } from "./interpreter.ts";
-import type { EngineCell, EngineValue, FormulaEngine } from "./port.ts";
+import type { EngineCell, EngineValue } from "./types.ts";
 import { err } from "./values.ts";
 
 /** A date result out of range is an error here, so that cells that read it see the error. */
@@ -16,7 +16,7 @@ const inDateRange = (value: EngineValue, name: number): EngineValue => {
   return day >= MIN_SERIAL && day <= MAX_SERIAL ? value : err("value", name, "a date out of range");
 };
 
-class OwnEngine implements FormulaEngine {
+export class OwnEngine {
   #cells: readonly EngineCell[] = [];
   #values: EngineValue[] = [];
   #dependents: readonly (readonly number[])[] = [];
@@ -103,4 +103,4 @@ class OwnEngine implements FormulaEngine {
   }
 }
 
-export const createOwnEngine = (): FormulaEngine => new OwnEngine();
+export const createOwnEngine = (): OwnEngine => new OwnEngine();

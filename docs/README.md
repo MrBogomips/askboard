@@ -32,7 +32,7 @@ The change's `trace.md` records where each request landed. The UX spines were wr
 
 ## Still pending
 
-- **The Bun executable** (`SOLUTION-DESIGN.md` §11, entries 7 and 8). The OpenSpec change `spike-packaging` granted the licence exception in NFR-6 and the addendum on 2026-10-30, subject to the AXFX NFR-1 contract change; until that change is accepted, AskBoard ships the plain JavaScript bundle on Node (AD-19).
+- **The Bun executable** (`SOLUTION-DESIGN.md` §11, entries 7 and 8). The OpenSpec change `spike-packaging` granted the licence exception in NFR-6 and the addendum on 2026-10-30, subject to the AXFX NFR-1 contract change; AskBoard ships the plain JavaScript bundle on Node (AD-19), and the executable is deferred after 1.0.0 (spine, Deferred).
 - **A UX refresh.** Applying the requests settled three points that `ux-askboard-2026-10-27/EXPERIENCE.md` does not yet reflect, and a later UX update should bring it in line:
   - `editor` is read only from the user configuration, so a project-level value is ignored, and the settings panel shows it as ignored (AD-8, AD-14);
   - an ask may declare its `locale` separately from its language (FR-34, AD-7);
