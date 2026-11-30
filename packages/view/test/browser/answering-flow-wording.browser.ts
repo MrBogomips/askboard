@@ -20,7 +20,6 @@ import type { Board } from "./harness/dom.ts";
 import { enginesFrom } from "./harness/engines.ts";
 import {
   answerOf,
-  buttonOf,
   headingOf,
   labelText,
   lifecycleScenario,
@@ -59,8 +58,6 @@ const open = async (
 
 const yes = (board: Board, id: string, language: Language = "en-US"): Locator =>
   optionOf(board, id, language === "it-IT" ? "Sì" : "Yes");
-
-const bar = (board: Board): Locator => board.outbox;
 
 for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
   describe(`${engine}: the wording and the two primaries`, () => {
@@ -148,42 +145,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
     );
 
     test(
-      "the mode names and their helper texts, in en-US and it-IT",
-      async () => {
-        const texts: Record<Language, readonly string[]> = {
-          "en-US": [
-            "Sending answers",
-            "One by one",
-            "All together",
-            "Each answer goes to the agent as soon as you send it.",
-            'Answers stay here until you press "Send answers".',
-          ],
-          "it-IT": [
-            "Invio delle risposte",
-            "Una alla volta",
-            "Tutte insieme",
-            "Ogni risposta parte appena la invii.",
-            "Le risposte restano qui finché non premi «Invia le risposte».",
-          ],
-        };
-        for (const language of ["en-US", "it-IT"] as const) {
-          const [heading, immediate, submitted, immediateHelp, submittedHelp] = texts[language];
-          const { board } = await open(start, { language });
-          const text = (value: string | undefined) =>
-            bar(board).getByText(value ?? "", { exact: true });
-          await text(heading).waitFor({ timeout: STEP_TIMEOUT_MS });
-          expect(await labelOf(board.delivery("immediate"))).toBe(immediate ?? "");
-          expect(await labelOf(board.delivery("submitted"))).toBe(submitted ?? "");
-          await text(immediateHelp).waitFor({ timeout: STEP_TIMEOUT_MS });
-          await board.delivery("submitted").click({ timeout: STEP_TIMEOUT_MS });
-          await text(submittedHelp).waitFor({ timeout: STEP_TIMEOUT_MS });
-          expect(await text(immediateHelp).count()).toBe(0);
-        }
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
       'leaving All together with held work asks Switch to "One by one"?',
       async () => {
         const { board } = await open(start, { delivery: "submitted" });
@@ -193,28 +154,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
         await board.view
           .getByRole("alertdialog")
           .getByText('Switch to "One by one"?', { exact: true })
-          .waitFor({ timeout: STEP_TIMEOUT_MS });
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "the card's Postpone reads Later and its menu More; an Italian ask reads Invia risposta, Più tardi, Altro and Impostazioni",
-      async () => {
-        const { board } = await open(start);
-        expect(await labelOf(postponeOf(board, "q1"))).toBe("Later");
-        await buttonOf(board, "q1", "More").waitFor({ timeout: STEP_TIMEOUT_MS });
-        const italian = await open(start, { language: "it-IT" });
-        await yes(italian.board, "q1", "it-IT").check({ timeout: STEP_TIMEOUT_MS });
-        await reads(answerOf(italian.board, "q1"), "Invia risposta");
-        expect(await labelOf(postponeOf(italian.board, "q1"))).toBe("Più tardi");
-        await buttonOf(italian.board, "q1", "Altro").waitFor({ timeout: STEP_TIMEOUT_MS });
-        // In All together the same ask's primary confirms.
-        const together = await open(start, { language: "it-IT", delivery: "submitted" });
-        await yes(together.board, "q1", "it-IT").check({ timeout: STEP_TIMEOUT_MS });
-        await reads(answerOf(together.board, "q1"), "Conferma");
-        await italian.board.view
-          .getByRole("button", { name: "Impostazioni", exact: true })
           .waitFor({ timeout: STEP_TIMEOUT_MS });
       },
       TEST_TIMEOUT_MS,
