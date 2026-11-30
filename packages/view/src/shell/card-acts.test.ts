@@ -35,6 +35,7 @@ import {
   reloadQuestion,
   selectRecommendedOption,
   sendFollowUp,
+  sendSubmit,
   startRevision,
   withDerived,
 } from "./card-acts.ts";
@@ -247,6 +248,20 @@ describe("the status messages of Answer (answering-flow-fixes, design decision 4
     draft.set("payment", ["Stripe"]);
     answer(payment, context);
     answer(payment, context);
+    expect(log).toHaveLength(1);
+  });
+
+  test("Submit says how many answers it sent, once the board page says it started, and nothing for a postpone alone", async () => {
+    const { log, context } = heard("submitted");
+    const when = "2026-11-15T10:00:00Z";
+    const answerOf = (itemId: string) => ({ type: "answer", itemId, rev: 1, when, choice: ["A"] });
+    const postponeOf = (itemId: string) => ({ type: "postpone", itemId, rev: 1 });
+    sendSubmit(context, [answerOf("payment"), postponeOf("database"), answerOf("region")] as never);
+    expect(log).toEqual([]);
+    await Bun.sleep(0);
+    expect(log).toEqual([{ key: "status.submitted", params: { count: 2 } }]);
+    sendSubmit(context, [postponeOf("database")] as never);
+    await Bun.sleep(0);
     expect(log).toHaveLength(1);
   });
 
