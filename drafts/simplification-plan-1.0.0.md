@@ -51,14 +51,28 @@ Steps 1, 3 and 7 start together; the others follow in order, because each rewrit
 
 ## Status
 
+Run closed on 2026-11-30. Against `main`: 401 files changed, 1,546 lines added, 2,245 removed. Most of the removal is tooling and workflows (1,232 lines); production source is nearly unchanged in size, because the executable form had no code and the three folded packages moved rather than shrank.
+
 | # | State | Pull request | Notes |
 |---|---|---|---|
 | 0 | done | | |
 | 1 | done | #277 | |
-| 2 | done | #281 | Chromium train green on the branch; the release gate is Chromium full too |
-| 3 | done | #279 | Issue #278 asks about Tree, Gantt and Table |
-| 4 | 4a done | #282 | No executable-form code existed; 4b (Codex interop and the specs that state the old CI matrix) pending |
-| 5 | pending | | |
-| 6 | pending | | |
-| 7 | done | #283 | Plain questions on one model only; rich questions and two models left, see #132 |
-| 8 | pending | | |
+| 2 | done | #281 | E2E jobs: nightly 22 to 9, weekly 19 to 5, release about 31 to 9. The release gate is Chromium full too |
+| 3 | done | #279 | #278 asks whether Tree, Gantt and Table stay editable |
+| 4 | done | #282, #286 | No executable-form code existed (documents only). The harness's Codex port is gone: 856 lines |
+| 5 | done | #291 | Little was dead: 436 lines of source and workflow, 189 of tests. #290 lists the live tools for the PO's decision |
+| 6 | done | #288 | Ten packages to seven; AD-1's rules kept as folder rules |
+| 7 | done | #283 | Plain questions on one model only: AskBoard costs 7.6 times AskUserQuestion per 100 questions. Rich questions and two models are left, see #132 |
+| 8 | done | | The pull request `simplify` to `main` |
+
+## Left to the PO
+
+- Merge or drop the pull request `simplify` to `main`. It closes #280, #284, #285 and #289.
+- #278: do Tree, Gantt and Table stay editable?
+- #290: which build and check tools to keep.
+- #287: moving browser cases to unit tests would save 10-14% of the browser lines, not more.
+- #132: the benchmark on rich questions, and on the two other models (a run the session's permission check refused).
+- Eleven `source:e2e` Issues fail only on Firefox or WebKit in files outside the smoke set; they can no longer be observed and wait to be closed: #244, #207, #206, #205, #204, #201, #200, #174, #145, #144, #192.
+- The unit tests are load-sensitive: under a busy machine `check:agent` failed on a different timing test at each run (#219 is one of them); CI was green.
+- The browser suites still start the session process on Bun while conformance runs on Node.
+- `openspec/specs/view-and-widgets/spec.md` line 2814 still names WebKit in a rendering-time requirement.
