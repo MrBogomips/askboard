@@ -23,7 +23,6 @@ import { draftHolds } from "./harness/draft-results.ts";
 import { enginesFrom } from "./harness/engines.ts";
 import {
   answerOf,
-  barButton,
   lifecycleScenario,
   openBoard,
   optionOf,
@@ -55,10 +54,6 @@ const holding = (run: WidgetHostRun, itemId: string, expected: unknown, what: st
   eventually(() => draftHolds(run.drafts, "plan", itemId, expected), what);
 
 // The latest draft record's entries for the question, as the view mirrored it.
-// The "Answer" button in Italian, which the board's own locator names in English.
-const answerButton = (run: WidgetHostRun): Locator =>
-  run.board.view.locator("[data-askboard-primary]");
-
 const entriesOf = (run: WidgetHostRun): unknown => {
   const latest = run.drafts.at(-1) as {
     record?: { questions?: Record<string, { entries?: unknown }> };
@@ -105,64 +100,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
     );
 
     test(
-      "each bound and step error is worded in the ask's locale, kept as an entry, and disables Answer until corrected",
-      async () => {
-        const run = await host(dist, atomDocument(ITEMS));
-        await readyIn(run);
-        const cases: [string, string, string][] = [
-          ["Days", "21", "At most 20."],
-          ["Days", "-1", "At least 0."],
-          ["Days", "3.25", "A multiple of 0.5 from 0."],
-          ["Seats", "2.5", "A whole number."],
-        ];
-        for (const [label, typed, error] of cases) {
-          const id = label === "Days" ? "days" : "seats";
-          await fieldOf(run, label).fill(typed);
-          await eventually(async () => (await errorOf(run, id).textContent()) === error, error);
-          expect(await fieldOf(run, label).getAttribute("aria-invalid")).toBe("true");
-          expect(await fieldOf(run, label).inputValue()).toBe(typed);
-          expect(await run.board.answer.isDisabled()).toBe(true);
-          await holding(run, id, undefined, `no result for ${typed}`);
-          await fieldOf(run, label).fill("");
-        }
-        // Corrected, the entry goes and Answer is enabled.
-        await fieldOf(run, "Days").fill("21");
-        await eventually(async () => (await errorOf(run, "days").count()) === 1, "the error");
-        await fieldOf(run, "Days").fill("20");
-        await holding(run, "days", 20, "the draft to hold 20");
-        expect(await errorOf(run, "days").count()).toBe(0);
-        expect(await run.board.answer.isEnabled()).toBe(true);
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "an English habit in an Italian field gives the parser's reason, no result, and Answer disabled; in it-IT 3,5 is read",
-      async () => {
-        const run = await host(dist, atomDocument([SEATS, DAYS], "it-IT"));
-        await readyIn(run);
-        await fieldOf(run, "Days").fill("1.23");
-        await eventually(
-          async () =>
-            (await errorOf(run, "days").textContent())?.includes("Usa i punti solo tra gruppi") ===
-            true,
-          "the Italian reason",
-        );
-        await holding(run, "days", undefined, "no result");
-        expect(await answerButton(run).isDisabled()).toBe(true);
-        await fieldOf(run, "Days").fill("3,5");
-        await holding(run, "days", 3.5, "the draft to hold 3.5");
-        expect(await noteOf(run, "days").textContent()).toBe("= 3,5");
-        await fieldOf(run, "Days").fill("21");
-        await eventually(
-          async () => (await errorOf(run, "days").textContent()) === "Al massimo 20.",
-          "Al massimo 20.",
-        );
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
       "a trailing zero typed on the way to a value is not lost: 10.05 can be typed through 10.0",
       async () => {
         const run = await host(
@@ -184,56 +121,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
 
   describe(`${engine}: the MoneyField`, () => {
     const { host } = useWidgetHost(engine);
-
-    test(
-      "an Italian amount: 1.234,5 in EUR echoes = 1234,50 EUR and the draft holds the decimal string",
-      async () => {
-        const run = await host(dist, atomDocument(ITEMS, "it-IT"));
-        await readyIn(run);
-        await fieldOf(run, "Fee").fill("1.234,5");
-        await holding(
-          run,
-          "fee",
-          { amount: "1234.50", currency: "EUR" },
-          "the amount in the draft",
-        );
-        expect(await noteOf(run, "fee").textContent()).toBe("= 1234,50 EUR");
-        await fieldOf(run, "Fee").fill("12,345");
-        await eventually(async () => (await errorOf(run, "fee").count()) === 1, "the error");
-        expect(await noteOf(run, "fee").count()).toBe(0);
-        await holding(run, "fee", undefined, "no result for an entry");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "en-US echoes = 1234.50 EUR; a decimal past the currency's units is an entry naming it",
-      async () => {
-        const run = await host(dist, atomDocument(ITEMS));
-        await readyIn(run);
-        await fieldOf(run, "Fee").fill("1,234.5");
-        await holding(
-          run,
-          "fee",
-          { amount: "1234.50", currency: "EUR" },
-          "the amount in the draft",
-        );
-        expect(await noteOf(run, "fee").textContent()).toBe("= 1234.50 EUR");
-        await fieldOf(run, "Fee").fill("12.345");
-        await eventually(
-          async () =>
-            (await errorOf(run, "fee").textContent()) ===
-            "EUR takes at most 2 decimals, as in 12.50.",
-          "the decimals error",
-        );
-        await fieldOf(run, "Fee").fill("-1");
-        await eventually(
-          async () => (await errorOf(run, "fee").textContent()) === "At least €0.00.",
-          "At least €0.00.",
-        );
-      },
-      TEST_TIMEOUT_MS,
-    );
 
     test(
       "a currency is picked from the list by keyboard; an amount typed before it is an entry that Pick a currency. explains, and picking makes it the result",

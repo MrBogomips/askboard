@@ -53,6 +53,20 @@ describe("reading an amount", () => {
     });
   });
 
+  test("a third decimal is an entry in each locale, whatever the thousands mark would make of it", () => {
+    expect(readMoney("12,345", "EUR", EUR, "it-IT", "it-IT")).toEqual({
+      kind: "entry",
+      error: "EUR ammette al massimo 2 decimali, come in 12,50.",
+      echo: undefined,
+    });
+  });
+
+  test("a negative amount under a minimum of 0 is an entry with the bound and its echo", () => {
+    expect(
+      readMoney("-1", "EUR", { label: "Fee", currency: "EUR", min: "0" }, "en-US", "en-US"),
+    ).toEqual({ kind: "entry", error: "At least €0.00.", echo: "= -1.00 EUR" });
+  });
+
   test("the number entry's refusals are the amount's: an English habit in Italian", () => {
     const reading = readMoney("1.23", "EUR", EUR, "it-IT", "it-IT");
     expect(reading.kind === "entry" && reading.error).toContain("Usa i punti solo tra gruppi");
