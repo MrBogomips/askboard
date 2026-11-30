@@ -4066,13 +4066,13 @@ Each time bound this spec states for the view or a widget (LaTeX, Markdown, the 
 
 #### Scenario: The Markdown test machine
 - **WHEN** the Markdown bounded work requirement names "the test machine"
-- **THEN** it means the perf pass, on the CI runner of the nightly or weekly run with that runner's factor, or on a developer's machine running `bun run test:e2e`
+- **THEN** it means the perf pass, on the CI runner of the nightly run with that runner's factor, or on a developer's machine running `bun run test:e2e`
 
 ### Requirement: Timed bounds on a hosted runner
 On a GitHub-hosted runner the perf pass SHALL judge each bound against its stated value times the factor of the runner's operating system: 2 on Linux, 3 on macOS. Each judgement SHALL print the stated value, the factor and the bound applied, beside the three figures. Anywhere else the factor SHALL be 1. A runner name the pass does not know SHALL fail the pass before it measures anything (NFR-7, NFR-12).
 
 #### Scenario: A Table edit on the macOS runner
-- **WHEN** the weekly run measures the worst form's cell edit in Chromium on the macOS runner at 398, 214 and 177 ms against the 100 ms gate
+- **WHEN** the perf pass measures the worst form's cell edit in Chromium on a macOS runner at 398, 214 and 177 ms against the 100 ms gate
 - **THEN** the gate holds on the median, 214 ms, against the applied bound of 300 ms, and the line shows the three figures, the gate 100, the factor 3 and the bound 300
 
 #### Scenario: A gross regression on the Linux runner
