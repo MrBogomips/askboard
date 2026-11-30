@@ -4,23 +4,17 @@ import { join } from "node:path";
 import { TOOL_DEFINITIONS } from "@askboard/contract";
 
 // The workspace layout of design decision 2, from the spine's layer table.
-const PACKAGES = [
-  "bench",
-  "compute",
-  "contract",
-  "core",
-  "hooks",
-  "mod",
-  "molecules",
-  "server",
-  "view",
-  "widgets",
-];
+const PACKAGES = ["bench", "compute", "contract", "mod", "server", "view", "widgets"];
+// The server's folders: its six units and the three packages folded into it (fold-single-consumer-packages).
+const FOLDED = ["core", "hooks", "molecules"];
 const SERVER_UNITS = [
   "board-host",
+  "core",
   "excerpts",
+  "hooks",
   "mcp-tools",
   "molecule-source",
+  "molecules",
   "notifier",
   "snapshot",
 ];
@@ -48,6 +42,7 @@ const configPaths = [
   "tsconfig.base.json",
   "tsconfig.test.json",
   ...PACKAGES.map((name) => join("packages", name, "tsconfig.json")),
+  join("packages", "server", "tsconfig.core.json"),
 ];
 const subdirectories = (path: string) =>
   readdirSync(path, { withFileTypes: true })
@@ -56,7 +51,7 @@ const subdirectories = (path: string) =>
     .sort();
 
 describe("workspace layout", () => {
-  test("packages/ holds exactly the ten packages", () => {
+  test("packages/ holds exactly the seven packages", () => {
     expect(subdirectories(join(root, "packages"))).toEqual(PACKAGES);
   });
 
@@ -78,6 +73,11 @@ describe("workspace layout", () => {
     },
   );
 
+  test.each(FOLDED)("%s is a folder of the server with an index entry", (name) => {
+    expect(existsSync(join(packageDir("server"), "src", name, "index.ts"))).toBe(true);
+    expect(existsSync(join(packageDir(name)))).toBe(false);
+  });
+
   test("view exports ./assemble, ./catalog, ./icons, ./markdown and ./strings besides its root entry", async () => {
     const manifest = await readJson(join(packageDir("view"), "package.json"));
     expect(Object.keys(manifest.exports).sort()).toEqual([
@@ -90,7 +90,7 @@ describe("workspace layout", () => {
     ]);
   });
 
-  test("server holds the six server unit folders", () => {
+  test("server holds the nine unit folders", () => {
     expect(subdirectories(join(packageDir("server"), "src"))).toEqual(SERVER_UNITS);
   });
 
@@ -176,10 +176,15 @@ describe("workspace layout", () => {
   // Design decision 3 and AD-1: no DOM, Node or Bun types in core and compute; nor in mod, which
   // reaches the machine only through the mod API (push delivery, design decision 7). Each states
   // its libraries and types itself, so a change to the base configuration cannot add any.
+  // core is a folder of the server, with a configuration of its own beside the server's.
+  const isolatedConfig = (name: string) =>
+    name === "core"
+      ? join("packages", "server", "tsconfig.core.json")
+      : join("packages", name, "tsconfig.json");
   test.each(["core", "compute", "mod"])(
     "%s compiles with ECMAScript libraries and no types",
     async (name) => {
-      const own = (await readConfig(join("packages", name, "tsconfig.json"))).compilerOptions ?? {};
+      const own = (await readConfig(isolatedConfig(name))).compilerOptions ?? {};
       const lib = own.lib as string[] | undefined;
       expect(lib).toBeArray();
       expect((lib ?? []).every((entry) => /^es/i.test(entry))).toBe(true);

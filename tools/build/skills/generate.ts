@@ -16,7 +16,7 @@ import {
   type WidgetType,
 } from "@askboard/contract";
 import { lifecycleCollectResult } from "@askboard/contract/fixtures";
-import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/server/molecules";
 import { type ExampleBody, exampleBlock } from "./blocks.ts";
 import { catalogueText, itemIndex } from "./catalogue.ts";
 import { contractSchemaResolver, type Schema } from "./fields.ts";

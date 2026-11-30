@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { type AgentRecord, LOCAL_API_VERSION } from "@askboard/contract";
-import type { Origin } from "@askboard/core";
 import type { OriginOf } from "../../../src/board-host/local-api/origin.ts";
 import { RecordTable } from "../../../src/board-host/local-api/records.ts";
+import type { Origin } from "../../../src/core/index.ts";
 
 // The mod's teammate reports in the record table (task 18.2; board-host spec, Telling a teammate;
 // design decision 4, Origin, plan B): per agent ID, the teammate name a report gave. A report

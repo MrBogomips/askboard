@@ -1,6 +1,6 @@
 ---
 name: askboard-delivery
-description: Runs an AskBoard OpenSpec change end to end with the project's agents, from its GitHub Issue to the pull request that closes it - design with askboard-architect, one askboard-implementer running the task groups in sequence and committing each, then the rebase, the whole check once, one pre-PR review with askboard-spec-reviewer and askboard-security-reviewer, one fix round, and CI's smoke as the e2e gate; also the e2e train on main and its stabilisation change. Use it whenever you propose, apply, implement, continue, resume, review, re-review, fix review findings of, rebase or prepare the pull request of an AskBoard change, dispatch or triage an e2e train, in attended or unattended runs, and whenever /openspec-apply-change's guidance points here. Not for questions, small fixes committed directly on main, or work outside OpenSpec changes.
+description: Runs an AskBoard OpenSpec change end to end with the project's agents, from its GitHub Issue to the pull request that closes it - design with askboard-architect, one askboard-implementer running the task groups in sequence and committing each, then the rebase, the whole check once, one pre-PR review with askboard-spec-reviewer and askboard-security-reviewer, one fix round, and CI's smoke as the e2e gate; also the e2e train on main and its stabilisation change. Use it whenever you propose, apply, implement, continue, resume, review, re-review, fix review findings of, rebase or prepare the pull request of an AskBoard change, dispatch or triage an e2e train, in attended or unattended runs, and whenever /openspec-apply-change's guidance points here. Not for questions or small fixes committed directly on main; it also holds the small-change lane (no OpenSpec change under 150 source lines).
 ---
 
 # Delivering an AskBoard change with the project's agents
@@ -43,6 +43,14 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
 
 ## 3. Flow
 
+0. **Lane.** The session that picks up the Issue decides, from the Issue's content, between the
+   small-change lane and an OpenSpec change (AGENTS.md, Small-change lane). A change that adds under
+   150 source lines (`packages/*/src`, tests not counted) and alters no requirement, AD or contract
+   schema takes the lane: no architect, no OpenSpec change, no as-built note; the implementer works
+   tests first from the Issue, `askboard-spec-reviewer` reviews the diff as a plain code reviewer
+   (`askboard-security-reviewer` only on the paths of step 4.3), one fix round, one pull request that
+   says `Closes #n` and names the lane. If it exceeds the limit or alters a requirement, it becomes
+   an OpenSpec change: continue with step 1. The steps below are those of an OpenSpec change.
 0. **Triage.** A question, a typo or a configuration fix is not delivery work: answer it, or commit
    it directly on `main` as AGENTS.md allows. For a change, find its Issue, or open one after the
    duplicate search (the `askboard-backlog` skill); a change with no Issue is the exception, and its report
@@ -52,7 +60,7 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
    Working Policy).
 2. **Design.** `askboard-architect` proposes the change, or revises it, given the Issue numbers; the
    proposal cites `Issue: #n`. The artifacts keep the limits of `openspec/config.yaml` (about 30
-   tasks, one line each; a larger change is split into stacked changes). Once the change exists,
+   tasks, one line each with no prose under it, context in design.md; a larger change is split into stacked changes). Once the change exists,
    comment on each Issue with the change id and the branch, and add `in-change`. The architect's
    open questions for the PO go on the Issue as a comment with `needs-po`, or as their own
    `type:question` Issue when separate; wait for the PO's answers and the proposal's approval before
@@ -79,15 +87,17 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
       (section 4) replace it.
    3. Pre-PR review, merge base to head: `askboard-spec-reviewer` at medium. Add
       `askboard-security-reviewer` at high, in parallel, only when the diff touches
-      `packages/server/src/board-host/` (with `local-api/`), `packages/hooks`, `packages/mod`, the
+      `packages/server/src/board-host/` (with `local-api/`), `packages/server/src/hooks/`, `packages/mod`, the
       contract's schemas or validators, the view's sandbox or page policy, the file system or the
       network.
    4. One fix round (`askboard-review-protocol`, section 6): the implementer fixes the findings tests
       first, and the same reviewer re-reviews only the M and H findings. An L finding is not
       re-reviewed: it is fixed in the round, accepted in the as-built note, or deferred to an Issue.
       An M or H finding still open after the re-review goes to the PO, with its Issue.
-   5. The kaizen retrospective of the development workflow, then the pull request. Its body says
-      `Closes #n`, or `Refs #n` when the Issue spans several changes (the last one says `Closes`).
+   5. The kaizen retrospective of the development workflow. Then, once the review is clean:
+      `/openspec-sync-specs` and `/openspec-archive-change` (section 5), committed as the last
+      commit of the change. Then the pull request, whose body says `Closes #n`, or `Refs #n` when
+      the Issue spans several changes (the last one says `Closes`), and names the lane.
    6. The e2e gate is CI's smoke run on the pull request, informative: read its conclusion with
       `gh pr checks <n>`, never its log, and report it. A change that alters the runner, the browser
       harness or a widget's rendering also asks for a train on its branch before merge:
@@ -97,15 +107,17 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
       `main` (both digests). A failure only on the branch is new: fix it in the change, or file it
       (`source:e2e`) and get the PO's yes to defer it. Merge only when no new failure is untriaged.
       Failures that `main` already has never block it.
-5. **Before `/openspec-archive-change`:** the pull request is merged; every Verify task is ticked or its reason
-   recorded; the change's as-built note `docs/as-built/<change-id>.md`, written once at the end of
-   the change, describes it as built (the change never edits AGENTS.md for its own record, and the
-   archive does not touch it); the PRD, spine and UX documents carry the updates the change states.
-   The archive pull request says `Refs #n` and never reopens the Issue.
+5. **Sync and archive, in the same pull request:** the last commit of the change, after the review is
+   clean and before the pull request is opened or marked ready. Before it: every Verify task is ticked
+   or its reason recorded; the change's as-built note `docs/as-built/<change-id>.md`, written once at
+   the end of the change, describes it as built (the change never edits AGENTS.md for its own
+   record, and the archive does not touch it); the PRD, spine and UX documents carry the updates the
+   change states. There is no second archive pull request; a pull request closed unmerged takes its
+   archive with it.
 
 ## 4. The e2e train
 
-- The full three-engine suite runs on CI, never inside a change: `e2e.yml`'s nightly cadence on
+- The full Chromium suite runs on CI, never inside a change: `e2e.yml`'s nightly cadence on
   `main`, every night or dispatched after a batch of merges
   (`gh workflow run e2e.yml --ref main -f cadence=nightly`).
 - Read the run's digest, never its log: each browser job prints it and adds it to the job summary,

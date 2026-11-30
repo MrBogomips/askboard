@@ -16,13 +16,13 @@
 // the origin row's project.
 
 import { randomBytes } from "node:crypto";
-import { AskCore, type Clock, type MoleculeSource, type SourceFiles } from "@askboard/core";
 import type { Transport } from "@modelcontextprotocol/server";
 import type { EditorCommand } from "./board-host/editor.ts";
 import type { BoardHostOptions, ParentArgv } from "./board-host/index.ts";
 import { createBoardHost } from "./board-host/index.ts";
 import { systemClock } from "./clock.ts";
 import { configFiles } from "./config-files.ts";
+import { AskCore, type Clock, type MoleculeSource, type SourceFiles } from "./core/index.ts";
 import { createSourceFiles } from "./excerpts/index.ts";
 import { systemIdentity } from "./identity.ts";
 import {

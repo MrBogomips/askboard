@@ -6,7 +6,7 @@ Packaging is how Claude Code loads AskBoard as one plugin and starts its session
 ## Requirements
 
 ### Requirement: The plugin and its server entry
-The repository SHALL load as a Claude Code plugin named `askboard` that declares one stdio MCP server named `askboard`. The server entry SHALL run `scripts/askboard` through `sh`, which runs the built bundle on Node with no launcher or download, until AD-22's launcher and AD-19's executable replace it. Its `env` SHALL pass `CLAUDE_PROJECT_DIR`, and it SHALL set no per-server timeout below `collect`'s longest wait (Consistency Conventions, MCP names and plugin server entry).
+The repository SHALL load as a Claude Code plugin named `askboard` that declares one stdio MCP server named `askboard`. The server entry SHALL run `scripts/askboard` through `sh`, which runs the built bundle on Node with no download (AD-19). Its `env` SHALL pass `CLAUDE_PROJECT_DIR`, and it SHALL set no per-server timeout below `collect`'s longest wait (Consistency Conventions, MCP names and plugin server entry).
 
 #### Scenario: Loading the plugin from a checkout
 - **WHEN** Claude Code starts with `--plugin-dir` pointing at a built checkout, with Node 24.22.1 or later on `PATH`
@@ -16,15 +16,8 @@ The repository SHALL load as a Claude Code plugin named `askboard` that declares
 - **WHEN** `.claude-plugin/plugin.json` is read
 - **THEN** the server `askboard` has the command `sh` and the single argument `${CLAUDE_PLUGIN_ROOT}/scripts/askboard`, and names neither `bun` nor the bundle
 
-### Requirement: One bundle on Bun and Node
-The session process SHALL build as one plain JavaScript bundle that runs on Bun and on Node 24.22.1 or later, using no Bun-only API (AD-19). It is the form AskBoard ships on Node until AXFX NFR-1 admits the Bun executable, and the bundle every release publishes beside the executable (AD-19).
-
-#### Scenario: The same bundle on both runtimes
-- **WHEN** the conformance suite runs the built bundle on Bun and on Node 24
-- **THEN** it passes on both
-
 ### Requirement: The hooks file
-The plugin SHALL carry `hooks/hooks.json`, declaring the `PreToolUse` hooks on AskBoard's tools and on AskUserQuestion, the `PostToolUse` hook on `ask` and the `SubagentStop` hook, each with a 5 s timeout, and the mod as the plugin's hooks module. Each hook SHALL run the start script in hook mode, `sh "${CLAUDE_PLUGIN_ROOT}/scripts/askboard" hook <event>`; E11's launcher replaces that command (AD-19).
+The plugin SHALL carry `hooks/hooks.json`, declaring the `PreToolUse` hooks on AskBoard's tools and on AskUserQuestion, the `PostToolUse` hook on `ask` and the `SubagentStop` hook, each with a 5 s timeout, and the mod as the plugin's hooks module. Each hook SHALL run the start script in hook mode, `sh "${CLAUDE_PLUGIN_ROOT}/scripts/askboard" hook <event>` (AD-19).
 
 #### Scenario: The plugin validates
 - **WHEN** `claude plugin validate` runs on a built checkout
@@ -172,20 +165,6 @@ A release SHALL run only from a manual dispatch on `main`. Before publishing it 
 - **WHEN** the workflow is dispatched and the tag `v<version>` exists
 - **THEN** it fails before building, naming the tag, and pushes nothing
 
-### Requirement: The release gate runs the end-to-end suites
-Before publishing, a release SHALL fail when the browser suite or the conformance suite fails on macOS in the weekly cadence's set of files (NFR-7, AD-1).
-
-#### Scenario: A browser test fails on macOS
-- **WHEN** the workflow is dispatched and one browser test of the weekly set fails on macOS in WebKit
-- **THEN** publishing does not run, and nothing is pushed or released
-
-### Requirement: An engine left out of the release gate
-The release gate MAY leave out one browser engine on macOS only while open Issues track that engine's failures there, and the workflow SHALL name those Issues where it leaves the engine out. That engine SHALL still run the smoke set on Linux in the gate (NFR-7).
-
-#### Scenario: An engine left out while its failures are tracked
-- **WHEN** the workflow is dispatched while open Issues track Firefox's failures on macOS, and the workflow names them where it leaves Firefox out
-- **THEN** the gate runs the weekly set in Chromium and WebKit only, runs the smoke set in Firefox on Linux, and the nightly and weekly cadences still run Firefox
-
 ### Requirement: The release publishes its own build
 The publishing job SHALL publish only the artifact its own build job produced, read by that artifact's ID (AD-19).
 
@@ -199,3 +178,21 @@ The release tree SHALL carry the licence notices of every third-party package bu
 #### Scenario: The bundle's packages each have a notice
 - **WHEN** the tree is assembled
 - **THEN** its notices file names every third-party package of the bundle's inputs with its licence text, and no package outside them
+
+### Requirement: One bundle on Node
+The session process SHALL build as one plain JavaScript bundle that runs on Node 24.22.1 or later, using no Bun-only API (AD-19). It is the form AskBoard ships, on Node.
+
+#### Scenario: The bundle on Node
+- **WHEN** the conformance suite runs the built bundle on Node 24
+- **THEN** it passes in each of AD-1's three configurations
+
+### Requirement: The release gate waits for Chromium and Node conformance
+Before publishing, a release SHALL fail when the browser suite fails in Chromium on Linux in the nightly cadence's set of files, or the conformance suite fails on Node 24 (NFR-7, AD-1). Firefox and WebKit are not part of the gate.
+
+#### Scenario: A browser test fails in Chromium
+- **WHEN** the workflow is dispatched and one browser test of the nightly set fails in Chromium
+- **THEN** publishing does not run, and nothing is pushed or released
+
+#### Scenario: A test fails in Firefox or WebKit only
+- **WHEN** a smoke test fails in Firefox or WebKit in the weekly run
+- **THEN** the run is red and informative, and the release is not blocked

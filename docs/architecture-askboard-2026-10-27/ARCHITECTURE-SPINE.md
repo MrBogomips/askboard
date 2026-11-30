@@ -63,11 +63,11 @@ The units below are the first-version building units. In the OpenSpec solution p
 | Layer | Units | Lives in |
 | --- | --- | --- |
 | Shared language | `contract` | `packages/contract/` |
-| Domain core | `ask-core`, `compute` (runtime-neutral) | `packages/core/`, `packages/compute/` |
-| Driving adapters (agent side) | `mcp-tools`, `mod`, `hooks`, `skills` | `packages/server/`, `packages/mod/`, `packages/hooks/`, `skills/`, `agents/` |
+| Domain core | `ask-core`, `compute` (runtime-neutral) | `packages/server/src/core/`, `packages/compute/` |
+| Driving adapters (agent side) | `mcp-tools`, `mod`, `hooks`, `skills` | `packages/server/`, `packages/mod/`, `packages/server/src/hooks/`, `skills/`, `agents/` |
 | Driven adapters (outside world) | `board-host`, `excerpts`, `molecule-source`, `snapshot`, `notifier` | `packages/server/` |
 | View (browser, sandboxed) | `view`, `widgets` | `packages/view/`, `packages/widgets/` |
-| Data | `molecules` (ready-made molecules in the input format) | `packages/molecules/` |
+| Data | `molecules` (ready-made molecules in the input format) | `packages/server/src/molecules/` |
 | Tooling | `bench`, `packaging` | `packages/bench/`, `.claude-plugin/`, `scripts/` |
 
 ## Invariants & Rules
@@ -110,7 +110,7 @@ flowchart BT
   bench -.->|"MCP + browser"| mcp
 ```
 
-Solid arrows are code imports, from dependent to dependency. Dotted arrows are run-time calls by out-of-process clients that import no server code.
+`ask-core`, `hooks` and `molecules` have one consumer, the session process, so they are folders of `packages/server/src` (`core/`, `hooks/`, `molecules/`) and not packages of their own: seven packages in all (fold-single-consumer-packages). Solid arrows are code imports, from dependent to dependency. Dotted arrows are run-time calls by out-of-process clients that import no server code.
 
 ### AD-1 — Hexagonal core, contract as the only shared language [ADOPTED]
 
@@ -120,9 +120,10 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
   - **Imports (code):**
     - `ask-core` imports only `contract` and `compute`.
     - Every adapter imports `ask-core` ports and `contract`, never another adapter.
-    - The session process entry point (`packages/server/src/main.ts`, with the files beside it outside the server unit folders) composes the units: it may import `ask-core`, `contract`, every server unit and `hooks`, whose hook mode (`askboard hook <event>`) and local API client run from the same executable (AD-19), and no unit imports it.
+    - The session process entry point (`packages/server/src/main.ts`, with the files beside it outside the server unit folders) composes the units: it may import `ask-core`, `contract`, every server unit and `hooks`, whose hook mode (`askboard hook <event>`) and local API client run from the same bundle (AD-19), and no unit imports it.
     - `view` imports only `contract` and `compute`. `widgets` imports only `contract`, `compute`, `view`'s `CatalogRenderer` port, `view`'s Markdown renderer and `view`'s icon module, each provided at run time by one chunk (AD-9). A server unit imports `view` only for `assemble` (AD-9).
     - `compute` and `ask-core` use no DOM, Node-only or Bun-only API.
+    - The folders `core/` (`ask-core`), `hooks/` and `molecules/` of `packages/server/src` keep the boundaries they had as packages: `core/` imports only `contract` and `compute`, `hooks/` and `molecules/` only `contract`, and the rest of the server (and the tests outside their folders) reaches a folder by a relative path to its `index.ts`, never to a file inside it. `core/` compiles alone under `packages/server/tsconfig.core.json`, with no DOM, Node or Bun types.
     - CI fails on any import that crosses the dependency diagram.
   - **Run time:** `mod`, `hooks` and `bench` are out-of-process clients. They talk to the session process only through schemas in `contract` (AD-7).
   - **Degradation:** CI runs the conformance suite three times: with the mod and the hooks, with the mod disabled, and with the hooks disabled.
@@ -135,7 +136,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
   - **Identity:**
     - The stdio MCP server that Claude Code starts for a session (the **session process**) is the only AskBoard runtime for that session. It hosts `ask-core` and serves that session's boards.
     - Every session process has its own `epoch`. Ask IDs are scoped to it, and FR-5's no-reuse rule holds within it.
-  - **What session processes share:** files under `.askboard/`, the user configuration folder, the session-file folder, the executable cache and the port range (AD-14, AD-22). On a port collision, a session process tries the next port in the range.
+  - **What session processes share:** files under `.askboard/`, the user configuration folder, the session-file folder and the port range (AD-14). On a port collision, a session process tries the next port in the range.
   - **Start:** the session process has no side effects (no port, no session file, no notifier, no download) until it receives its first request other than `server/discover`. Claude Code sends `subscriptions/listen` right after the handshake, so the local API and the session file exist from connection, before the first ask's `PreToolUse` record needs them.
   - **Bringing a new board to the front:**
     - A board of the session is **working** while it has focus and has had a user input in the last 60 s, as its board page reports (AD-7).
@@ -198,9 +199,9 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
     - The hook never blocks the call.
     - An `ask` that arrives with no record means the session runs without hooks. Its result says that push, ownership checks and the stop guard are unavailable, and that the agent must collect before it finishes.
   - **Reaching the session process:**
-    - `mod` and `hooks` reach the session process only through its local API (AD-11), found through the session file. When `$.http.fetch` is refused (an organization's policy, or a policy mod that hooks it), the mod reaches the same API through the AskBoard executable (or, in the Node form, the start script, AD-19) run as a client with `$.process.run`, for everything it sends: polls, delivery reports and the version report. Whether that client starts once per poll or stays up for the session is an implementation choice.
+    - `mod` and `hooks` reach the session process only through its local API (AD-11), found through the session file. When `$.http.fetch` is refused (an organization's policy, or a policy mod that hooks it), the mod reaches the same API through the start script (AD-19) run as a client with `$.process.run`, for everything it sends: polls, delivery reports and the version report. Whether that client starts once per poll or stays up for the session is an implementation choice.
     - The session file is a `contract` module and schema: `{format, key, pid, epoch, apiAddress, sessionToken, projectDir, startedAt}`. It sits in a user-only runtime folder (0700, file 0600), `$XDG_RUNTIME_DIR/askboard` when that variable is set, else `${TMPDIR:-/tmp}/askboard-<uid>`, and is named by its `key`, the PID of the Claude Code process. That process is the parent of the session process and of every hook; the mod learns its PID once, at `session.start`, from one `$.process.run` of a command that prints its parent's PID. `CLAUDE_CODE_SESSION_ID` is not the key: after `--continue` or `/clear` the session process and the hooks see different values. No unit computes its path itself. A client that finds no candidate file, or more than one, reaches none and falls back as above.
-    - The launcher keeps Claude Code as the parent: it replaces itself with the executable (AD-22); the start script does the same with Node (AD-19).
+    - The start script keeps Claude Code as the parent: it replaces itself with Node (AD-19).
     - Wherever the mod needs the session ID, it takes it from `$.session.id()`, never from its environment, which holds the launching session's ID when Claude Code runs inside another session.
     - The local API answers at once, with no long-poll. Each response body stays under 1 MiB and is paged by `seq`. The mod polls it with `$.clock.every`, started at `session.start`; the poll survives `/clear`, which fires `session.end` and no new `session.start`.
 
@@ -392,7 +393,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
   - **Credential separation:** a board token never opens the local API, and the session token never opens a board. Diagnostics never print a token.
   - **No outbound traffic:**
     - AskBoard's own code makes no outbound network connection: no telemetry, and no fetching of references. Web, GitHub and Atlassian references open in the user's browser.
-    - The one exception is the launcher fetching the pinned executable before the session process starts; a first download that outlasts the launcher's 25 s budget continues detached and serves the next start. The fetch carries no user data. The file is written under a temporary name, checked against a SHA-256 shipped in the plugin, and renamed into place under a lock. Hooks never fetch.
+    - There is no exception: the plugin is installed by Claude Code from the release branch, and AskBoard fetches nothing. Only the repository's own tools reach the network (`check:licences` queries registries, the build installs dependencies); none ships.
 
 ### AD-12 — The board document: resolved and confined at send time [ADOPTED]
 
@@ -472,7 +473,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
   - **Roots:**
     - Configuration, `snapshots/` and `bench/` resolve against the session project root; `media/` and `patches/` against the ask's root (AD-12).
     - A configured Snapshot folder outside the project root is replaced by the default, with a warning.
-  - **User folders:** the session-file runtime folder (AD-5) and the executable cache (AD-22).
+  - **User folders:** the session-file runtime folder (AD-5).
   - **Later:** molecule storage (FR-16, FR-17) is decided with those features.
 
 ### AD-15 — Snapshots: assembled from the board document and the log [ADOPTED]
@@ -536,7 +537,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
     - The check, in order: a remote host (`SSH_CONNECTION`, `SSH_TTY`, `CODESPACES`) is `unavailable`; a container (`/.dockerenv`, `/run/.containerenv`, `REMOTE_CONTAINERS`, `DEVCONTAINER`) is `unavailable` without the opt-in binding and gets the terminal link only with it; a CI runner (`CI`, `GITHUB_ACTIONS`) without `BROWSER` is `unavailable`; otherwise a board is reachable through `BROWSER`, `open` on macOS, `wslview` or `explorer.exe` under WSL, or `xdg-open` with `DISPLAY` or `WAYLAND_DISPLAY` on Linux, and `unavailable` when none is present.
     - On `unavailable`, or when AskBoard's tools are absent, the main conversation asks through AskUserQuestion. A subagent ends its turn and returns the question to its caller.
 
-### AD-19 — One plugin, shipped as a Bun executable [ADOPTED]
+### AD-19 — One plugin, shipped as a Node bundle [ADOPTED]
 
 - **Binds:** `packaging`, `hooks` and every shipped unit; FR-28, FR-31, NFR-6, NFR-7, AXFX NFR-1, AXFX NFR-2.
 - **Prevents:** a split installation; an undeclared runtime prerequisite; dependencies outside the licence policy; any dependency on AXFX.
@@ -544,24 +545,17 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
   - **Bundle:**
     - AskBoard is released under the MIT licence.
     - One Claude Code plugin from a GitHub marketplace carries the MCP server, the skills, any shipped agents and `hooks/hooks.json`. That file declares both the settings hooks and the mod as the plugin's hooks module. The plugin installs at user or project scope (FR-28).
-    - **Node form:** until the executable ships, the plugin carries the bundle and the view build; the server entry and every hook run `scripts/askboard`, a POSIX `sh` start script that `exec`s Node 24.22.1 or later on the bundle and makes no network request. It runs Node from the plugin root, never the caller's directory, and passes that directory as `ASKBOARD_CALLER_CWD` for display only; it never fills `CLAUDE_PROJECT_DIR` from the working directory (AD-12). It `exec`s the path the probe's Node reports (`process.execPath`), so Claude Code stays the session process's parent (AD-5) behind a version manager's shim. The mod's client fallback runs the start script in client mode. When Node is missing or older, the server answers the MCP handshake with no tools and the reason in its instructions, and a hook exits 0 with one stderr line.
+    - **The shipped form:** the plugin carries the bundle and the view build; the server entry and every hook run `scripts/askboard`, a POSIX `sh` start script that `exec`s Node 24.22.1 or later on the bundle and makes no network request. It runs Node from the plugin root, never the caller's directory, and passes that directory as `ASKBOARD_CALLER_CWD` for display only; it never fills `CLAUDE_PROJECT_DIR` from the working directory (AD-12). It `exec`s the path the probe's Node reports (`process.execPath`), so Claude Code stays the session process's parent (AD-5) behind a version manager's shim. The mod's client fallback runs the start script in client mode. When Node is missing or older, the server answers the MCP handshake with no tools and the reason in its instructions, and a hook exits 0 with one stderr line.
     - **Releases:** a release commits the built plugin, with a marketplace file whose one plugin is the tree itself, to the `release` branch, tagged `v<version>`, and publishes the bundle, the tree and their SHA-256 as a GitHub release; `main` carries no build output and no marketplace file. The tree holds no `package.json` or lockfile, so installing runs nothing [F60].
-  - **Executable:**
-    - The session process ships as a Bun-compiled executable for macOS and Linux on x64 and arm64, with Linux builds for glibc and musl.
-    - No unit uses a Bun-only API: Bun is the build tool and the embedded runtime. CI also runs the session process on Node 24 and Node 26.
+  - **Runtimes:**
+    - No unit uses a Bun-only API: Bun is the build tool, and the session process runs on Node 24.22.1 or later. The Bun-compiled executable is deferred (Deferred).
   - **Hooks:**
-    - Every hook runs the same executable in hook mode, `askboard hook <event>`, through the start script in the Node form and the launcher in the executable form.
-    - When the executable is missing, or the session process can't be reached, the hook exits 0 with no decision and writes one stderr line saying why. Each hook declares a timeout of 5 s.
+    - Every hook runs the bundle in hook mode, `askboard hook <event>`, through the start script.
+    - When Node is missing or older, or the session process can't be reached, the hook exits 0 with no decision and writes one stderr line saying why. Each hook declares a timeout of 5 s.
   - **Browsers:** the supported browsers are the current and previous major versions of Chrome, Edge, Firefox and Safari. The bundler targets that baseline.
   - **Dependencies:**
     - Every dependency meets the adoption rule in the PRD addendum, and CI fails on a licence outside it or an archived dependency. A named exception waives only the stars criterion.
-    - A licence exception exists only through a PRD change, and the first one rests on it: the LGPL components the Bun executable links. These are Bun's patched JavaScriptCore/WebKit (LGPL-2) and tinycc (LGPL-2.1), both present in every compiled target.
-    - Each release:
-      - ships their licence texts and Bun's notices;
-      - names the exact Bun version;
-      - links the matching WebKit source;
-      - publishes the plain JavaScript bundle, so a user can run AskBoard on another runtime.
-    - The exception holds once the PRD change to NFR-6 is applied and AXFX NFR-1 is confirmed to admit it. Until then, and if either is refused, AskBoard ships as the plain JavaScript bundle on Node 24.22.1 or later.
+    - A licence exception exists only through a PRD change. The one granted, for the LGPL components a Bun-compiled executable would link (NFR-6), applies only if that deferred form returns; the shipped bundle needs none.
   - **Independence:** nothing in AskBoard requires or names AXFX, except where documentation names it as a user.
 
 ### AD-20 — Revisions, answers and drafts [ADOPTED]
@@ -614,31 +608,21 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
 ### AD-22 — Operations [ADOPTED]
 
 - **Binds:** `packaging`, `board-host`, `hooks`, `mod`; FR-28, NFR-3, NFR-7, NFR-8.
-- **Prevents:** stale executables or session files left behind; sessions running mixed versions mid-session; undeclared launcher prerequisites; support requests with no way to see AskBoard's state; unsupported environments failing silently.
+- **Prevents:** session files left behind; sessions running mixed versions mid-session; support requests with no way to see AskBoard's state; unsupported environments failing silently.
 - **Rule:**
-  - **Executables:**
-    - The cache and fetch rules apply to the executable form; the Node form (AD-19) fetches nothing and caches nothing. The prune of session files whose process is gone applies to both forms.
-    - Executables are cached under `${CLAUDE_PLUGIN_DATA}/bin/<version>/`. When that variable is unset, empty or not substituted (a plugin loaded with `--plugin-dir` [F50]), the cache is `${XDG_CACHE_HOME:-$HOME/.cache}/askboard/bin/<version>/`. Each session runs the version its plugin pinned when the session started.
-    - At start, versions the installed plugin no longer pins are pruned, along with session files whose process is gone.
-    - The launcher sits in `scripts/` and fetches the executable from the release the plugin pins. It takes a lock by `mkdir`, breaks a lock whose owner is gone, removes partial files left by killed launchers, downloads to a temporary name, checks the SHA-256 shipped in the plugin, renames the file into place and `exec`s it, so Claude Code stays the parent of the session process.
-    - Waiting for another session's download and downloading share one 25 s budget, so the handshake is always answered within `MCP_TIMEOUT`. A first download still running when the budget ends continues detached, holding the lock, and the launcher answers as on a failed start that AskBoard is downloading; the next start uses the file.
-    - Each release publishes every executable both raw and gzip-compressed; the launcher fetches the compressed asset when `gzip` is present.
-    - The launcher needs POSIX `sh`, `curl` or `wget`, and one SHA-256 tool (`sha256sum`, `shasum` or `openssl`). On musl Linux the executable also needs `libstdc++` and `libgcc`, which Claude Code requires there too. The launcher checks them before taking the lock and names the missing one.
-    - When the launcher cannot start the executable (no download tool or SHA-256 tool, a failed fetch, a checksum mismatch, an unsupported platform, native Windows), it does not exit: it answers the MCP handshake with the reason in its instructions and one `ask` tool that returns `unavailable` with that reason, until stdin closes. Claude Code skips a plugin server whose start failed for 15 minutes across sessions [F48].
-    - Offline, AskBoard starts from an executable copied into the cache, from a mirror named in configuration (`http` or `file://`, the checksum still checked), or as the plain bundle on Node 24.22.1 or later. Otherwise the launcher answers as on a failed start.
+  - **Session files:** at start, session files whose process is gone are pruned. Each session runs the version its plugin pinned when the session started. Nothing is fetched and no cache is kept (AD-19).
   - **Diagnostics:**
-    - `askboard doctor` prints the AskBoard and Claude Code versions, the port, the session file and whether the session process is reachable, never a token.
-    - Diagnostics go to stderr, at the log level set in configuration.
+    - Diagnostics go to stderr. `askboard doctor` and the configured log level are deferred (Deferred).
   - **Environments:**
     - Claude Code running on a remote host (SSH, Codespaces) is out of the first version, and `ask` returns `unavailable` there (AD-18).
-    - On native Windows, where Claude Code runs the launcher through a POSIX `sh` (Git Bash, MSYS2, Cygwin), the launcher answers the handshake with a message naming WSL, as on a failed start. Without one, Claude Code reports that the server failed to start, the shipped skills fall back to AskUserQuestion (AD-18), and the README names WSL.
-    - Uninstalling the plugin from its last scope deletes `${CLAUDE_PLUGIN_DATA}`, and the executable cache with it, unless `claude plugin uninstall --keep-data` [F49]. It leaves `.askboard/` in projects and the session-file folder. The documentation lists all three, with the `--keep-data` case.
+    - On native Windows, where Claude Code runs the start script through a POSIX `sh` (Git Bash, MSYS2, Cygwin), AskBoard is not supported (NFR-7): Claude Code reports that the server failed to start, the shipped skills fall back to AskUserQuestion (AD-18), and the README names WSL.
+    - Uninstalling the plugin from its last scope deletes `${CLAUDE_PLUGIN_DATA}` unless `claude plugin uninstall --keep-data` [F49]. It leaves `.askboard/` in projects and the session-file folder. The documentation lists both, with the `--keep-data` case.
 
 ## Consistency Conventions
 
 | Concern | Convention |
 | --- | --- |
-| Unit and package names | Kebab-case unit names as in the paradigm table; packages `@askboard/<unit>`. |
+| Unit and package names | Kebab-case unit names as in the paradigm table; packages `@askboard/<package>`; `ask-core`, `hooks` and `molecules` are folders of `server`, not packages. |
 | MCP names | Plugin `askboard`, server `askboard`. Full tool names `mcp__plugin_askboard_askboard__<tool>`; hook matchers also accept `mcp__askboard__<tool>`. |
 | Plugin server entry | `env` passes `CLAUDE_PROJECT_DIR`. No per-server `timeout` below `collect`'s longest wait (AD-4). |
 | JSON field names | camelCase in every schema set except the local API's Claude Code fields, which keep Claude Code's names. Event, state and reason values in kebab-case (`partly-answered`, `follow-up`, `agent-finished`). |
@@ -652,7 +636,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
 | Excerpts and media | Pointer = one string: a root-relative path, `#` and an anchor, `L<start>-L<end>` for a line range, otherwise a heading, then an ID (`docs/prd.md#Billing`, `src/retry.ts#L40-L62`). The first `#` ends the path; a path with an empty, `.` or `..` segment, a leading `/`, a backslash or a control character is unresolved. A heading or an ID resolves only in a Markdown file: the first ATX heading outside fenced code whose text equals the anchor, else the first that holds it as a whole word; the excerpt is that heading's section. An excerpt's pointer needs an anchor, a reference's may omit it, an image's has none. Agent-written excerpts are text. Images by pointer only (AD-12). |
 | Shipped agents | Declare no frontmatter hooks, MCP servers or permission mode; the plugin's hooks cover them. |
 | Dependencies | Adoption rule from the PRD addendum, exceptions named in the solution design (AD-19). Versions pinned exactly. Tools that need a TypeScript compiler API use `@typescript/typescript6` as an npm alias, since TypeScript 7 ships none. |
-| Tests | **CI failures:** imports that cross the dependency diagram (AD-1), or an import of `lucide-react` other than an icon by its path in the icon module or in a test, or of `lucide` other than its main entry's `createElement` and icons by name in `board-page/icons.ts` or in a test; generated skill files that drift (AD-6); a tool description or the server instructions over 4,096 characters; a full tool name over 128; a schema that is not valid JSON Schema 2020-12 or has a root combinator; a changed `tools/list` order; a view chunk that grows past a set margin over the previous build without the change saying so, or that holds `import.meta`, an elkjs input or an elkjs identifier; a licence outside the adoption rule (AD-19); any CSP violation in a browser test, a caught `eval` probe included, collected from the view, the board page and the console's CSP lines (zod's `jitless` is set before any module that uses zod loads). **CI runs:** the conformance suite with and without mod and hooks (AD-1), the hooks as processes of the built executable and the mod in a stand-in host of the mod API; one live call per supported model that loads the five tool definitions; the legacy-negotiation run (AD-18); the formula fixtures, with Excel's values, and the timezone and locale fixtures (AD-13); browser tests in Chromium, Firefox and WebKit (cold load, reload, takeover, source view, `self.origin === "null"` inside the view, a view `fetch` that fails, an item's box unchanged 1 s after its question is visible, and PlantUML's images for an empty source and a syntax error turned into render errors); a board and a Snapshot rendered in all three engines; macOS and Linux; Node 24 and 26. **CI cadence:** every pull request that changes more than documents runs, on Linux, the browser smoke set in Chromium (the files that cover the checks above, listed with every browser file's engines in the suite manifest) and the conformance suite in its three configurations on Bun; every night `main` runs, on Linux, every browser file in each engine the manifest gives it, the timed checks in a perf pass of their own (serially, judged on the median of three runs, with every bound and its waits scaled by a factor per hosted runner, 2 on Linux and 3 on macOS) and the conformance suite on Node 24 and 26; every week and before every release the same runs on macOS, with conformance on Bun, Node 24 and Node 26, except that the release may leave out an engine whose failures open Issues track, naming them. A browser file runs in all three engines unless a requirement names fewer, and its manifest entry cites it. **CI reports:** per model, the token count of tool definitions, instructions, skill and agent descriptions, flagging anything above about 2,100 tokens (PRD R5). |
+| Tests | **CI failures:** imports that cross the dependency diagram (AD-1), or an import of `lucide-react` other than an icon by its path in the icon module or in a test, or of `lucide` other than its main entry's `createElement` and icons by name in `board-page/icons.ts` or in a test; generated skill files that drift (AD-6); a tool description or the server instructions over 4,096 characters; a full tool name over 128; a schema that is not valid JSON Schema 2020-12 or has a root combinator; a changed `tools/list` order; a view chunk that grows past a set margin over the previous build without the change saying so, or that holds `import.meta`, an elkjs input or an elkjs identifier; a licence outside the adoption rule (AD-19); any CSP violation in a browser test, a caught `eval` probe included, collected from the view, the board page and the console's CSP lines (zod's `jitless` is set before any module that uses zod loads). **CI runs:** the conformance suite with and without mod and hooks (AD-1), on Node 24, the hooks as processes of the built bundle and the mod in a stand-in host of the mod API; one live call per supported model that loads the five tool definitions; the legacy-negotiation run (AD-18); the formula fixtures, with Excel's values, and the timezone and locale fixtures (AD-13); browser tests in Chromium (cold load, reload, takeover, source view, `self.origin === "null"` inside the view, a view `fetch` that fails, an item's box unchanged 1 s after its question is visible, and PlantUML's images for an empty source and a syntax error turned into render errors); a board and a Snapshot rendered in Chromium; Linux, and macOS for the push to `main` and the nightly checks; Node 24. **CI cadence:** Chromium is the only engine that gates. Every pull request that changes more than documents runs, on Linux, the browser smoke set in Chromium (the files that cover the checks above, listed with every browser file's engines in the suite manifest) and the conformance suite in its three configurations on Node 24; every night `main` runs, on Linux, every browser file in Chromium, the timed checks in a perf pass of their own (serially, judged on the median of three runs, with every bound and its waits scaled by a factor per hosted runner, 2 on Linux and 3 on macOS) and the conformance suite on Node 24; every week, on macOS, the smoke set runs in Firefox and WebKit, informative: a red weekly run gates nothing. The release waits for the nightly's set. A browser file runs in Chromium, and its manifest entry cites the requirement it covers. **CI reports:** per model, the token count of tool definitions, instructions, skill and agent descriptions, flagging anything above about 2,100 tokens (PRD R5). |
 
 ## Stack
 
@@ -660,9 +644,9 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
 | --- | --- |
 | TypeScript | 7.0.2 |
 | `@typescript/typescript6` (npm alias for tools that need a compiler API) | 6.0.2 |
-| Bun (toolchain, runtime, `bun build --compile`, build-time bundler) | 1.4.4 |
+| Bun (toolchain, build-time bundler) | 1.4.4 |
 | Biome (formatting and linting) | 2.6.4 |
-| Node.js (fallback runtime; CI runs 24 and 26) | 24.22.1 or later |
+| Node.js (fallback runtime; CI runs 24) | 24.22.1 or later |
 | MCP specification revision | 2026-07-28 |
 | `@modelcontextprotocol/server` (MCP TypeScript SDK v2) | 2.4.0 |
 | `@modelcontextprotocol/ext-apps` (view message set, `App`, `AppBridge`) | 2.0.4 |
@@ -801,11 +785,11 @@ flowchart TB
     browser -->|loopback| sp1
     browser -->|"port published to host loopback only"| sp2
   end
-  subgraph CI["CI runner (benchmark, conformance, browsers, Node 24 and 26)"]
+  subgraph CI["CI runner (benchmark, conformance, browsers, Node 24)"]
     cc3["claude -p --plugin-dir --max-turns"] --> sp3["session process, benchmark mode"]
     headless["headless browser (loads boards only)"] --> sp3
   end
-  gh["GitHub marketplace + release executables"] -.->|"launcher fetch before first start, SHA-256, rename under lock"| LOCAL
+  gh["GitHub marketplace + release branch"] -.->|"plugin install by Claude Code"| LOCAL
 ```
 
 **Source tree**
@@ -816,18 +800,18 @@ askboard/
   hooks/hooks.json       # settings hooks (askboard hook <event>) and the mod as hooks module
   packages/
     contract/            # every schema set (AD-7), formula grammar and whitelist, asking rules, constants, session-file module, generated types
-    core/                # ask-core: asks, revisions, board documents, event logs, drafts, ports (BoardAddress, MoleculeSource, SourceFiles, Config, SnapshotWriter, FormulaEngine use)
     compute/             # buildGraph, FormulaEngine port and adapter, PERT, CPM scheduling
-    server/              # session process: mcp-tools, board-host (board listener, local API), excerpts, molecule-source, snapshot, notifier, hook mode
+    server/              # session process: the folders mcp-tools, board-host (board listener, local API), excerpts, molecule-source, snapshot, notifier, and the three folded packages below
+      src/core/          # ask-core: asks, revisions, board documents, event logs, drafts, ports (BoardAddress, MoleculeSource, SourceFiles, Config, SnapshotWriter, FormulaEngine use)
+      src/hooks/         # Claude Code hooks: out-of-process client of the local API (AD-1, AD-16), and the hook mode
+      src/molecules/     # ready-made molecules as input-format data
     view/                # board page, assemble, view shell, CatalogRenderer port, Markdown renderer, icon module, atoms, layouts
-    widgets/             # the 18 catalogue widgets as catalog components
-    molecules/           # ready-made molecules as input-format data
+    widgets/             # the catalogue widgets as catalog components (13 in 1.0.0; five deferred, Deferred)
     mod/                 # Claude Code mod: push transport, pending-asks status
-    hooks/               # Claude Code hooks: out-of-process client of the local API (AD-1, AD-16)
     bench/               # benchmark runner, scripted answerer, report, cost model
   skills/                # Agent Skills (askboard, askboard-help): SKILL.md and its references, all generated from contract, molecules and the view's English strings
   agents/                # shipped agents (none in the first version; Deferred)
-  scripts/               # start script (Node form); the launcher (executable form)
+  scripts/               # the start script
   tools/                 # repository checks: import boundaries (AD-1), licences (AD-19)
 ```
 
@@ -856,7 +840,7 @@ Spike exit criteria are in `SOLUTION-DESIGN.md` (Spikes). All spikes run in the 
 | Item | Why it can wait | Revisit when |
 | --- | --- | --- |
 | The session-file key (the Claude Code PID) on Linux | Passed on macOS; AD-5 fixes the rule | Task 4.1 of the mod delivery spike, in a devcontainer |
-| The Bun executable form: the executables, the launcher and its cache, gzip assets, `askboard doctor`, the mirror and log-level keys (AD-19, AD-22) | AD-19 ships the Node form until AXFX NFR-1 admits the executable; 0.x needs none of the operations items | AXFX NFR-1 admits the executable (SOLUTION-DESIGN §11 entry 8), or the PO asks for `askboard doctor` |
+| The Bun executable form: executables for macOS and Linux (x64, arm64, glibc, musl), the launcher that fetches them (SHA-256, lock, 25 s budget, offline mirror, gzip assets), the executable cache, `askboard doctor`, the log-level key, and the use of the LGPL exception (NFR-6) | AD-19 ships the Node bundle started by `scripts/askboard`; nothing of this exists in code, and 0.x needs none of it | After 1.0.0, as a ROADMAP line, if AXFX NFR-1 admits the executable (SOLUTION-DESIGN §11 entry 8) or the PO asks for `askboard doctor` |
 | Packaging checks left to the product owner: the WSL notices and `$BROWSER`, native Windows, a GitHub-hosted runner (x86-64 Linux, so far run only under emulation), Chrome's Memory Saver and Safari on a background board tab, model runs of a failed start and of the `command` source's background re-run | The packaging spike settled the delivery path and the detection rule (AD-18, AD-19, AD-22); these runs confirm them | The product owner's runs (`spike-packaging` tasks 4.4 and 7.1 to 7.5) |
 | Default port range, the container opt-in setting, the host-side address and port in printed links, whether VS Code Dev Containers' `BROWSER` helper and port forwarding make the container opt-in unnecessary there | AD-5, AD-8 and AD-11 fix the rules; the keys are named in the configuration schema. The reconnect grace period is a `contract` constant of 120 s (OpenSpec change `ask-lifecycle`), above the 90 s floor of SOLUTION-DESIGN §8 | Implementation |
 | `alwaysLoad` for the `ask` tool | No context budget in the PRD; decided by data | First benchmark run |
@@ -864,5 +848,6 @@ Spike exit criteria are in `SOLUTION-DESIGN.md` (Spikes). All spikes run in the 
 | A2UI inbound translator | Preference, not requirement (PRD OQ5) | A2UI v1.0 final with renderers and a table |
 | Table encoding for long lists in the input format (column names once, rows as arrays) | Lean JSON is simpler and more robust; the review of the model contract measured its cost on a 200-node WBS (AD-7) | The benchmark shows rich questions over the SM-1 target |
 | Molecule registry, export and repository (FR-16, FR-17); full benchmark settings | Out of the first version | Next version planning |
+| Five widgets: Diff review, Graph, Diagram, Spreadsheet, Image annotation (FR-11); the artifact-ready Snapshot with a Publish button | The product owner's decision of 2026-11-30: 1.0.0 ships 13 widgets, and content only to be seen or published is better served by a page the host can publish; their components stay chosen in `SOLUTION-DESIGN.md` §9 for then | After 1.0.0 (Issues #125 to #129 and #90) |
 | Shipped agents (FR-29) | Subagents load the plugin's skill through the Skill tool, and no first-version task needs an agent of its own; each agent's description would load every session (PRD R5). A dialogue delegated to a subagent is no use for one: the skill advises against it (OpenSpec change `skill-no-delegated-asks`, which rejects the support-agents evaluation's candidate C). | In the benchmark, more than 1 of 5 S6 subagent runs call `ask` without loading the skill or need an `isError` retry |
 | MCP Apps rendering inside Claude hosts (needs a conforming host with a sandbox proxy); Claude Code surfaces other than the CLI; native Windows; remote hosts | Out of the first version (NFR-7, NFR-8, AD-22) | The Claude Code CLI renders MCP Apps, or the product adds a surface |

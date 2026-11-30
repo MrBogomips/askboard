@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { PLAIN_CHOICE } from "@askboard/contract/fixtures";
 import { validateAgentStatus, validateOrigin } from "@askboard/contract/validate";
-import type { AgentRecords, Origin } from "@askboard/core";
+import type { AgentRecords, Origin } from "../../src/core/index.ts";
 import {
   type BoardSocket,
   freeRange,

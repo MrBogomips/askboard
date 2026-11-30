@@ -3,7 +3,7 @@ import { isAbsolute } from "node:path";
 import { RESULT_MAX_CHARS, RESULT_VERSIONS, SCHEMA_IDS } from "@askboard/contract";
 import { lifecycleSnapshotResult } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { type Binding, BoardSetupError, type SnapshotOutcome } from "@askboard/core";
+import { type Binding, BoardSetupError, type SnapshotOutcome } from "../../src/core/index.ts";
 import { ownerRefusalText } from "../../src/mcp-tools/owner-refusal.ts";
 import { connect, depsWith, EPOCH, type FakeCore, fakeCore, jsonOf, textOf } from "./helpers.ts";
 

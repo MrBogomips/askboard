@@ -9,7 +9,7 @@ import {
 } from "@askboard/contract";
 import { lifecycleCollectResult } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { LifecycleBoardView, ReadOutcome } from "@askboard/core";
+import type { LifecycleBoardView, ReadOutcome } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf, manualTimers, textOf } from "./helpers.ts";
 
 // MCP adapter spec: Collecting events, Result size, Waiting for an item (ask-lifecycle, task 4.4),

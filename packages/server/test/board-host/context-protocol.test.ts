@@ -7,9 +7,9 @@ import {
   readingPanelTranscript,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { EditorLaunchTarget, Source, SourceState } from "@askboard/core";
 import type { EditorSpawn } from "../../src/board-host/editor.ts";
 import { type BoardHostOptions, createBoardHost } from "../../src/board-host/index.ts";
+import type { EditorLaunchTarget, Source, SourceState } from "../../src/core/index.ts";
 import { fakeHostCore, type OpenView } from "./fake-core.ts";
 import { type BoardSocket, freeRange, openSocket, removeViews, writeView } from "./helpers.ts";
 

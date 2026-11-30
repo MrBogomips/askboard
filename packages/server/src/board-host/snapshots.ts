@@ -4,7 +4,7 @@
 // gets, is an error to report, answered `internal-error` as a rejection is.
 
 import { BOARD_PROTOCOL_VERSION, type SnapshotReply } from "@askboard/contract";
-import type { SnapshotOutcome } from "@askboard/core";
+import type { SnapshotOutcome } from "../core/index.ts";
 
 const version = BOARD_PROTOCOL_VERSION;
 

@@ -8,7 +8,7 @@ import {
 } from "@askboard/contract";
 import { uj2WidgetFetchResult, uj2WidgetTooLargeEvent } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { canonicalize, type FullValue } from "@askboard/core";
+import { canonicalize, type FullValue } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf, textOf } from "./helpers.ts";
 
 // MCP adapter spec: Collecting widget answers, Fetching widget items and references (widget-answers

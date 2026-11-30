@@ -11,7 +11,7 @@ import {
   type SnapshotResult,
 } from "@askboard/contract";
 import { validateSnapshotRequest } from "@askboard/contract/validate";
-import { BoardSetupError, type CallIdentity, type SnapshotOutcome } from "@askboard/core";
+import { BoardSetupError, type CallIdentity, type SnapshotOutcome } from "../core/index.ts";
 import { failure } from "./diagnostics.ts";
 import { ownerRefusalText } from "./owner-refusal.ts";
 import { errorResult, jsonResult, problemsResult, type ToolResult } from "./results.ts";

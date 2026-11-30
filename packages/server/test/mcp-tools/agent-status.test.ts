@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { COLLECT_MAX_WAIT_MS, type OutputEvent } from "@askboard/contract";
-import type { Binding, ReadOutcome } from "@askboard/core";
+import type { Binding, ReadOutcome } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, manualTimers } from "./helpers.ts";
 
 // Core spec, Agent status of an ask (task 8.6, design decision 12): `mcp-tools` reports each

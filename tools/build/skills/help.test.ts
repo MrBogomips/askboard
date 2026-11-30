@@ -24,7 +24,7 @@ import {
   type WidgetType,
 } from "@askboard/contract";
 import { PROBE_WIDGET } from "@askboard/contract/fixtures";
-import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/server/molecules";
 import { budgetReport, HELP_BUDGETS, HELP_SKILL, parseFrontmatter } from "./budgets.ts";
 import { contractSchemaResolver } from "./fields.ts";
 import { generateHelpSkill, SESSION_TOOL_PREFIX } from "./help.ts";

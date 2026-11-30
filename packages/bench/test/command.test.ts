@@ -183,6 +183,7 @@ describe("buildLaunch", () => {
       FORCE_PROMPT_CACHING_5M: "1",
       BROWSER: "/runs/r1/cases/S1-askboard-1/browser.sh",
       CLAUDE_CODE_DISABLE_BUNDLED_SKILLS: "1",
+      ENABLE_CLAUDEAI_MCP_SERVERS: "false",
     });
     const files = Object.fromEntries(launch.files.map((file) => [file.path, file.content]));
     expect(JSON.parse(files["/runs/r1/cases/S1-askboard-1/run-settings.json"] ?? "")).toEqual({});
@@ -263,6 +264,18 @@ describe("buildLaunch", () => {
       );
       expect(launch.env.CLAUDE_CODE_DISABLE_BUNDLED_SKILLS).toBe("1");
       expect(launch.envNames).toContain("CLAUDE_CODE_DISABLE_BUNDLED_SKILLS");
+    }
+  });
+
+  test("every arm switches the account's claude.ai connectors off, which a plugin would load", () => {
+    for (const arm of ["askboard", "baseline", "auq"] as const) {
+      const launch = buildLaunch(
+        caseRun({ arm, dir: `/runs/r1/cases/S1-${arm}-1` }),
+        "p",
+        USER_ENV,
+      );
+      expect(launch.env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe("false");
+      expect(launch.envNames).toContain("ENABLE_CLAUDEAI_MCP_SERVERS");
     }
   });
 

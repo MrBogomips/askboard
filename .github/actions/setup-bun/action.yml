@@ -1,5 +1,5 @@
 name: Set up the repository
-description: Node from package.json, Bun from npm at the packageManager version, then setup.sh --ci --no-codex (the pinned dependencies; the Codex files have their own job).
+description: Node from package.json, Bun from npm at the packageManager version, then setup.sh --ci (the pinned dependencies).
 runs:
   using: composite
   steps:
@@ -14,7 +14,6 @@ runs:
         version=$(node -p 'require("./package.json").packageManager.replace(/^bun@/, "")')
         npm install --global --strict-allow-scripts --allow-scripts="bun@${version}" "bun@${version}"
         bun --version
-    # The same setup as a local checkout (AGENTS.md, Development commands), without the Codex files:
-    # nothing the jobs run reads them, and fetching rulesync would cost about 20 s of each.
-    - run: sh ./setup.sh --ci --no-codex
+    # The same setup as a local checkout (AGENTS.md, Development commands).
+    - run: sh ./setup.sh --ci
       shell: bash

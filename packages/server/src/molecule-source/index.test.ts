@@ -5,8 +5,8 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import type { MoleculeDefinition } from "@askboard/contract";
-import type { MoleculeLookup } from "@askboard/core";
-import { READY_MOLECULES } from "@askboard/molecules";
+import type { MoleculeLookup } from "../core/index.ts";
+import { READY_MOLECULES } from "../molecules/index.ts";
 import { createMoleculeSource } from "./index.ts";
 
 const shippedNamed = (molecule: string): MoleculeDefinition => {
@@ -200,6 +200,10 @@ describe("only shipped molecules", () => {
       .scanImports(source)
       .map(({ path }) => path);
     expect(imports.length).toBeGreaterThan(0);
-    for (const path of imports) expect(path).toStartWith("@askboard/");
+    // The workspace packages and the two folders of the server the adapter composes, by their index.
+    const allowed = ["../core/index.ts", "../molecules/index.ts"];
+    for (const path of imports) {
+      expect(path.startsWith("@askboard/") || allowed.includes(path)).toBe(true);
+    }
   });
 });

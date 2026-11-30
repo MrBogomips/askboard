@@ -144,8 +144,8 @@ describe("setVersion", () => {
       recursive: true,
     });
     cpSync(
-      join(repositoryRoot, "packages/core/package.json"),
-      join(root, "packages/core/package.json"),
+      join(repositoryRoot, "packages/compute/package.json"),
+      join(root, "packages/compute/package.json"),
     );
     setVersion(root, "7.8.9");
     expect(versionProblems(root)).toEqual([]);

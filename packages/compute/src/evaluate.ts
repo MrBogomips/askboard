@@ -1,18 +1,17 @@
-// The adapter between a graph and a `FormulaEngine` (AD-13): it gives each node an engine name in
+// The adapter between a graph and the own engine (AD-13): it gives each node an engine name in
 // document order, so the engine never sees an ID; converts inputs in (dates to serials, money to
 // numbers) and results out (serials back to `full-date`); and maps an error's origin back to the
 // address where it arose. Callers read, set and recalculate by address.
 
 import { fullDateOf } from "./dates.ts";
-import { createOwnEngine } from "./engine/own-engine.ts";
+import { createOwnEngine, type OwnEngine } from "./engine/own-engine.ts";
 import {
   type EngineCell,
   type EngineError,
   type EngineReference,
   type EngineValue,
-  type FormulaEngine,
   isEngineError,
-} from "./engine/port.ts";
+} from "./engine/types.ts";
 import {
   type CompiledNode,
   compiledOf,
@@ -100,10 +99,7 @@ const result = (
   );
 };
 
-export const evaluateGraph = (
-  graph: Graph,
-  engine: FormulaEngine = createOwnEngine(),
-): GraphValues => {
+export const evaluateGraph = (graph: Graph, engine: OwnEngine = createOwnEngine()): GraphValues => {
   const { nodes } = compiledOf(graph);
   const names = new Map(nodes.map((node, name) => [node.address, name]));
   engine.load(nodes.map((node, name) => engineCell(names, node, name)));

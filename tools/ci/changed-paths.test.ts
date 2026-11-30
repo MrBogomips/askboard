@@ -28,13 +28,13 @@ function commit(paths: string[]): void {
   git("commit", "-q", "-m", "change");
 }
 
-function decide(event: string, changed: string[]): { code: string; codex: string } {
+function decide(event: string, changed: string[]): { code: string } {
   commit(changed);
   return run(event);
 }
 
 // The merge commit of a pull request that only renames `from` to `to`.
-function decideRename(from: string, to: string): { code: string; codex: string } {
+function decideRename(from: string, to: string): { code: string } {
   commit([from]);
   mkdirSync(dirname(join(repo, to)), { recursive: true });
   git("mv", from, to);
@@ -42,7 +42,7 @@ function decideRename(from: string, to: string): { code: string; codex: string }
   return run("pull_request");
 }
 
-function run(event: string): { code: string; codex: string } {
+function run(event: string): { code: string } {
   const result = Bun.spawnSync(["sh", SCRIPT], {
     cwd: repo,
     env: { ...process.env, GITHUB_EVENT_NAME: event },
@@ -51,7 +51,7 @@ function run(event: string): { code: string; codex: string } {
   const lines = result.stdout.toString().trim().split("\n");
   const value = (key: string): string =>
     lines.find((line) => line.startsWith(`${key}=`))?.slice(key.length + 1) ?? "missing";
-  return { code: value("code"), codex: value("codex") };
+  return { code: value("code") };
 }
 
 beforeEach(() => {
@@ -79,11 +79,11 @@ describe("a pull request", () => {
     // Only the folder the contract tests read is code.
     [["openspec/changes/archive/2026-11-01-some-change/proposal.md"]],
   ])("that changes only documents needs no check: %j", (changed) => {
-    expect(decide("pull_request", changed)).toEqual({ code: "false", codex: "false" });
+    expect(decide("pull_request", changed)).toEqual({ code: "false" });
   });
 
   test.each([
-    ["packages/core/src/core.ts"],
+    ["packages/server/src/core/core.ts"],
     ["tools/check-imports.ts"],
     ["package.json"],
     [".github/workflows/check.yml"],
@@ -102,7 +102,9 @@ describe("a pull request", () => {
   });
 
   test("one source file among documents needs the check", () => {
-    expect(decide("pull_request", ["docs/a.md", "packages/core/src/core.ts"]).code).toBe("true");
+    expect(decide("pull_request", ["docs/a.md", "packages/server/src/core/core.ts"]).code).toBe(
+      "true",
+    );
   });
 
   test.each([
@@ -110,35 +112,20 @@ describe("a pull request", () => {
     ["CLAUDE.md"],
     [".claude/CLAUDE.md"],
     [".claude/skills/askboard-implementation/SKILL.md"],
-    [".claude/agents/askboard-architect.md"],
     ["setup.sh"],
-    [".mcp.json"],
-  ])("that changes %s needs the Codex files regenerated, and the check", (path) => {
-    expect(decide("pull_request", [path])).toEqual({ code: "true", codex: "true" });
+    [".github/AGENTS.md"],
+    ["tools/AGENTS.md"],
+  ])("that changes %s needs the check", (path) => {
+    expect(decide("pull_request", [path])).toEqual({ code: "true" });
   });
 
-  // A nested instruction file is Markdown of its folder for the check, and a Codex source.
-  test("that changes docs/AGENTS.md needs the Codex files regenerated, not the check", () => {
-    expect(decide("pull_request", ["docs/AGENTS.md"])).toEqual({ code: "false", codex: "true" });
+  // A nested instruction file of docs/ is Markdown of its folder for the check.
+  test("that changes docs/AGENTS.md does not need the check", () => {
+    expect(decide("pull_request", ["docs/AGENTS.md"])).toEqual({ code: "false" });
   });
-
-  test.each([[".github/AGENTS.md"], ["tools/AGENTS.md"]])(
-    "that changes %s needs the Codex files regenerated, and the check",
-    (path) => {
-      expect(decide("pull_request", [path])).toEqual({ code: "true", codex: "true" });
-    },
-  );
 
   test("that renames code into docs/ needs the check", () => {
-    expect(decideRename("packages/core/src/core.ts", "docs/core.ts").code).toBe("true");
-  });
-
-  test("that renames a Codex source away needs the Codex files regenerated", () => {
-    expect(decideRename("AGENTS.md", "drafts/AGENTS.md")).toEqual({ code: "true", codex: "true" });
-  });
-
-  test("that changes no Codex source leaves the Codex job out", () => {
-    expect(decide("pull_request", ["packages/core/src/core.ts"]).codex).toBe("false");
+    expect(decideRename("packages/server/src/core/core.ts", "docs/core.ts").code).toBe("true");
   });
 
   test("whose diff cannot be read runs everything", () => {
@@ -148,20 +135,18 @@ describe("a pull request", () => {
     });
     // The scratch repository has one commit only: HEAD has no first parent.
     expect(result.stdout.toString()).toContain("code=true");
-    expect(result.stdout.toString()).toContain("codex=true");
   });
 });
 
 describe("a push to main", () => {
-  test("always runs the check, and the Codex job when a source changed", () => {
-    expect(decide("push", ["docs/a.md"])).toEqual({ code: "true", codex: "false" });
-    expect(decide("push", ["setup.sh"])).toEqual({ code: "true", codex: "true" });
+  test("always runs the check", () => {
+    expect(decide("push", ["docs/a.md"])).toEqual({ code: "true" });
   });
 });
 
 describe("the nightly run and a manual dispatch", () => {
   test.each(["schedule", "workflow_dispatch"])("%s runs everything", (event) => {
-    expect(decide(event, ["docs/a.md"])).toEqual({ code: "true", codex: "true" });
+    expect(decide(event, ["docs/a.md"])).toEqual({ code: "true" });
   });
 });
 

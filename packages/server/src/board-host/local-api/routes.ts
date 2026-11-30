@@ -10,7 +10,7 @@ import {
   type PollContinuation,
   type StopDecision,
 } from "@askboard/contract";
-import type { AskCore } from "@askboard/core";
+import type { AskCore } from "../../core/index.ts";
 import { type Handlers, ok, refused } from "./http.ts";
 import { pollResponse } from "./poll.ts";
 import type { RecordTable } from "./records.ts";

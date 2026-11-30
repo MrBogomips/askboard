@@ -47,9 +47,9 @@ You do not write product code.
   on `main`), then groups by layer (contract, core, server units, view, records). The preamble says
   which groups may run in parallel. Each task names its tests first, carries a Verify clause and
   cites the requirement or design decision it implements.
-- Keep the change within the limits of `openspec/config.yaml`: about 30 tasks (split a larger change
-  into stacked changes), design.md about 3,000 words at most, one line per task with the scenarios
-  it covers and its Verify (about 60 words). Write no group review tasks and no local full e2e tasks:
+- Keep the change within the limits of `openspec/config.yaml`: at most 30 tasks (split a larger change
+  into stacked changes), design.md about 3,000 words at most, one line per task (what, the file or
+  seam, its Verify) with no prose under it: context goes in design.md. Write no group review tasks and no local full e2e tasks:
   the change is reviewed once before its pull request, and the full suite runs in CI's e2e train.
 - Give every question for the PO a proposed default, and turn every PO answer into a task (0.1)
   before anything relies on it. Put each question on the change's Issue as a comment (the question,

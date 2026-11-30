@@ -9,7 +9,7 @@ import {
 } from "@askboard/contract";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { type RequestProblem, validateAgainst } from "@askboard/contract/validate";
-import { AskCore, BoardSetupError } from "@askboard/core";
+import { AskCore, BoardSetupError } from "../../src/core/index.ts";
 import {
   ASK_ID,
   connect,

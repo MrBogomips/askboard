@@ -16,13 +16,13 @@ context: |
 # harness) relies on them.
 rules:
   design:
-    - Keep design.md to about 3,000 words at most; cite IDs instead of restating them. A change holds about 30 tasks at most; a larger one is split into changes that stack on a local integration branch.
+    - Keep design.md to about 3,000 words at most; cite IDs instead of restating them. A change holds 30 tasks at most; a larger one is split into changes that stack on a local integration branch.
     - List the changes in flight that this change touches (`openspec list` and their designs) as merge points, with every seam it borrows from them. Borrow only names present on main; a seam from an unmerged change is re-checked at the rebase before the pull request.
     - Write a new version of a contract schema set as "next minor after main's", never as a number taken from another change in flight; the number is bound at the rebase before the pull request (the askboard-contract-versioning skill).
     - Mark every assumption about Claude Code's run-time behaviour (the mod API, hooks, agent and teammate IDs, auto mode, permission prompts) "needs probe", and verify it against the documentation or with a probe task in group 0 before anything relies on it.
     - A change that adds or alters a widget's keys declares its key table (the vocabulary's actions, own actions the PO approved, each entry's visible counterpart) and its contextual help (`KeyHint`, `KeysButton`, the keys panel), or states the reason `keys-coverage.test.ts` gives for a widget without one.
   tasks:
-    - One line per task, plus the scenario names it covers and its Verify clause, about 60 words per task. No restated design and no per-task progress notes (the group's commit says what was built); a task gets a one-line note only for a deviation from the plan.
+    - A task is one line (what, and the file or seam, with its Verify clause) and has no prose under it; context belongs in design.md, which an implementer reads once. At most 30 tasks per change; a change that needs more is split. No per-task progress notes (the group's commit says what was built); a task gets a one-line note only for a deviation from the plan.
     - Each task names its tests first and carries a Verify clause.
     - Write no review checkpoint tasks (the change is reviewed once, before its pull request, by the askboard-delivery skill) and no tasks to run the full or multi-engine e2e suites locally (CI's smoke on the pull request and the e2e train run them, AGENTS.md, CI). A new browser file's task sees it fail and then pass in Chromium only.
     - A group that adds or alters a widget's keys names first the tests of its key table (parity with the handler, and with the toolbar in both directions), of its tooltips and of its keys panel, each with a Verify clause.
@@ -38,4 +38,4 @@ operations:
       - Raise the implementer's effort to high for contract and core groups, for rebase conflicts and for a second attempt at a task.
   archive:
     guidance:
-      - Archive only after the pull request is merged. Every Verify task must be ticked or have its reason recorded. The change's as-built note `docs/as-built/<change-id>.md` must describe the change as built; the archive does not edit AGENTS.md. The PRD, the spine and the UX documents must carry the updates the change states.
+      - Sync and archive are the last commit of the change's own pull request, after the review is clean and before the pull request is opened or marked ready; there is no separate archive pull request. Every Verify task must be ticked or have its reason recorded. The change's as-built note `docs/as-built/<change-id>.md` must describe the change as built; the archive does not edit AGENTS.md. The PRD, the spine and the UX documents must carry the updates the change states.

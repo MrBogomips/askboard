@@ -17,9 +17,9 @@ import {
   transcripts,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { AnswerCommandInput, AnswerOutcome } from "@askboard/core";
 import { MESSAGE_MAX_BYTES } from "../../src/board-host/boards.ts";
 import { createBoardHost, type HostCore } from "../../src/board-host/index.ts";
+import type { AnswerCommandInput, AnswerOutcome } from "../../src/core/index.ts";
 import { fakeHostCore, REFUSING } from "./fake-core.ts";
 import {
   type BoardSocket,

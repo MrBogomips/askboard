@@ -1,7 +1,7 @@
 // A session process for session-process.test.ts: mcp-tools over the real stdio and the real process
 // signals, around the real ask-core with ports that open nothing.
 
-import { AskCore, type Clock } from "@askboard/core";
+import { AskCore, type Clock } from "../../src/core/index.ts";
 import { processOf, serveSession, systemTimers } from "../../src/mcp-tools/index.ts";
 
 // ask-core's Clock port over the runtime's timers, as the session entry point gives it.

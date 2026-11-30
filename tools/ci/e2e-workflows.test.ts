@@ -117,7 +117,6 @@ describe("the plan job's cadence table (decision 1)", () => {
         EVENT: "",
         INPUT: "",
         SCHEDULE: "",
-        ENGINES: "",
         ...env,
       },
     });
@@ -137,14 +136,13 @@ describe("the plan job's cadence table (decision 1)", () => {
 
   test("the step takes the event, the input and the schedule through env, as the plan step's env", () => {
     const step = planStep("cadence");
-    expect(Object.keys(step.env ?? {}).sort()).toEqual(["ENGINES", "EVENT", "INPUT", "SCHEDULE"]);
-    expect(step.env?.ENGINES).toBe("${{ inputs.engines }}");
+    expect(Object.keys(step.env ?? {}).sort()).toEqual(["EVENT", "INPUT", "SCHEDULE"]);
     expect(step.env?.EVENT).toBe("${{ github.event_name }}");
     expect(step.env?.INPUT).toBe("${{ inputs.cadence }}");
     expect(step.env?.SCHEDULE).toBe("${{ github.event.schedule }}");
   });
 
-  test("a pull request is the smoke cadence: Linux, the smoke set in Chromium, one shard, Bun, no perf (D1)", () => {
+  test("a pull request is the smoke cadence: Linux, the smoke set in Chromium, one shard, no perf (D1)", () => {
     const { code, out } = decide({ EVENT: "pull_request" });
     expect(code).toBe(0);
     expect(out).toEqual({
@@ -154,13 +152,12 @@ describe("the plan job's cadence table (decision 1)", () => {
       set: "smoke",
       engines: '["chromium"]',
       shards: '["1/1"]',
-      runtimes: '["bun"]',
       perf: "false",
       timings: "false",
     });
   });
 
-  test("the nightly cron is the nightly cadence: Linux, the full set, three engines by four shards, the perf pass, Node 24 and Node 26 (D2, Q1)", () => {
+  test("the nightly cron is the nightly cadence: Linux, the full set, Chromium by four shards, the perf pass (D2, Q1)", () => {
     const { code, out } = decide({ EVENT: "schedule", SCHEDULE: NIGHTLY });
     expect(code).toBe(0);
     expect(out).toEqual({
@@ -168,26 +165,24 @@ describe("the plan job's cadence table (decision 1)", () => {
       runner: "ubuntu-24.04",
       "build-artifact": "e2e-build-linux",
       set: "full",
-      engines: '["chromium","firefox","webkit"]',
+      engines: '["chromium"]',
       shards: '["1/4","2/4","3/4","4/4"]',
-      runtimes: '["node-24","node-26"]',
       perf: "true",
       timings: "true",
     });
   });
 
-  test("the weekly cron is the weekly cadence: macOS, the full set, the perf pass, Bun, Node 24 and Node 26 (D3, Q1)", () => {
+  test("the weekly cron is the weekly cadence: macOS, the smoke set in Firefox and WebKit, no perf (D3, Q1)", () => {
     const { code, out } = decide({ EVENT: "schedule", SCHEDULE: WEEKLY });
     expect(code).toBe(0);
     expect(out).toMatchObject({
       cadence: "weekly",
       runner: "macos-latest",
       "build-artifact": "e2e-build-macos",
-      set: "full",
-      engines: '["chromium","firefox","webkit"]',
-      shards: '["1/4","2/4","3/4","4/4"]',
-      runtimes: '["bun","node-24","node-26"]',
-      perf: "true",
+      set: "smoke",
+      engines: '["firefox","webkit"]',
+      shards: '["1/1"]',
+      perf: "false",
       timings: "false",
     });
   });
@@ -199,8 +194,10 @@ describe("the plan job's cadence table (decision 1)", () => {
       expect(dispatched.out.cadence).toBe(cadence);
       expect(called.out).toEqual(dispatched.out);
     }
-    // The release's call: the event is the caller's dispatch, the input is `weekly`.
-    expect(decide({ EVENT: "workflow_dispatch", INPUT: "weekly" }).out.runner).toBe("macos-latest");
+    // The release's call: the event is the caller's dispatch, the input is `nightly`.
+    expect(decide({ EVENT: "workflow_dispatch", INPUT: "nightly" }).out.runner).toBe(
+      "ubuntu-24.04",
+    );
   });
 
   test("an event, a schedule or a cadence it does not know fails, naming it, and sets no output", () => {
@@ -221,69 +218,13 @@ describe("the plan job's cadence table (decision 1)", () => {
     expect(decide({ EVENT: "workflow_dispatch", INPUT: "hourly" }).text).toContain("hourly");
   });
 
-  // Coordinator decision C6 (review 5.5, S-1): the release gate runs Chromium and WebKit only until
-  // #174 and #145 close; the `engines` input of the call replaces the cadence's engines.
-  test("an `engines` list replaces the cadence's engines and nothing else (C6)", () => {
-    const narrowed = '["chromium","webkit"]';
-    for (const cadence of ["smoke", "nightly", "weekly"]) {
-      const plain = decide({ EVENT: "workflow_call", INPUT: cadence });
-      const called = decide({ EVENT: "workflow_call", INPUT: cadence, ENGINES: narrowed });
-      expect(called.code).toBe(0);
-      expect(called.out.engines).toBe(narrowed);
-      expect({ ...called.out, engines: "" }).toEqual({ ...plain.out, engines: "" });
-    }
-    expect(
-      decide({ EVENT: "workflow_call", INPUT: "weekly", ENGINES: '["firefox"]' }).out.engines,
-    ).toBe('["firefox"]');
-  });
-
-  test("no `engines` input leaves every engine the cadence names: the schedules and the dispatch never set one", () => {
-    expect(decide({ EVENT: "schedule", SCHEDULE: WEEKLY }).out.engines).toBe(
-      '["chromium","firefox","webkit"]',
-    );
-    expect(decide({ EVENT: "workflow_call", INPUT: "weekly" }).out.engines).toBe(
-      '["chromium","firefox","webkit"]',
-    );
-    expect(decide({ EVENT: "workflow_dispatch", INPUT: "nightly" }).out.engines).toBe(
-      '["chromium","firefox","webkit"]',
-    );
-  });
-
-  test("an `engines` value that is not a JSON list of known engines fails, naming it, and sets no output", () => {
-    const refused = [
-      "chromium",
-      "[]",
-      '["opera"]',
-      '["chromium","chromium2"]',
-      '["chromium"] ; echo x',
-      '["chromium"],["webkit"]',
-      '["chromium","$(id)"]',
-      '[ "chromium" ]',
-      '["chromium"]\ncadence=x',
-      '["chromium"]\n',
-      '["chromium"]\r',
-      '["chromium"]\r\nrunner=x',
-      '\n["chromium"]',
-    ];
-    for (const ENGINES of refused) {
-      const { code, out, text } = decide({ EVENT: "workflow_call", INPUT: "weekly", ENGINES });
-      expect(code).not.toBe(0);
-      expect(out).toEqual({});
-      expect(text).toContain("::error::");
-    }
-  });
-
-  test("the call takes `engines` as a string, optional and empty by default, and `no-cache` as a boolean, false by default (C6, X-1)", () => {
+  test("the call takes `no-cache` as a boolean, false by default, and no `engines` (C6, X-1)", () => {
     const call = (
       e2e.workflow.on.workflow_call as { inputs: Record<string, Record<string, unknown>> }
     ).inputs;
-    expect(call.engines?.type).toBe("string");
-    expect(call.engines?.required).not.toBe(true);
-    expect(call.engines?.default).toBe("");
+    expect(call.engines).toBeUndefined();
     expect(call["no-cache"]?.type).toBe("boolean");
     expect(call["no-cache"]?.default).toBe(false);
-    // The comment names the Issues that are the condition to restore Firefox.
-    expect(e2e.text).toMatch(/#174[\s\S]*#145|#145[\s\S]*#174/);
   });
 
   test("every cron line of e2e.yml is in the table, and none is ci.yml's", () => {
@@ -302,7 +243,6 @@ describe("the plan job's cadence table (decision 1)", () => {
         "engines",
         "perf",
         "runner",
-        "runtimes",
         "set",
         "shards",
         "timings",
@@ -472,7 +412,7 @@ describe("the build, once per run (decision 2)", () => {
     expect(upload()?.with?.["if-no-files-found"]).toBe("error");
   });
 
-  test("browser.yml and conformance.yml download that artifact in place of building, and build when none is named", () => {
+  test("browser.yml and conformance.yml download that artifact, which the call must name, and never build", () => {
     for (const [where, workflow, name] of [
       ["browser.yml", browser.workflow, "browser"],
       ["conformance.yml", conformance.workflow, "conformance"],
@@ -481,14 +421,13 @@ describe("the build, once per run (decision 2)", () => {
         workflow.on.workflow_call as { inputs: Record<string, Record<string, unknown>> }
       ).inputs;
       expect(inputs["build-artifact"]?.type).toBe("string");
-      expect(inputs["build-artifact"]?.default).toBe("");
+      expect(inputs["build-artifact"]?.required).toBe(true);
       const steps = stepsOf(workflow, name);
       const download = steps.find((step) => step.uses?.startsWith("actions/download-artifact@"));
       const built = steps.find((step) => step.run === "bun run build");
       expect(`${where}: ${download?.with?.name}`).toBe(`${where}: \${{ inputs.build-artifact }}`);
       expect(download?.with?.path).toBe(".");
-      expect(String(download?.if)).toContain("inputs.build-artifact != ''");
-      expect(String(built?.if)).toContain("inputs.build-artifact == ''");
+      expect(built).toBeUndefined();
     }
     for (const name of ["browser", "perf", "conformance"]) {
       expect(job(e2e.workflow, name).with?.["build-artifact"]).toBe(
@@ -515,19 +454,17 @@ describe("browser.yml (decisions 1 to 3, 5; C5)", () => {
   const testStep = (): Step | undefined =>
     steps().find((step) => step.run?.includes("browser/run.ts"));
 
-  test("takes the inputs the design names, the defaults keeping today's manual run", () => {
+  test("takes the inputs the design names", () => {
     expect(Object.keys(inputs).sort()).toEqual(
-      ["build-artifact", "cache", "code", "engines", "runs-on", "set", "shards", "workers"].sort(),
+      ["build-artifact", "cache", "code", "engines", "runs-on", "set", "shards"].sort(),
     );
     expect(inputs["runs-on"]?.default).toBe("macos-latest");
     expect(inputs.set?.default).toBe("all");
     expect(JSON.parse(String(inputs.engines?.default))).toEqual(["chromium", "firefox", "webkit"]);
     expect(JSON.parse(String(inputs.shards?.default))).toEqual(["1/1"]);
-    expect(inputs.workers?.default).toBe("");
     expect(inputs.cache?.type).toBe("boolean");
     expect(inputs.cache?.default).toBe(true);
-    for (const name of ["engines", "shards", "set", "workers"])
-      expect(inputs[name]?.type).toBe("string");
+    for (const name of ["engines", "shards", "set"]) expect(inputs[name]?.type).toBe("string");
   });
 
   test("a matrix of the engines by the shards, each cell a job on the caller's runner", () => {
@@ -574,17 +511,16 @@ describe("browser.yml (decisions 1 to 3, 5; C5)", () => {
     );
   });
 
-  test("the run passes --set, --engines, --shard and --workers to run.ts, the values through env", () => {
+  test("the run passes --set, --engines and --shard to run.ts, the values through env", () => {
     const step = testStep();
     expect(step?.env).toMatchObject({
       ENGINE: "${{ matrix.engine }}",
       SHARD: "${{ matrix.shard }}",
       SET: "${{ inputs.set }}",
-      WORKERS: "${{ inputs.workers }}",
     });
     const script = step?.run ?? "";
     expect(script).toContain("--no-build --target session-process");
-    for (const option of ["--set", "--engines", "--shard", "--workers", "--timings-out"]) {
+    for (const option of ["--set", "--engines", "--shard", "--timings-out"]) {
       expect(script).toContain(option);
     }
     // --shard 1/1 is no shard: the all and perf sets refuse a shard.
@@ -604,7 +540,7 @@ describe("browser.yml (decisions 1 to 3, 5; C5)", () => {
       const argsFor = (env: Record<string, string>): string[] =>
         Bun.spawnSync(["sh", "-e", "-c", probe], {
           cwd: dir,
-          env: { PATH: process.env.PATH ?? "", WORKERS: "", TIMINGS_FILE: "", ...env },
+          env: { PATH: process.env.PATH ?? "", TIMINGS_FILE: "", ...env },
         })
           .stdout.toString()
           .trim()
@@ -625,7 +561,6 @@ describe("browser.yml (decisions 1 to 3, 5; C5)", () => {
           SET: "full",
           ENGINE: "webkit",
           SHARD: "3/4",
-          WORKERS: "2",
           TIMINGS_FILE: "timings-out/webkit-3of4.json",
         }),
       ).toEqual([
@@ -637,8 +572,6 @@ describe("browser.yml (decisions 1 to 3, 5; C5)", () => {
         ...digest,
         "--shard",
         "3/4",
-        "--workers",
-        "2",
         "--timings-out",
         "timings-out/webkit-3of4.json",
       ]);
@@ -775,40 +708,17 @@ describe("conformance.yml (decisions 1 to 3, Q1)", () => {
   ).inputs;
   const steps = (): Step[] => stepsOf(conformance.workflow, "conformance");
 
-  test("takes the runtimes as JSON, defaulting to today's Bun and Node 24", () => {
-    expect(Object.keys(inputs).sort()).toEqual([
-      "build-artifact",
-      "cache",
-      "code",
-      "runs-on",
-      "runtimes",
-    ]);
+  test("takes the runner, the code flag, the build and the cache, and runs on Node 24 alone", () => {
+    expect(Object.keys(inputs).sort()).toEqual(["build-artifact", "cache", "code", "runs-on"]);
     expect(inputs.cache?.type).toBe("boolean");
     expect(inputs.cache?.default).toBe(true);
-    expect(inputs.runtimes?.type).toBe("string");
-    expect(JSON.parse(String(inputs.runtimes?.default))).toEqual(["bun", "node-24"]);
-    expect(job(conformance.workflow, "conformance").strategy?.matrix).toEqual({
-      runtime: "${{ fromJSON(inputs.runtimes) }}",
-    });
+    expect(job(conformance.workflow, "conformance").strategy).toBeUndefined();
+    expect(JSON.stringify(conformance.workflow)).not.toContain("node-26");
   });
 
-  test("Node 26 is set up after the shared setup and before the suite, for that entry alone", () => {
-    const list = steps();
-    const setup = list.findIndex((step) => step.uses === "./.github/actions/setup-bun");
-    const node26 = list.findIndex((step) => step.uses?.startsWith("actions/setup-node@"));
-    const suite = list.findIndex((step) => step.run?.includes("conformance/run.ts"));
-    expect(setup).toBeLessThan(node26);
-    expect(node26).toBeLessThan(suite);
-    expect(String(list[node26]?.if)).toContain("matrix.runtime == 'node-26'");
-    expect(list[node26]?.with?.["node-version"]).toBe(26);
-  });
-
-  test("the suite gets the runtime kind through env, node for a Node entry and bun for the rest", () => {
+  test("the suite runs without a runtime to choose: Node, the shipped form", () => {
     const suite = steps().find((step) => step.run?.includes("conformance/run.ts"));
-    expect(suite?.run).toBe('bun packages/server/test/conformance/run.ts --runtime "$RUNTIME"');
-    expect(suite?.env?.RUNTIME).toBe(
-      "${{ startsWith(matrix.runtime, 'node') && 'node' || 'bun' }}",
-    );
+    expect(suite?.run).toBe("bun packages/server/test/conformance/run.ts");
   });
 
   test("installs Chromium, which the suite's real board page launches, with the browser job's cache", () => {
@@ -849,13 +759,11 @@ describe("the cadences' jobs (decisions 1 to 3)", () => {
     });
   });
 
-  test("conformance calls conformance.yml with the plan's runtimes and runner", () => {
+  test("conformance calls conformance.yml with the plan's runner and no runtime to choose", () => {
     const value = job(e2e.workflow, "conformance");
     expect(value.uses).toBe("./.github/workflows/conformance.yml");
-    expect(value.with).toMatchObject({
-      runtimes: "${{ needs.plan.outputs.runtimes }}",
-      "runs-on": "${{ needs.plan.outputs.runner }}",
-    });
+    expect(value.with).toMatchObject({ "runs-on": "${{ needs.plan.outputs.runner }}" });
+    expect(value.with?.runtimes).toBeUndefined();
   });
 
   test("timings follows the nightly browser shards, merges each engine's shard files and uploads the merged file (C5)", () => {
@@ -903,38 +811,19 @@ describe("the cadences' jobs (decisions 1 to 3)", () => {
     }
   });
 
-  test("the weekly call from release.yml: publish needs e2e-macos, which calls e2e.yml with `weekly` and no secrets", () => {
-    const call = job(release.workflow, "e2e-macos");
+  test("the release calls e2e.yml once, with the nightly cadence, no cache and no secrets, and publish needs it", () => {
+    const call = job(release.workflow, "e2e-release");
     expect(call.uses).toBe("./.github/workflows/e2e.yml");
-    // C6 (review 5.5, S-1): Chromium and WebKit only until #174 and #145 close, Firefox staying in the
-    // nightly and weekly cadences; and X-1: no Playwright cache in the release's run.
-    expect(call.with).toEqual({
-      cadence: "weekly",
-      engines: '["chromium","webkit"]',
-      "no-cache": true,
-    });
-    expect(release.text).toMatch(/#174[\s\S]*#145[\s\S]*Firefox|Firefox[\s\S]*#174[\s\S]*#145/);
+    // X-1: no Playwright cache in the release's run.
+    expect(call.with).toEqual({ cadence: "nightly", "no-cache": true });
     expect(call.secrets).toBeUndefined();
     expect(call.permissions).toEqual({ contents: "read" });
     expect(needsOf(job(release.workflow, "publish")).sort()).toEqual([
       "build",
-      "e2e-firefox-smoke",
-      "e2e-macos",
+      "e2e-release",
       "smoke-linux",
     ]);
     expect(found(release.text, /secrets:\s*inherit/)).toBe("");
-  });
-
-  // Security review X-1: while Firefox is out of `e2e-macos`, its smoke set (the token and sandbox
-  // checks, view.browser.ts among them) still gates a release, on Linux, where it is green today.
-  test("the release also calls e2e.yml with the smoke cadence in Firefox alone, no cache, no secrets, and publish needs it", () => {
-    const call = job(release.workflow, "e2e-firefox-smoke");
-    expect(call.uses).toBe("./.github/workflows/e2e.yml");
-    expect(call.with).toEqual({ cadence: "smoke", engines: '["firefox"]', "no-cache": true });
-    expect(call.secrets).toBeUndefined();
-    expect(call.permissions).toEqual({ contents: "read" });
-    expect(needsOf(job(release.workflow, "publish"))).toContain("e2e-firefox-smoke");
-    expect(release.text).toMatch(/#174[\s\S]*#145[\s\S]*smoke|smoke[\s\S]*#174[\s\S]*#145/);
   });
 });
 
@@ -967,20 +856,16 @@ describe("the Playwright cache is an input (X-1)", () => {
 
 describe("ci.yml (decision 1, task 5.4)", () => {
   test("calls neither browser.yml nor conformance.yml, and says nothing of a dispatch for them", () => {
-    expect(Object.keys(ci.workflow.jobs)).toEqual(["openspec", "check", "codex"]);
+    expect(Object.keys(ci.workflow.jobs)).toEqual(["openspec", "check"]);
     const calls = Object.values(ci.workflow.jobs).map((value) => value.uses);
-    expect(calls).toEqual([
-      "./.github/workflows/openspec.yml",
-      "./.github/workflows/check.yml",
-      "./.github/workflows/codex.yml",
-    ]);
+    expect(calls).toEqual(["./.github/workflows/openspec.yml", "./.github/workflows/check.yml"]);
     expect(found(ci.text, /browser\.yml|conformance\.yml/)).toBe("");
     // Nor do its comments send the suites to a dispatch.
     expect(ci.text).not.toMatch(/browser and conformance/i);
     expect(ci.text).not.toMatch(/only on demand/);
   });
 
-  test("its three jobs run on a dispatch too: no job-level `if` on the event", () => {
+  test("its two jobs run on a dispatch too: no job-level `if` on the event", () => {
     for (const [name, value] of Object.entries(ci.workflow.jobs)) {
       expect(`${name}: ${String(value.if)}`).toBe(`${name}: undefined`);
     }

@@ -77,7 +77,7 @@ The plugin also ships the `askboard` skill. It teaches the agent when to ask thr
 - English and Italian;
 - light and dark themes, compact or comfortable density, and settings you change on the board.
 
-More widgets are on the way: Diff review, Graph, Diagram, Spreadsheet and Image annotation, and the sales estimate review and decision matrix molecules. See the [roadmap](https://github.com/MrBogomips/askboard/blob/main/ROADMAP.md).
+The sales estimate review and decision matrix molecules are on the way. Diff review, Graph, Diagram, Spreadsheet and Image annotation come after 1.0.0. See the [roadmap](https://github.com/MrBogomips/askboard/blob/main/ROADMAP.md).
 
 ## Who it is for
 
@@ -168,7 +168,7 @@ npx --yes @fission-ai/openspec@2.0.0 list                    # changes in flight
 npx --yes @fission-ai/openspec@2.0.0 validate --all --strict  # what CI runs
 ```
 
-Requirements: Bun 1.4.4, the version in `packageManager`, and Node 24.22.1 or later, pinned for the repository with Volta. The code lives in the ten packages under `packages/`; `tools/` holds the repository checks.
+Requirements: Bun 1.4.4, the version in `packageManager`, and Node 24.22.1 or later, pinned for the repository with Volta. The code lives in the seven packages under `packages/`; `tools/` holds the repository checks.
 
 ```sh
 bun install                                    # install the pinned dependencies

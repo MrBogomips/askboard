@@ -14,8 +14,8 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { ASKBOARD_GITIGNORE, type SnapshotData } from "@askboard/contract";
 import { fixtureViewFiles, lifecycleSnapshotData } from "@askboard/contract/fixtures";
-import { BoardSetupError, SnapshotWriteError } from "@askboard/core";
 import { ViewBuildError } from "../src/board-host/view.ts";
+import { BoardSetupError, SnapshotWriteError } from "../src/core/index.ts";
 import { composeSnapshots, servedViewBuild } from "../src/snapshot-composition.ts";
 import { removeViews, writeView } from "./board-host/helpers.ts";
 

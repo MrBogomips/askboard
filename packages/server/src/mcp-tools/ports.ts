@@ -1,6 +1,6 @@
 // What mcp-tools needs from outside: ask-core, a clock for waits and exits, and a stderr writer.
 
-import type { AskCore } from "@askboard/core";
+import type { AskCore } from "../core/index.ts";
 
 /**
  * The part of ask-core the tools use. The ask lifecycle adds `update`, `fetch`'s full value and

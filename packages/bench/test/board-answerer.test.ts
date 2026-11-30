@@ -158,6 +158,26 @@ describe("the board answerer", () => {
     expect(board.received.map((raw) => JSON.parse(raw).type)).toEqual(["connect"]);
   });
 
+  test("the host's origin and agent messages are skipped, not taken for a violation", async () => {
+    const board = fakeBoard([
+      { version: "1.0", type: "origin", who: { label: "Main agent" } },
+      { version: "1.0", type: "agent", status: "working" },
+      { version: "1.0", type: "agent", status: 7 },
+    ]);
+    const record = await answerBoard({
+      link: board.link,
+      plan,
+      started: Date.now(),
+      deadlineMs: 600,
+    });
+    // The third message is malformed, so it stops the run; the first two did not.
+    expect(record.problem).not.toContain("origin");
+    expect(record.outcome).toBe("invalid-message");
+    const ok = fakeBoard([{ version: "1.0", type: "origin", who: { label: "Main agent" } }]);
+    const quiet = await answerBoard({ link: ok.link, plan, started: Date.now(), deadlineMs: 600 });
+    expect(quiet.outcome).not.toBe("invalid-message");
+  });
+
   test("a message that is not JSON stops it", async () => {
     const board = fakeBoard(["{not json"]);
     const record = await answerBoard({

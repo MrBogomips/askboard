@@ -13,7 +13,6 @@ describe("parseArgs", () => {
       target: "test-server",
       runtime: "bun",
       build: true,
-      serial: false,
       set: "all",
       workers: 14,
       updateTimings: false,
@@ -108,11 +107,11 @@ describe("parseArgs", () => {
     ).toBe("t.json");
   });
 
-  test("accepts each set and --serial, which changes nothing", () => {
+  test("accepts each set", () => {
     for (const set of ["smoke", "full", "perf", "all"] as const) {
       expect(parse("--set", set).set).toBe(set);
     }
-    expect(parse("--serial").serial).toBe(true);
+    expect(() => parse("--serial")).toThrow(USAGE);
   });
 
   test("takes what follows `--` as more bun test arguments, whatever it holds", () => {
@@ -211,7 +210,6 @@ describe("parseArgs", () => {
       "--target",
       "--runtime",
       "--no-build",
-      "--serial",
       "--set",
       "--workers",
       "--shard",
@@ -240,15 +238,13 @@ describe("package.json", () => {
     );
   };
 
-  test("test:e2e keeps its command, which now runs the set `all`, then conformance on Bun", () => {
+  test("test:e2e keeps its command, which now runs the set `all`, then conformance on Node", () => {
     const options = parseArgs(runnerArgs("test:e2e"), defaults);
     expect(options).toMatchObject({ build: false, target: "session-process", set: "all" });
-    expect(scripts["test:e2e"]).toEndWith(
-      "&& bun packages/server/test/conformance/run.ts --runtime bun",
-    );
+    expect(scripts["test:e2e"]).toEndWith("&& bun packages/server/test/conformance/run.ts");
   });
 
-  test("test:e2e:smoke runs the smoke set in Chromium, then conformance on Bun (D1, D4)", () => {
+  test("test:e2e:smoke runs the smoke set in Chromium, then conformance on Node (D1, D4)", () => {
     const options = parseArgs(runnerArgs("test:e2e:smoke"), defaults);
     expect(options).toMatchObject({
       build: false,
@@ -256,8 +252,6 @@ describe("package.json", () => {
       set: "smoke",
       engines: ["chromium"],
     });
-    expect(scripts["test:e2e:smoke"]).toEndWith(
-      "&& bun packages/server/test/conformance/run.ts --runtime bun",
-    );
+    expect(scripts["test:e2e:smoke"]).toEndWith("&& bun packages/server/test/conformance/run.ts");
   });
 });

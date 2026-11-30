@@ -13,7 +13,7 @@ import {
   WIDGET_TYPES,
 } from "@askboard/contract";
 import { PROBE_WIDGET } from "@askboard/contract/fixtures";
-import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/server/molecules";
 import { taggedBlocks } from "./blocks.ts";
 import { generateSkill, TEMPLATES } from "./generate.ts";
 import { generateHelpSkill } from "./help.ts";

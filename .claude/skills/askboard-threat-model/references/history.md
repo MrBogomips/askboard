@@ -62,7 +62,7 @@ Conventions:
 - **No ID: an all-postponed ask** · #13, E3 · MEDIUM
   An ask whose questions are all postponed was not `partly-answered` (AD-10's rule counts only
   questions that are not postponed, so it read as `answered`; inferred from the rule).
-  Where: `packages/core/src/lifecycle/`. Found: the same review. Status: fixed in #13.
+  Where: `packages/server/src/core/lifecycle/`. Found: the same review. Status: fixed in #13.
 - **No ID: fetch continuations** · #13, E3 · LOW
   A `fetch` continuation was not bound to its ask and epoch, so it could be resumed against another
   ask or epoch. Where: `packages/server/src/mcp-tools/fetch-pages.ts`. Found: the same review.
@@ -70,7 +70,7 @@ Conventions:
 - **No ID: E1 core and tools review** · #8, E1 · not recorded ("no fail-closed breach found")
   An ask still being created when the session ends, or arriving after, was stored and opened; an
   answer command with a mistyped `choice`, `when` or `rev` threw instead of being refused.
-  Where: `packages/core/src/`, `packages/server/src/mcp-tools/`. Found: review of groups 3 to 5
+  Where: `packages/server/src/core/`, `packages/server/src/mcp-tools/`. Found: review of groups 3 to 5
   (2026-10-30). Status: fixed in #8 (outcome `ending`, refusals); the same fixes made a throwing
   handler an error result with only its class on stderr, and the shutdown reach the exit even when
   the discard or a diagnostics write throws.
@@ -100,7 +100,7 @@ Conventions:
 - **P2: an update with a molecule reference throws** · #32, widget answers · P2
   An `update` that changes an existing question's `props.items` to hold a valid molecule reference
   stores the items unexpanded; the graph check then reaches the throw "reached the board document
-  unexpanded" instead of a result. Where: `packages/core/src/context/board-props.ts:52`.
+  unexpanded" instead of a result. Where: `packages/server/src/core/context/board-props.ts:52`.
   Found: automated review comment on #32. Status: open; no commit after #32 touches the file; not
   reproduced here.
 
@@ -136,7 +136,7 @@ Conventions:
   Status: fixed in #18: at most `MAX_TICKS` (2,000), counted by arithmetic, about 2 ms.
 - **No ID: the plan molecule's dependencies** · #18, Gantt · not recorded
   The plan molecule's `dependencies` map had no `maxProperties`.
-  Where: `packages/molecules/src/gantt-plan/gantt-plan.json`.
+  Where: `packages/server/src/molecules/gantt-plan/gantt-plan.json`.
   Found: two reviewers at `7f22c3b`. Status: fixed in #18.
 - **No ID: range expansion and numeric limits** · #9, compute engine · not recorded
   Ranges were expanded cell by cell (one 8 KB formula took 2.1 GB, now 3 ms and 15 MB); `ROUND`
@@ -182,7 +182,7 @@ Conventions:
   When an added question holds a molecule reference, the collision check covers widget and reference
   IDs but not question and area IDs: a reference named like an existing question is accepted, and
   `fullValue` and `change` then reach the question, not the molecule.
-  Where: `packages/core/src/lifecycle/widget-update.ts:96` (`widgetIdsOf`). Found: automated review
+  Where: `packages/server/src/core/lifecycle/widget-update.ts:96` (`widgetIdsOf`). Found: automated review
   comment on #32. Status: open; `widgetIdsOf` still collects widget items and references only.
 
 ## Regular expressions (ReDoS)
@@ -305,7 +305,7 @@ Conventions:
   `settings-languages/tasks.md` 10.3.
 - **No ID (task 13.7): another agent's identical resend** · #23, E4 · not recorded
   An identical resend by another agent got E1's `in-use`, with advice to send again.
-  Where: `packages/core/src/`, `packages/server/src/mcp-tools/owner-refusal.ts`.
+  Where: `packages/server/src/core/`, `packages/server/src/mcp-tools/owner-refusal.ts`.
   Status: fixed in #23: outcome `other-owner`, telling the agent to choose a new ID.
 - See also task 13.5 (file system).
 

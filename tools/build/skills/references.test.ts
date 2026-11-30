@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { NON_WIDGET_ITEM_TYPES, WIDGET_TYPES, type WidgetType } from "@askboard/contract";
 import { PROBE_WIDGET } from "@askboard/contract/fixtures";
-import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/server/molecules";
 import { taggedBlocks } from "./blocks.ts";
 import { CONTEXT_TEACHING } from "./context-examples.ts";
 import { contractSchemaResolver, type Schema } from "./fields.ts";

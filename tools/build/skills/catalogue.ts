@@ -3,7 +3,7 @@
 // four lines of links, so a new type costs it one link. The catalogue links no file of the skill.
 
 import type { MoleculeDefinition, WidgetType } from "@askboard/contract";
-import type { MoleculeSkill } from "@askboard/molecules";
+import type { MoleculeSkill } from "@askboard/server/molecules";
 import { exampleBlock } from "./blocks.ts";
 import { CONTEXT_TEACHING } from "./context-examples.ts";
 import { COMPLETE_ASK_EXAMPLE, renderPayoff } from "./payoff.ts";

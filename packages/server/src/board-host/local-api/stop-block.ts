@@ -15,7 +15,7 @@ import {
   OUTPUT_FORMAT_VERSION,
   type StopDecision,
 } from "@askboard/contract";
-import { cursorOf, parseCursor, type StopBlock, type StopFit } from "@askboard/core";
+import { cursorOf, parseCursor, type StopBlock, type StopFit } from "../../core/index.ts";
 import { commandsOf, jsonBytes } from "./poll.ts";
 
 /** The most of a stop response its open asks may take, so that the events always have room. */

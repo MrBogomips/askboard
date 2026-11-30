@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { RESULT_VERSIONS, SCHEMA_IDS } from "@askboard/contract";
 import { lifecycleAsk, plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { AskCore } from "@askboard/core";
+import { AskCore } from "../../src/core/index.ts";
 import { connect, depsWith, jsonOf, LINK, runtimeClock } from "./helpers.ts";
 
 // MCP adapter spec: A session without hooks, Fetching an item, Closed and discarded asks in update

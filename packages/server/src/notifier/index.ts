@@ -5,7 +5,7 @@
 
 import { spawn as spawnProcess } from "node:child_process";
 import { statSync } from "node:fs";
-import type { BoardShowing } from "@askboard/core";
+import type { BoardShowing } from "../core/index.ts";
 import { type Detection, detect, type Environment } from "./detect.ts";
 import { onPathOf } from "./on-path.ts";
 

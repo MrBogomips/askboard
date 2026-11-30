@@ -2,6 +2,9 @@
 // linked to the tool server over an in-memory transport.
 
 import type { QuestionState } from "@askboard/contract";
+import { Client } from "@modelcontextprotocol/client";
+import { InMemoryTransport } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import type {
   AskOutcome,
   Binding,
@@ -15,10 +18,7 @@ import type {
   SnapshotOutcome,
   SnapshotRequester,
   UpdateOutcome,
-} from "@askboard/core";
-import { Client } from "@modelcontextprotocol/client";
-import { InMemoryTransport } from "@modelcontextprotocol/server";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+} from "../../src/core/index.ts";
 import {
   createToolServer,
   type Timers,

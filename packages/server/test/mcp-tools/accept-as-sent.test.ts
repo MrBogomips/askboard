@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { type FetchItem, type OutputEvent, SCHEMA_IDS } from "@askboard/contract";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { FullValue } from "@askboard/core";
+import type { FullValue } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf } from "./helpers.ts";
 
 // MCP adapter spec, accept-as-sent (task 3.2): `collect` returns the answer event that carries

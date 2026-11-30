@@ -10,7 +10,7 @@ import {
   SOURCE_VIEW_MAX_LINES,
   type UnresolvedReason,
 } from "@askboard/contract";
-import type { SourceFiles } from "@askboard/core";
+import type { SourceFiles } from "../../src/core/index.ts";
 import { createSourceFiles } from "../../src/excerpts/index.ts";
 import { makeSandbox, type Sandbox, SENTINEL_TEXT, type SpyFs, spyFs } from "./helpers.ts";
 

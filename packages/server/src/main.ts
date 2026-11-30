@@ -8,7 +8,7 @@
 //   (AD-2), finding the view build in `view/` beside the bundle. It is loaded only then, so the
 //   hook and client modes evaluate none of its units, and open no port and write no file.
 
-import { clientProcess, hookProcess } from "@askboard/hooks";
+import { clientProcess, hookProcess } from "./hooks/index.ts";
 
 const [mode, ...rest] = process.argv.slice(2);
 

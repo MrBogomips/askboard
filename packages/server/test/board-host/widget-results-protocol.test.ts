@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { BOARD_CLOSE_CODES, BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { probeBoardState, UJ2_SESSION, uj2WidgetWaitingState } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { LifecycleBoardView, MoleculeSource } from "@askboard/core";
 import { stateOf } from "../../src/board-host/messages.ts";
+import type { LifecycleBoardView, MoleculeSource } from "../../src/core/index.ts";
 import { freeRange, openSocket, removeViews, startHost } from "./helpers.ts";
 
 // Board-host spec, Widget results in acts and the draft mirror (widget-registry, task 3.5): an act
@@ -21,7 +21,7 @@ const uj2 = await Bun.file(
 afterAll(removeViews);
 
 // The shipped definitions, read by path: board-host may not import the molecule-source unit.
-const SHIPPED = join(import.meta.dir, "../../../molecules/src");
+const SHIPPED = join(import.meta.dir, "../../src/molecules");
 const definitions = await Promise.all(
   ["wbs-pert/wbs-pert.json", "gantt-plan/gantt-plan.json"].map((file) =>
     Bun.file(join(SHIPPED, file)).json(),

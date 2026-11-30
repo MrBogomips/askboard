@@ -107,7 +107,7 @@ neutral content.
    split: comment where the work went; remove `in-change` when nothing is on the Issue any more.
 4. **Pull request.** The body says `Closes #n`. When one Issue spans several changes, each pull
    request says `Refs #n` and the last one says `Closes #n`. The PO's merge closes the Issue.
-5. **Archive.** The archive pull request says `Refs #n`, never `Closes`, and never reopens the Issue.
+5. **Archive.** It is the last commit of the change's own pull request: no archive pull request, and nothing reopens the Issue.
 
 An Issue that needs no change is closed by hand with the reason: `gh issue close <n> --duplicate-of
 <m>`; `gh issue close <n> --reason "not planned" --comment "<why>"`; or, for a question answered

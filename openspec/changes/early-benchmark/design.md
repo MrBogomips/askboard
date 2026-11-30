@@ -77,6 +77,7 @@ claude -p <prompt> --session-id <uuid> --model <model> --effort <effort>
 - **Environment.** `HOME`, `USER`, `LOGNAME`, `SHELL`, `PATH`, `TERM`, `LANG` and `TMPDIR` come from the user's. So do the credentials Claude Code reads, when set: `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY` and `CLAUDE_CONFIG_DIR`. Nothing else is inherited (O5). `bench` then adds:
   - `DISABLE_AUTOUPDATER=1`;
   - `CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1`, every arm, so that no session lists Claude Code's own skills (askboard-skills design decision 9);
+  - `ENABLE_CLAUDEAI_MCP_SERVERS=false`, every arm: a session started with `--plugin-dir` loads the account's claude.ai connectors (22 servers, 117 tools in the first run), and one without a plugin does not, so their tool names would count as AskBoard's T (found at the first real run);
   - `ENABLE_TOOL_SEARCH=<mode>`;
   - `FORCE_PROMPT_CACHING_5M=1` or `ENABLE_PROMPT_CACHING_1H=1`;
   - `BROWSER` (AskBoard arm);
@@ -107,8 +108,9 @@ claude -p <prompt> --session-id <uuid> --model <model> --effort <effort>
   4. Open `ws://127.0.0.1:<port>/ws/<askId>` with `Origin: http://127.0.0.1:<port>` (board-host's Origin rule), and send `connect` with the token.
   5. Stamp `shown` (t3′) when the `board` message and a `state` with the question open have both arrived.
   6. Validate both with `validateBoardMessage("toPage", …)`. A message that fails stops the answerer before it answers, and the record says why.
-  7. Choose the option, stamp `answered` before sending `answer` with the question's `rev` and `when`.
-  8. Wait for the `state` showing the logged answer, stamp `acknowledged`, close.
+  7. The host also sends the `origin` and `agent` messages of push delivery, which `validateBoardMessage` does not know: the answerer checks each with `validateOrigin` or `validateAgentStatus`, skips a valid one and stops on an invalid one (found at the first real run, where the answered state came after an `origin`).
+  8. Choose the option, stamp `answered` before sending `answer` with the question's `rev` and `when`.
+  9. Wait for the `state` showing the logged answer, stamp `acknowledged`, close.
 - **Choice.** The case's plan lists, per question, the option labels it was asked with and the label to choose. The answerer matches the board's labels as a set.
   - With no match, it answers the first option and records `matched: false`, so the run ends quickly and measurement rejects it as deviated.
   - *Alternative:* answer nothing and let the run time out, at five minutes per deviation.

@@ -3,7 +3,7 @@
 // file side, which prepares and checks the folder and writes the file. Without a session project
 // root it refuses at once, before the build is loaded or anything is read (XC-A1).
 
-import { SnapshotWriteError, type SnapshotWriter } from "@askboard/core";
+import { SnapshotWriteError, type SnapshotWriter } from "../core/index.ts";
 import { refuse } from "./diagnostics.ts";
 import { fileSystemOf } from "./file-system.ts";
 import { type SnapshotFilesOptions, snapshotFiles } from "./files.ts";
