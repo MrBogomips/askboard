@@ -240,15 +240,15 @@ describe("package.json", () => {
     );
   };
 
-  test("test:e2e keeps its command, which now runs the set `all`, then conformance on Bun", () => {
+  test("test:e2e keeps its command, which now runs the set `all`, then conformance on Node", () => {
     const options = parseArgs(runnerArgs("test:e2e"), defaults);
     expect(options).toMatchObject({ build: false, target: "session-process", set: "all" });
     expect(scripts["test:e2e"]).toEndWith(
-      "&& bun packages/server/test/conformance/run.ts --runtime bun",
+      "&& bun packages/server/test/conformance/run.ts --runtime node",
     );
   });
 
-  test("test:e2e:smoke runs the smoke set in Chromium, then conformance on Bun (D1, D4)", () => {
+  test("test:e2e:smoke runs the smoke set in Chromium, then conformance on Node (D1, D4)", () => {
     const options = parseArgs(runnerArgs("test:e2e:smoke"), defaults);
     expect(options).toMatchObject({
       build: false,
@@ -257,7 +257,7 @@ describe("package.json", () => {
       engines: ["chromium"],
     });
     expect(scripts["test:e2e:smoke"]).toEndWith(
-      "&& bun packages/server/test/conformance/run.ts --runtime bun",
+      "&& bun packages/server/test/conformance/run.ts --runtime node",
     );
   });
 });

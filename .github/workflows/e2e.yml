@@ -1,13 +1,14 @@
 name: E2E
 
-# The browser and conformance suites on a cadence (e2e-cadence, decisions 1 to 3). Like ci.yml this
-# file only composes reusable workflows; the `plan` job turns the event into the cadence's settings.
-#   smoke    every pull request   Linux: the smoke set in Chromium and conformance on Bun
-#   nightly  02:23 UTC            Linux: every browser file in three engines by four shards, the perf
-#                                 pass, conformance on Node 24 and Node 26
-#   weekly   Saturday 04:23 UTC   macOS: the nightly's set with conformance on Bun, Node 24 and Node 26;
-#   and before every release      release.yml calls it with `cadence: weekly` before it publishes
-#                                 (Chromium and WebKit, C6) and with `cadence: smoke` in Firefox
+# The browser and conformance suites on a cadence. Like ci.yml this file only composes reusable
+# workflows; the `plan` job turns the event into the cadence's settings. Chromium is the only engine
+# that gates; conformance runs on Node 24, the shipped form, in AD-1's three configurations.
+#   smoke    every pull request   Linux: the smoke set in Chromium and conformance on Node 24
+#   nightly  02:23 UTC            Linux: every browser file in Chromium by four shards, the perf pass,
+#                                 conformance on Node 24; also the pre-merge train (AGENTS.md, CI)
+#                                 and what release.yml calls before it publishes
+#   weekly   Saturday 04:23 UTC   macOS: the smoke set in Firefox and WebKit, conformance on Node 24;
+#                                 informative: a red run gates no merge and is compared with nothing
 # No ruleset requires these jobs (the PO's answer to Q2, 2026-11-14): a red e2e job blocks no merge.
 # The repository is public, so a pull request from a fork runs this file: it reads the repository and
 # nothing else (no secrets, no write token, `pull_request` and never `pull_request_target`), its
@@ -33,11 +34,7 @@ on:
         type: string
         required: true
       # Replaces the cadence's engines with this JSON list (chromium, firefox, webkit). Empty keeps
-      # every engine the cadence names. release.yml's call passes ["chromium","webkit"] (coordinator
-      # decision C6): Firefox's full set fails on macOS until #174 and #145 close, and a release must
-      # not wait for them. Restore Firefox in release.yml's `e2e-macos` call once both are closed (and
-      # drop its `e2e-firefox-smoke` call); it stays in the nightly and weekly cadences, where its
-      # failures are informational.
+      # every engine the cadence names.
       engines:
         description: Engines to run, as a JSON list; empty is the cadence's own
         type: string
@@ -118,7 +115,7 @@ jobs:
               set=smoke
               engines='["chromium"]'
               shards='["1/1"]'
-              runtimes='["bun"]'
+              runtimes='["node-24"]'
               perf=false
               timings=false
               ;;
@@ -126,20 +123,20 @@ jobs:
               runner=ubuntu-24.04
               artifact=e2e-build-linux
               set=full
-              engines='["chromium","firefox","webkit"]'
+              engines='["chromium"]'
               shards='["1/4","2/4","3/4","4/4"]'
-              runtimes='["node-24","node-26"]'
+              runtimes='["node-24"]'
               perf=true
               timings=true
               ;;
             weekly)
               runner=macos-latest
               artifact=e2e-build-macos
-              set=full
-              engines='["chromium","firefox","webkit"]'
-              shards='["1/4","2/4","3/4","4/4"]'
-              runtimes='["bun","node-24","node-26"]'
-              perf=true
+              set=smoke
+              engines='["firefox","webkit"]'
+              shards='["1/1"]'
+              runtimes='["node-24"]'
+              perf=false
               timings=false
               ;;
             *)
