@@ -1,0 +1,64 @@
+# Simplification plan 1.0.0
+
+Decided by the PO on 2026-11-30 after a simplification review. This file is the run's source of truth: a session that resumes the run reads it first and updates the status table at the end.
+
+## Why
+
+Measured on `origin/main` on 2026-11-30:
+
+- 105,000 lines of source against 236,000 of tests; `tools/` holds 9,000 lines plus 18,000 of tests of the tools.
+- In the last 12 changes, production code is 9-22% of a pull request: per source line, 2.9 lines of tests and 1.6 of OpenSpec artifacts.
+- 25% of the last 150 commits are archive pull requests; 37% are product.
+- CI fails in 40% of its runs and the nightly e2e in about half.
+- Six of the ten packages have one consumer or none.
+- The five widgets left for 1.0.0 and #90 repeat what a published page already does.
+
+## The PO's decisions
+
+| Decision | Answer |
+|---|---|
+| Integration | Branch `simplify` from `origin/main`. Each step is a pull request into `simplify`, merged by the agent when its gate is green. `main` is untouched; the PO merges or drops one pull request `simplify` → `main`. |
+| Scope | #125 to #129 and #90 move to after 1.0.0 and stay open. 1.0.0 has 13 widgets. |
+| Tree, Gantt, Table | Not touched in this run. An Issue with the data asks the PO whether they stay editable. |
+| Benchmark #132 | The agent takes over `early-benchmark`, completes it and runs the light benchmark under a spending cap. |
+
+## Defaults the agent takes (the PO may overrule any of them)
+
+- **Benchmark cap:** 20 USD of model spend, on the cheapest model the protocol in `addendum.md` allows; the run stops at the cap and reports what it measured.
+- **Gate of a step:** `bun run check:agent` and `openspec validate --all --strict` green, on CI when it runs for pull requests into `simplify`, otherwise locally; plus the Chromium smoke set when the step touches `packages/view`, `packages/widgets` or the browser harness.
+- **Runtime kept for conformance:** Node, the shipped form. The Bun runs go.
+- **Browser engines:** Chromium is the gate and the nightly. Firefox and WebKit run the smoke set weekly, informative.
+- **Small-change lane:** a change under 150 added source lines that alters no requirement, AD or schema needs no OpenSpec change: an Issue, tests, a pull request.
+- **Archive:** the last commit of the change's own pull request, not a second pull request.
+- **A step that fails its gate twice after a fix** is parked: its pull request stays open as a draft, an Issue says why, and the run goes on with the steps that do not depend on it.
+- **Never in this run:** a push or merge to `main`, a force-push, a release, a version bump, a change to Tree, Gantt, Table or `compute`'s behaviour, a touch to the `ui-ux-review` worktree or to pull request #276.
+
+## Steps
+
+Steps 1, 3 and 7 start together; the others follow in order, because each rewrites files the next one reads.
+
+| # | Step | What changes | Depends on |
+|---|---|---|---|
+| 0 | Set up | Branch `simplify`, this plan committed on it. | |
+| 1 | Process | `AGENTS.md`, `openspec/config.yaml`, `askboard-delivery`: the small-change lane, the archive in the same pull request, a cap on `tasks.md` (one line per task, no prose), a row in `docs/harness-history.md`. | 0 |
+| 2 | CI and tests | Chromium as gate and nightly; Firefox and WebKit weekly smoke; conformance on Node only; the open `source:e2e` Issues sorted into fixed, quarantined, or moot because their engine left the gate. | 1 |
+| 3 | Scope | `ROADMAP.md` and the PRD: 13 widgets for 1.0.0; #125 to #129 and #90 moved to after 1.0.0 with a comment. | 0 |
+| 4 | Unshipped configurations | Codex interop (the `setup.sh` block, the `codex` CI job, the AGENTS section); the Bun executable, its launcher and cache (AD-19 and AD-22 amended in place); the `FormulaEngine` port, the own engine called directly. | 2 |
+| 5 | Tools | Remove the checks that guard nothing shipped once steps 2 and 4 are in (test-timing tables, shard merging, engine-specific runner options); keep `check:imports`, `check:licences`, `check:skills` and the chunk-size guard. The step lists what it removed and the lines saved. | 4 |
+| 6 | Packages | Ten packages to seven: `core`, `hooks` and `molecules` move into `server` as folders; AD-1's diagram and `check:imports` follow. Behaviour unchanged, proven by the unchanged test suite. | 5 |
+| 7 | Benchmark | `early-benchmark` rebased on `simplify`, completed, run under the cap; the result on #132. | 0 |
+| 8 | Hand over | One pull request `simplify` → `main` with the lines removed per step and what is left; the Issue on Tree, Gantt and Table; an Issue listing the browser cases worth moving to unit tests (not done in this run). | all |
+
+## Status
+
+| # | State | Pull request | Notes |
+|---|---|---|---|
+| 0 | done | | |
+| 1 | in review | #277 | |
+| 2 | pending | | |
+| 3 | pending | | |
+| 4 | pending | | |
+| 5 | pending | | |
+| 6 | pending | | |
+| 7 | pending | | |
+| 8 | pending | | |
