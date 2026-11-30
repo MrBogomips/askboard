@@ -168,7 +168,7 @@ npx --yes @fission-ai/openspec@2.0.0 list                    # changes in flight
 npx --yes @fission-ai/openspec@2.0.0 validate --all --strict  # what CI runs
 ```
 
-Requirements: Bun 1.4.4, the version in `packageManager`, and Node 24.22.1 or later, pinned for the repository with Volta. The code lives in the ten packages under `packages/`; `tools/` holds the repository checks.
+Requirements: Bun 1.4.4, the version in `packageManager`, and Node 24.22.1 or later, pinned for the repository with Volta. The code lives in the seven packages under `packages/`; `tools/` holds the repository checks.
 
 ```sh
 bun install                                    # install the pinned dependencies

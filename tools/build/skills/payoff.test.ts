@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { WIDGET_TYPES } from "@askboard/contract";
-import { READY_MOLECULES } from "@askboard/molecules";
+import { READY_MOLECULES } from "@askboard/server/molecules";
 import { COMPLETE_ASK_EXAMPLE, PAYOFF, renderPayoff } from "./payoff.ts";
 import { contextTypes } from "./references.ts";
 

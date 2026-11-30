@@ -5,7 +5,7 @@
 // visible escapes, as in the board's header (EXPERIENCE, Agent-written labels).
 
 import { agentTextPiece } from "@askboard/contract";
-import type { Notice } from "@askboard/core";
+import type { Notice } from "../core/index.ts";
 
 /** The notification as the notifier shows it. */
 export type NoticeText = { readonly title: string; readonly body: string };

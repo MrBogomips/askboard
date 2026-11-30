@@ -7,7 +7,7 @@ import {
   type EditorOutcomeMessage,
   type SourceStateMessage,
 } from "@askboard/contract";
-import type { SourceState } from "@askboard/core";
+import type { SourceState } from "../core/index.ts";
 
 /** The state of an item that has no source, or of a core that reads none. */
 export const NO_SOURCE: SourceState = { status: "missing" };

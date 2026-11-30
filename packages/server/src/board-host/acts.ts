@@ -10,7 +10,7 @@ import type {
   LifecycleHostMessage,
 } from "@askboard/contract";
 import { draftRecordProblems } from "@askboard/contract/validate";
-import type { ActOutcome } from "@askboard/core";
+import type { ActOutcome } from "../core/index.ts";
 import {
   actRefusedMessage,
   closedRefusedMessage,

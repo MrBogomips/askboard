@@ -9,7 +9,7 @@ import {
   type UnavailableReason,
   type Warning,
 } from "@askboard/contract";
-import { type AskOutcome, BoardSetupError, type CallIdentity } from "@askboard/core";
+import { type AskOutcome, BoardSetupError, type CallIdentity } from "../core/index.ts";
 import { failure } from "./diagnostics.ts";
 import { ownerRefusalText } from "./owner-refusal.ts";
 import type { CallContext } from "./ports.ts";

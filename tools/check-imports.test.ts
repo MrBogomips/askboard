@@ -12,10 +12,26 @@ const SERVER_UNITS = [
   "snapshot",
   "notifier",
 ];
-const fileOf = (unit: string): string =>
-  SERVER_UNITS.includes(unit)
-    ? `packages/server/src/${unit}/index.ts`
-    : `packages/${unit}/src/index.ts`;
+// The folders of the server that were packages of their own: imported by a relative path, through
+// their index.
+const INDEXED_FOLDERS = ["core", "hooks", "molecules"];
+const FOLDERS = [...SERVER_UNITS, ...INDEXED_FOLDERS];
+const sourceOf = (unit: string, name: string): string =>
+  FOLDERS.includes(unit) ? `packages/server/src/${unit}/${name}` : `packages/${unit}/src/${name}`;
+const fileOf = (unit: string): string => sourceOf(unit, "index.ts");
+// The specifier an importing file uses for a unit: a relative path to the index of a folder of the
+// server, otherwise the specifier as given.
+const reach = (file: string, specifier: string): string => {
+  const unit = /^@askboard\/(core|hooks|molecules)$/.exec(specifier)?.[1];
+  if (unit === undefined) return specifier;
+  const target = fileOf(unit).split("/");
+  const from = file.split("/").slice(0, -1);
+  let common = 0;
+  while (common < from.length && from[common] === target[common]) common++;
+  const up = from.length - common;
+  const path = [...Array(up).fill(".."), ...target.slice(common)].join("/");
+  return up === 0 ? `./${path}` : path;
+};
 const importOf = (specifier: string): string =>
   `import { x } from "${specifier}";\nexport { x };\n`;
 
@@ -78,17 +94,19 @@ const DISALLOWED: [string, string][] = [
 
 describe("unit boundaries (AD-1)", () => {
   test.each(ALLOWED)("%s may import %s", (unit, specifier) => {
-    expect(checkSource(fileOf(unit), importOf(specifier))).toEqual([]);
+    const reached = reach(fileOf(unit), specifier);
+    expect(checkSource(fileOf(unit), importOf(reached))).toEqual([]);
   });
 
   test.each(DISALLOWED)("%s may not import %s", (unit, specifier) => {
-    const violations = checkSource(fileOf(unit), importOf(specifier));
+    const reached = reach(fileOf(unit), specifier);
+    const violations = checkSource(fileOf(unit), importOf(reached));
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toMatchObject({ file: fileOf(unit), specifier });
+    expect(violations[0]).toMatchObject({ file: fileOf(unit), specifier: reached });
   });
 
   test("a unit may import its own files and package", () => {
-    expect(checkSource("packages/core/src/a.ts", importOf("./b.ts"))).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.ts", importOf("./b.ts"))).toEqual([]);
     expect(checkSource("packages/view/src/shell.ts", importOf("./assemble/index.ts"))).toEqual([]);
     expect(checkSource("packages/view/src/shell.ts", importOf("@askboard/view/catalog"))).toEqual(
       [],
@@ -111,11 +129,11 @@ describe("unit boundaries (AD-1)", () => {
   });
 
   test.each([
-    ["packages/core/src/a.ts", "../../contract/src/index.ts", "contract"],
+    ["packages/server/src/core/a.ts", "../../../contract/src/index.ts", "contract"],
     ["packages/server/src/snapshot/a.ts", "../../../view/src/assemble/index.ts", "view/assemble"],
     ["packages/widgets/src/a.ts", "../../view/src/catalog/internal/x.ts", "view/catalog"],
     ["packages/widgets/src/a.ts", "../../view/src/markdown/index.ts", "view/markdown"],
-    ["packages/core/test/a.test.ts", "../../compute/src/index.ts", "compute"],
+    ["packages/server/test/core/a.test.ts", "../../../compute/src/index.ts", "compute"],
   ])("%s may not reach an allowed unit by the relative path %s", (file, specifier, unit) => {
     const violations = checkSource(file, importOf(specifier));
     expect(violations).toHaveLength(1);
@@ -145,10 +163,7 @@ describe("unit boundaries (AD-1)", () => {
   });
 
   test("a relative path into a unit the rules forbid breaks the unit rule", () => {
-    const notifier = checkSource(
-      "packages/core/src/a.ts",
-      importOf("../../server/src/notifier/index.ts"),
-    );
+    const notifier = checkSource("packages/server/src/core/a.ts", importOf("../notifier/index.ts"));
     expect(notifier.map((violation) => violation.rule)).toEqual([
       expect.stringContaining("core may import only contract, compute"),
     ]);
@@ -162,9 +177,11 @@ describe("unit boundaries (AD-1)", () => {
   });
 
   test("relative paths inside the importing package pass", () => {
-    expect(checkSource("packages/core/src/a.ts", importOf("./b.ts"))).toEqual([]);
-    expect(checkSource("packages/core/test/a.test.ts", importOf("../src/index.ts"))).toEqual([]);
-    expect(checkSource("packages/core/src/a.ts", importOf("../../core/src/b.ts"))).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.ts", importOf("./b.ts"))).toEqual([]);
+    expect(
+      checkSource("packages/server/test/core/a.test.ts", importOf("../../src/core/index.ts")),
+    ).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.ts", importOf("../core/b.ts"))).toEqual([]);
     expect(checkSource("packages/view/src/assemble/a.ts", importOf("../catalog/index.ts"))).toEqual(
       [],
     );
@@ -175,7 +192,10 @@ describe("unit boundaries (AD-1)", () => {
   });
 
   test("a relative path that leaves packages/ fails", () => {
-    const violations = checkSource("packages/core/src/a.ts", importOf("../../../tools/x.ts"));
+    const violations = checkSource(
+      "packages/server/src/core/a.ts",
+      importOf("../../../../tools/x.ts"),
+    );
     expect(violations).toHaveLength(1);
     expect(violations[0]?.rule).toContain("outside packages/");
   });
@@ -195,7 +215,7 @@ describe("unit boundaries (AD-1)", () => {
   test.each([
     ["packages/widgets/src/a.ts", "../node_modules/@askboard/view/src/assemble/x.ts"],
     ["packages/widgets/src/a.ts", "../node_modules/@askboard/view/src/catalog/x.ts"],
-    ["packages/core/src/a.ts", "./node_modules/x.ts"],
+    ["packages/server/src/core/a.ts", "./node_modules/x.ts"],
   ])("%s may not import %s through node_modules", (file, specifier) => {
     const violations = checkSource(file, importOf(specifier));
     expect(violations).toHaveLength(1);
@@ -203,12 +223,12 @@ describe("unit boundaries (AD-1)", () => {
   });
 
   // Design decision 9 (AD-1 as amended by E1): the session process entry point, the files of
-  // packages/server/src outside the six unit folders, composes the units, and nothing imports it.
+  // packages/server/src outside the nine unit folders, composes the units, and nothing imports it.
   test.each([
-    "@askboard/core",
     "@askboard/contract",
     "@askboard/contract/validate",
     ...SERVER_UNITS.map((unit) => `./${unit}/index.ts`),
+    "./core/index.ts",
     "./identity.ts",
   ])("the session process entry point may import %s", (specifier) => {
     expect(checkSource("packages/server/src/main.ts", importOf(specifier))).toEqual([]);
@@ -219,7 +239,7 @@ describe("unit boundaries (AD-1)", () => {
     "@askboard/view",
     "@askboard/view/assemble",
     "@askboard/widgets",
-    "@askboard/molecules",
+    "./molecules/index.ts",
     "@askboard/mod",
   ])("the session process entry point may not import %s", (specifier) => {
     const violations = checkSource("packages/server/src/main.ts", importOf(specifier));
@@ -233,22 +253,22 @@ describe("unit boundaries (AD-1)", () => {
   test.each(["packages/server/src/main.ts", "packages/server/src/hook-mode.ts"])(
     "the session process entry point, %s, may import @askboard/hooks",
     (file) => {
-      expect(checkSource(file, importOf("@askboard/hooks"))).toEqual([]);
+      expect(checkSource(file, importOf("./hooks/index.ts"))).toEqual([]);
     },
   );
 
   test.each([
-    ["@askboard/core", "core"],
+    ["../core/index.ts", "core"],
     ["@askboard/compute", "compute"],
     ["@askboard/server", "server"],
     ["@askboard/mod", "mod"],
     ["@askboard/view", "view"],
-    ["../../server/src/board-host/index.ts", "board-host"],
-    ["../../server/src/mcp-tools/index.ts", "mcp-tools"],
-    ["../../server/src/main.ts", "server"],
-    ["../../core/src/index.ts", "core"],
+    ["../board-host/index.ts", "board-host"],
+    ["../mcp-tools/index.ts", "mcp-tools"],
+    ["../main.ts", "server"],
+    ["../core/ask.ts", "core"],
   ])("hooks may not import %s", (specifier, target) => {
-    const violations = checkSource("packages/hooks/src/runner.ts", importOf(specifier));
+    const violations = checkSource("packages/server/src/hooks/runner.ts", importOf(specifier));
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({ target });
     expect(violations[0]?.rule).toContain("hooks may import only contract");
@@ -256,13 +276,13 @@ describe("unit boundaries (AD-1)", () => {
 
   test.each([
     ...SERVER_UNITS.map((unit) => `packages/server/src/${unit}/index.ts`),
-    "packages/core/src/index.ts",
+    "packages/server/src/core/index.ts",
     "packages/contract/src/index.ts",
     "packages/mod/src/index.ts",
     "packages/bench/src/index.ts",
     "packages/view/src/index.ts",
-  ])("%s may not import @askboard/hooks", (file) => {
-    const violations = checkSource(file, importOf("@askboard/hooks"));
+  ])("%s may not import the hooks folder", (file) => {
+    const violations = checkSource(file, importOf(reach(file, "@askboard/hooks")));
     expect(violations).toHaveLength(1);
     expect(violations[0]?.target).toBe("hooks");
   });
@@ -273,16 +293,72 @@ describe("unit boundaries (AD-1)", () => {
       [`packages/server/src/${unit}/index.ts`, "../identity.ts"],
       [`packages/server/src/${unit}/index.ts`, "@askboard/server"],
     ]),
-    ["packages/core/src/index.ts", "@askboard/server"],
-    ["packages/core/src/index.ts", "../../server/src/main.ts"],
+    ["packages/server/src/core/index.ts", "@askboard/server"],
+    ["packages/server/src/core/index.ts", "../main.ts"],
     ["packages/view/src/index.ts", "@askboard/server"],
   ])("%s may not import the entry point as %s", (file, specifier) => {
     expect(checkSource(file, importOf(specifier))).toHaveLength(1);
   });
 
+  // fold-single-consumer-packages: core, hooks and molecules are folders of the server, reached
+  // from outside only through their index; the scoped names no longer exist.
+  test.each(INDEXED_FOLDERS)("the package name @askboard/%s is no longer a package", (folder) => {
+    const violations = checkSource(fileOf("mcp-tools"), importOf(`@askboard/${folder}`));
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.rule).toContain("not an AskBoard package");
+  });
+
+  test.each([
+    ["packages/server/src/mcp-tools/a.ts", "../core/index.ts"],
+    ["packages/server/src/mcp-tools/a.ts", "../core/index"],
+    ["packages/server/src/mcp-tools/a.ts", "../core"],
+    ["packages/server/src/main.ts", "./hooks/index.ts"],
+    ["packages/server/src/molecule-source/a.ts", "../molecules/index.ts"],
+    ["packages/server/test/mcp-tools/a.test.ts", "../../src/core/index.ts"],
+  ])("%s may reach a folder through its index, as %s", (file, specifier) => {
+    expect(checkSource(file, importOf(specifier))).toEqual([]);
+  });
+
+  test.each([
+    ["packages/server/src/mcp-tools/a.ts", "../core/ask.ts"],
+    ["packages/server/src/main.ts", "./core/lifecycle/index.ts"],
+    ["packages/server/src/main.ts", "./hooks/runner.ts"],
+    ["packages/server/src/molecule-source/a.ts", "../molecules/wbs-pert/index.ts"],
+    ["packages/server/test/mcp-tools/a.test.ts", "../../src/core/graph-check.ts"],
+  ])("%s may not reach into a folder, as %s", (file, specifier) => {
+    const violations = checkSource(file, importOf(specifier));
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.rule).toContain("only through its index");
+  });
+
+  test("a folder may import its own files, and the tests of a folder reach its files", () => {
+    expect(checkSource("packages/server/src/core/a.ts", importOf("./lifecycle/b.ts"))).toEqual([]);
+    expect(checkSource("packages/server/src/hooks/a.ts", importOf("./runner.ts"))).toEqual([]);
+    expect(
+      checkSource("packages/server/test/hooks/a.test.ts", importOf("../../src/hooks/runner.ts")),
+    ).toEqual([]);
+  });
+
+  test.each([
+    ["core", "node:fs"],
+    ["core", "bun"],
+  ])("the %s folder may not import the built-in %s", (folder, specifier) => {
+    const violations = checkSource(sourceOf(folder, "a.ts"), importOf(specifier));
+    expect(violations).toHaveLength(1);
+  });
+
+  test("the hooks and molecules folders may import contract only", () => {
+    for (const folder of ["hooks", "molecules"]) {
+      const file = sourceOf(folder, "a.ts");
+      expect(checkSource(file, importOf("@askboard/contract"))).toEqual([]);
+      expect(checkSource(file, importOf("@askboard/compute"))).toHaveLength(1);
+      expect(checkSource(file, importOf("../core/index.ts"))).toHaveLength(1);
+    }
+  });
+
   test("third-party packages are outside the unit rules", () => {
     expect(checkSource("packages/view/src/a.ts", importOf("react"))).toEqual([]);
-    expect(checkSource("packages/core/src/a.ts", importOf("@scope/lib/sub"))).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.ts", importOf("@scope/lib/sub"))).toEqual([]);
   });
 
   test("the rule names the importing unit and what it may import", () => {
@@ -414,7 +490,7 @@ describe("runtime-specific imports in core, compute and mod (AD-1)", () => {
     "%s sources may not import Node or Bun built-ins",
     (unit) => {
       for (const specifier of BUILT_INS) {
-        const violations = checkSource(`packages/${unit}/src/a.ts`, importOf(specifier));
+        const violations = checkSource(sourceOf(unit, "a.ts"), importOf(specifier));
         expect(violations).toHaveLength(1);
         expect(violations[0]?.rule).toContain("no Node-only or Bun-only API");
       }
@@ -422,9 +498,9 @@ describe("runtime-specific imports in core, compute and mod (AD-1)", () => {
   );
 
   test.each([
-    "packages/core/src/a.test.ts",
+    "packages/server/src/core/a.test.ts",
     "packages/compute/src/graph/a.test.tsx",
-    "packages/core/test/helpers.ts",
+    "packages/server/test/core/helpers.ts",
     "packages/mod/test/fake-mod-api.ts",
   ])("%s, a test file, may import them", (file) => {
     for (const specifier of BUILT_INS) {
@@ -433,9 +509,9 @@ describe("runtime-specific imports in core, compute and mod (AD-1)", () => {
   });
 
   test("test files still keep to the unit boundaries", () => {
-    expect(checkSource("packages/core/src/a.test.ts", importOf("@askboard/server"))).toHaveLength(
-      1,
-    );
+    expect(
+      checkSource("packages/server/src/core/a.test.ts", importOf("@askboard/server")),
+    ).toHaveLength(1);
   });
 
   test("other units may import built-ins", () => {
@@ -457,10 +533,7 @@ describe("triple-slash references (AD-1)", () => {
         ["lib", "dom"],
         ["lib", "webworker"],
       ]) {
-        const violations = checkSource(
-          `packages/${unit}/src/a.ts`,
-          reference(kind ?? "", value ?? ""),
-        );
+        const violations = checkSource(sourceOf(unit, "a.ts"), reference(kind ?? "", value ?? ""));
         expect(violations).toHaveLength(1);
         expect(violations[0]?.rule).toContain("reference no type package");
       }
@@ -468,11 +541,13 @@ describe("triple-slash references (AD-1)", () => {
   );
 
   test("ECMAScript libraries, test files and other units are allowed", () => {
-    expect(checkSource("packages/core/src/a.ts", reference("lib", "es2024"))).toEqual([]);
-    expect(checkSource("packages/core/src/a.ts", reference("lib", "esnext.disposable"))).toEqual(
+    expect(checkSource("packages/server/src/core/a.ts", reference("lib", "es2024"))).toEqual([]);
+    expect(
+      checkSource("packages/server/src/core/a.ts", reference("lib", "esnext.disposable")),
+    ).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.test.ts", reference("types", "bun"))).toEqual(
       [],
     );
-    expect(checkSource("packages/core/src/a.test.ts", reference("types", "bun"))).toEqual([]);
     expect(checkSource("packages/view/src/a.ts", reference("lib", "dom"))).toEqual([]);
     expect(checkSource(fileOf("board-host"), reference("types", "node"))).toEqual([]);
   });
@@ -480,10 +555,12 @@ describe("triple-slash references (AD-1)", () => {
   test("a path reference counts as an import", () => {
     const outside = checkSource(
       "packages/contract/src/a.ts",
-      reference("path", "../../core/src/globals.d.ts"),
+      reference("path", "../../server/src/core/globals.d.ts"),
     );
     expect(outside.map((violation) => violation.target)).toEqual(["core"]);
-    expect(checkSource("packages/core/src/a.ts", reference("path", "local.d.ts"))).toEqual([]);
+    expect(checkSource("packages/server/src/core/a.ts", reference("path", "local.d.ts"))).toEqual(
+      [],
+    );
     const allowed = checkSource(
       "packages/widgets/src/a.ts",
       reference("path", "../../view/src/catalog/x.d.ts"),
@@ -496,7 +573,7 @@ describe("triple-slash references (AD-1)", () => {
   test.each(["/repo/packages/core/src/x.d.ts", "file:///repo/packages/core/src/x.d.ts"])(
     "the absolute path reference %s fails",
     (path) => {
-      const violations = checkSource("packages/core/src/a.ts", reference("path", path));
+      const violations = checkSource("packages/server/src/core/a.ts", reference("path", path));
       expect(violations.map((violation) => violation.rule)).toEqual([
         expect.stringContaining("cannot resolve"),
       ]);
@@ -570,7 +647,7 @@ describe("import forms", () => {
   });
 
   test("a file that does not parse fails", () => {
-    const violations = checkSource("packages/core/src/a.ts", "import { from;");
+    const violations = checkSource("packages/server/src/core/a.ts", "import { from;");
     expect(violations).toHaveLength(1);
     expect(violations[0]?.rule).toContain("could not parse");
   });
@@ -586,9 +663,9 @@ describe("the tree and the command", () => {
   beforeAll(() => {
     root = mkdtempSync(join(tmpdir(), "check-imports-"));
     write("packages/contract/src/index.ts", "export {};\n");
-    write("packages/core/src/index.ts", importOf("@askboard/contract"));
-    write("packages/core/src/notes.md", importOf("@askboard/server"));
-    write("packages/core/node_modules/dep/index.ts", importOf("@askboard/server"));
+    write("packages/server/src/core/index.ts", importOf("@askboard/contract"));
+    write("packages/server/src/core/notes.md", importOf("@askboard/server"));
+    write("packages/server/node_modules/dep/index.ts", importOf("@askboard/server"));
     write("packages/view/src/shell.tsx", "export const S = () => <div />;\n");
     write("packages/view/src/types.d.ts", "export type T = string;\n");
   });
@@ -607,31 +684,34 @@ describe("the tree and the command", () => {
     expect(await main([root], log)).toBe(0);
     expect(lines.join("\n")).toContain("4 files");
 
-    write("packages/compute/src/index.ts", importOf("@askboard/core"));
+    write("packages/compute/src/index.ts", importOf("@askboard/server"));
     lines.length = 0;
     expect(await main([root], log)).toBe(1);
-    expect(lines.join("\n")).toContain('packages/compute/src/index.ts: "@askboard/core"');
+    expect(lines.join("\n")).toContain('packages/compute/src/index.ts: "@askboard/server"');
   });
 
   test("files in dot folders are checked; symbolic links fail", async () => {
-    write("packages/core/src/.internal/a.ts", importOf("@askboard/server"));
+    write("packages/server/src/core/.internal/a.ts", importOf("@askboard/server"));
     symlinkSync(
       join(root, "packages/contract/src/index.ts"),
       join(root, "packages/contract/src/link.ts"),
     );
     const { violations } = await checkImports(root);
     const files = violations.map((violation) => violation.file);
-    expect(files).toContain("packages/core/src/.internal/a.ts");
+    expect(files).toContain("packages/server/src/core/.internal/a.ts");
     const link = violations.find((violation) => violation.file === "packages/contract/src/link.ts");
     expect(link?.rule).toContain("symbolic link");
   });
 
   test("a violation prints the file, the specifier and the rule", () => {
-    const [violation] = checkSource("packages/mod/src/a.ts", importOf("@askboard/core"));
+    const [violation] = checkSource(
+      "packages/mod/src/a.ts",
+      importOf("../../server/src/core/index.ts"),
+    );
     expect(violation).toBeDefined();
     if (violation) {
       expect(formatViolation(violation)).toBe(
-        `packages/mod/src/a.ts: "@askboard/core" (core): ${violation.rule}`,
+        `packages/mod/src/a.ts: "../../server/src/core/index.ts" (core): ${violation.rule}`,
       );
     }
   });

@@ -14,7 +14,7 @@ import {
   type PolledEvent,
   type PollResponse,
 } from "@askboard/contract";
-import { type AskCore, type AskOverview, parseCursor } from "@askboard/core";
+import { type AskCore, type AskOverview, parseCursor } from "../../core/index.ts";
 
 export type PollCore = Pick<AskCore, "epoch" | "overview">;
 

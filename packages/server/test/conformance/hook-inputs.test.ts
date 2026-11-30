@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { askResultOf, recordOf, stopOf } from "@askboard/hooks";
+import { askResultOf, recordOf, stopOf } from "../../src/hooks/index.ts";
 import { postToolUseInput, preToolUseInput, subagentStopInput } from "./hook-inputs.ts";
 
 // The hook inputs the conformance suite feeds the built bundle's hooks (push delivery, task 9.1):

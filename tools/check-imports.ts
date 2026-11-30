@@ -1,7 +1,8 @@
 // Import-boundary check (AD-1): fails on any import that crosses the dependency diagram of
 // docs/architecture-askboard-2026-10-27/ARCHITECTURE-SPINE.md (Invariants & Rules, AD-1), between
-// packages and between the server units, on relative paths that leave their package, and on Node
-// or Bun built-ins in the sources of core, compute and mod. Repository tooling, not a shipped unit: it
+// packages and between the server units and folders, on relative paths that leave their package or
+// reach into a folder other than through its index, and on Node or Bun built-ins in the sources of
+// core, compute and mod. Repository tooling, not a shipped unit: it
 // may use Bun APIs.
 //
 // Usage: bun tools/check-imports.ts [root]
@@ -25,6 +26,11 @@ const SERVER_UNITS = new Set([
   "snapshot",
   "notifier",
 ]);
+
+// The folders of packages/server that were packages of their own (fold-single-consumer-packages).
+// They are units of the diagram, imported by a relative path and only through their index, so the
+// rest of the server sees them as it saw the packages' exports.
+const INDEXED_FOLDERS = new Set(["core", "hooks", "molecules"]);
 
 // What each unit may import, from the spine's Invariants & Rules diagram and AD-1. `view/assemble`
 // (AD-9), `view/catalog` (the CatalogRenderer port), `view/markdown` (the shared Markdown renderer,
@@ -64,18 +70,7 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   bench: ["contract"],
 };
 
-const PACKAGES = new Set([
-  "contract",
-  "core",
-  "compute",
-  "server",
-  "view",
-  "widgets",
-  "molecules",
-  "mod",
-  "hooks",
-  "bench",
-]);
+const PACKAGES = new Set(["contract", "compute", "server", "view", "widgets", "mod", "bench"]);
 // The mod runs in Claude Code's mod environment, with no Node and no DOM: everything outside it is
 // reached through the mod API (push delivery, design decision 7).
 const RUNTIME_NEUTRAL = new Set(["core", "compute", "mod"]);
@@ -98,10 +93,14 @@ const RULE_REFERENCE =
   "contract, core, compute and mod reference no type package and no library beyond ECMAScript outside their tests: core, compute and mod compile without DOM, Node or Bun types (AD-1)";
 const RULE_LUCIDE =
   "lucide-react is imported only as lucide-react/icons/<icon>, in packages/view/src/icons/index.ts or a test, and lucide only as a static named import of createElement and icon names from its main entry, in packages/view/src/board-page/icons.ts or a test: every other file imports the icon module; no createIcons, no subpath, no @lucide/* (AD-1, icon-set design decisions 5 and 10)";
+const RULE_INDEX =
+  "core, hooks and molecules are reached from outside their folder only through its index: import ../<folder>/index.ts, never a file inside it (AD-1)";
 const RULE_LINK = "a symbolic link under packages/, which the check does not follow (AD-1)";
 
 type Target =
   | { kind: "unit"; unit: string }
+  // A relative path into the inside of an indexed folder of the server, from outside the folder.
+  | { kind: "folder-interior"; unit: string }
   // A relative path into another package: it would bypass that package's exports and the
   // importer's dependency declaration (setup-workspace decision 6, review finding L3).
   | { kind: "other-package"; unit: string }
@@ -121,7 +120,8 @@ const unitOfPath = (path: string, entries: boolean): Target => {
   if (top !== "packages" || pkg === undefined) return { kind: "outside" };
   if (!PACKAGES.has(pkg)) return { kind: "unknown" };
   const inArea = area === "src" || area === "test";
-  if (pkg === "server" && inArea && folder !== undefined && SERVER_UNITS.has(folder)) {
+  const folderUnit = SERVER_UNITS.has(folder ?? "") || INDEXED_FOLDERS.has(folder ?? "");
+  if (pkg === "server" && inArea && folder !== undefined && folderUnit) {
     return { kind: "unit", unit: folder };
   }
   if (pkg === "view" && entries && area === "src" && folder !== undefined) {
@@ -137,6 +137,19 @@ const isBuiltIn = (specifier: string): boolean =>
   // Under Bun this list also names ws and undici, which core and compute have no use for either.
   builtinModules.includes(specifier);
 
+// Whether a relative path reaches into an indexed folder from outside it, other than through the
+// folder itself or its index file.
+const reachesInterior = (file: string, resolved: string, unit: string): boolean => {
+  if (!INDEXED_FOLDERS.has(unit)) return false;
+  const owner = unitOfPath(file, false);
+  if (owner.kind === "unit" && owner.unit === unit) return false;
+  const folder = `packages/server/src/${unit}`;
+  return !(
+    resolved === folder ||
+    (/\/index(\.[cm]?[jt]sx?)?$/.test(resolved) && posix.dirname(resolved) === folder)
+  );
+};
+
 const targetOf = (file: string, specifier: string): Target => {
   if (specifier.startsWith(SCOPE)) {
     const [pkg = "", ...rest] = specifier.slice(SCOPE.length).split("/");
@@ -150,6 +163,9 @@ const targetOf = (file: string, specifier: string): Target => {
     // The text of such a path may stay inside the package while its target lies in another one.
     if (resolved.split("/").includes("node_modules")) return { kind: "node-modules" };
     const target = unitOfPath(resolved, true);
+    if (target.kind === "unit" && reachesInterior(file, resolved, target.unit)) {
+      return { kind: "folder-interior", unit: target.unit };
+    }
     const leaves = resolved.split("/")[1] !== file.split("/")[1];
     return target.kind === "unit" && leaves ? { kind: "other-package", unit: target.unit } : target;
   }
@@ -165,11 +181,14 @@ const unitRule = (unit: string): string => {
   const allowed = ALLOWED[unit] ?? [];
   const may = allowed.length === 0 ? "no AskBoard unit" : `only ${allowed.join(", ")}`;
   const server = SERVER_UNITS.has(unit) ? "; never another server unit" : "";
+  const folder = INDEXED_FOLDERS.has(unit)
+    ? "; imported from outside its folder only through its index"
+    : "";
   const who =
     unit === "server"
-      ? "the session process entry point (files in packages/server/src outside the six unit folders)"
+      ? "the session process entry point (files in packages/server/src outside the nine unit folders)"
       : unit;
-  return `${who} may import ${may}${server} (spine Invariants & Rules, AD-1)`;
+  return `${who} may import ${may}${server}${folder} (spine Invariants & Rules, AD-1)`;
 };
 
 const relativeRule = (target: string): string =>
@@ -259,6 +278,11 @@ const violationOf = (file: string, unit: string, specifier: string): Violation |
     case "built-in":
       if (!RUNTIME_NEUTRAL.has(unit) || isTestFile(file)) return undefined;
       return { file, specifier, target: "built-in", rule: RULE_BUILT_IN };
+    case "folder-interior":
+      if (baseUnit(target.unit) !== unit && !ALLOWED[unit]?.includes(target.unit)) {
+        return { file, specifier, target: target.unit, rule: unitRule(unit) };
+      }
+      return { file, specifier, target: target.unit, rule: RULE_INDEX };
     case "unit":
     case "other-package": {
       // The unit rule comes first, so a forbidden edge reports the boundary it crosses.

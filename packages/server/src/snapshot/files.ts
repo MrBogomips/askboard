@@ -6,7 +6,7 @@
 // the project root's, so a symbolic link never leads a Snapshot out of the project.
 
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { type Randomness, SnapshotWriteError } from "@askboard/core";
+import { type Randomness, SnapshotWriteError } from "../core/index.ts";
 import { codeOf, type ReportLine, refuse } from "./diagnostics.ts";
 import { fileSystemOf, type SnapshotFileSystem } from "./file-system.ts";
 import { type SnapshotFile, writeSnapshotFile } from "./write.ts";

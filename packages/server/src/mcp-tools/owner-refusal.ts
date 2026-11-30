@@ -6,7 +6,7 @@
 // `snapshot` binds its call itself, as ask-core checks the discard first (snapshot design
 // decision 7).
 
-import type { CallIdentity, OwnerRefusal } from "@askboard/core";
+import type { CallIdentity, OwnerRefusal } from "../core/index.ts";
 import type { CallContext, ToolCore } from "./ports.ts";
 import { errorResult, type ToolResult } from "./results.ts";
 

@@ -13,7 +13,7 @@ import {
   type ViewManifest,
 } from "@askboard/contract";
 import { validateViewManifest } from "@askboard/contract/validate";
-import { BoardSetupError } from "@askboard/core";
+import { BoardSetupError } from "../core/index.ts";
 
 /** A chunk's script or style as `/c/` serves it. */
 export type ChunkFile = { readonly body: Buffer; readonly contentType: string };

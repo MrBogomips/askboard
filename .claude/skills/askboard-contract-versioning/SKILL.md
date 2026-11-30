@@ -47,7 +47,7 @@ git fetch origin && git grep -nE '^export const [A-Z_]+_(VERSION|FORMAT) = "' or
 
 - Push delivery's standalone schemas (`push/push-message.json`, `presence.json`, `origin.json`, `agent.json`) name the output format's or the board protocol's version, imported from those constants.
 - `bench-timing` has an owner in `SCHEMA_SET_OWNERS` (`versions.ts:22`) and no schemas yet.
-- Not schema sets: the molecule definition format (`MOLECULE_FORMAT_VERSION`, three-part semver, `molecules/index.ts:8`) and the client version gate (`packages/core/src/push/version.ts`, AD-18), which checks the client application's version against a minimum.
+- Not schema sets: the molecule definition format (`MOLECULE_FORMAT_VERSION`, three-part semver, `molecules/index.ts:8`) and the client version gate (`packages/server/src/core/push/version.ts`, AD-18), which checks the client application's version against a minimum.
 
 How a version is checked:
 
@@ -87,7 +87,7 @@ For each set the change widens:
 Find every exact pin before binding. The hits that equal a current constant are pins and move; the rest test acceptance of another minor and stay:
 
 ```sh
-grep -rnE '"1\.[1-9][0-9]*"' packages/contract/test packages/view/src tools/build packages/server/test packages/core/test
+grep -rnE '"1\.[1-9][0-9]*"' packages/contract/test packages/view/src tools/build packages/server/test packages/server/src/core
 ```
 
 ## Rule 3: seams
@@ -95,8 +95,8 @@ grep -rnE '"1\.[1-9][0-9]*"' packages/contract/test packages/view/src tools/buil
 A seam is a name one change defines and another extends or calls. In AskBoard they are:
 
 - the appended registries and export blocks of `contract`: `SCHEMA_SETS`, `SCHEMA_IDS`, `BOARD_PROTOCOL_MESSAGES`, and the blocks at the end of `src/index.ts`, `src/validate.ts`, `src/fixtures/index.ts`;
-- push-delivery's dispatch tables and one-line unions (`openspec/changes/push-delivery/design.md:180-185`, Merge points L8 to L10): `CoreEvent` (`packages/core/src/core.ts:122`), `HostCore` (`packages/server/src/board-host/index.ts:55`), `PageCommand`, `Boards.#openers` and `Boards.#commands` (`packages/server/src/board-host/boards.ts:176`, `:589`, `:642`), `ViewMessage` and `UPDATE_FIELDS` (`packages/view/src/view-protocol.ts:173`, `:760`), `BoardHostMessage` (`packages/view/src/board-page/host-messages.ts:29`), `#viewHandlers` (`packages/view/src/board-page/controller.ts:391`), `BoardExtras` (`packages/view/src/shell/board.tsx:88`);
-- ports such as `CorePorts` (`packages/core/src/ports.ts:79`), `Clock` and `MoleculeSource`, and any function, type or fixture another change's design names.
+- push-delivery's dispatch tables and one-line unions (`openspec/changes/push-delivery/design.md:180-185`, Merge points L8 to L10): `CoreEvent` (`packages/server/src/core/core.ts:122`), `HostCore` (`packages/server/src/board-host/index.ts:55`), `PageCommand`, `Boards.#openers` and `Boards.#commands` (`packages/server/src/board-host/boards.ts:176`, `:589`, `:642`), `ViewMessage` and `UPDATE_FIELDS` (`packages/view/src/view-protocol.ts:173`, `:760`), `BoardHostMessage` (`packages/view/src/board-page/host-messages.ts:29`), `#viewHandlers` (`packages/view/src/board-page/controller.ts:391`), `BoardExtras` (`packages/view/src/shell/board.tsx:88`);
+- ports such as `CorePorts` (`packages/server/src/core/ports.ts:79`), `Clock` and `MoleculeSource`, and any function, type or fixture another change's design names.
 
 Rules:
 

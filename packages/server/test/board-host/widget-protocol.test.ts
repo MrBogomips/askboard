@@ -8,7 +8,7 @@ import {
   widgetAnswerTranscript,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { MoleculeSource } from "@askboard/core";
+import type { MoleculeSource } from "../../src/core/index.ts";
 import {
   type BoardSocket,
   freeRange,
@@ -31,7 +31,7 @@ const uj2 = await Bun.file(
 afterAll(removeViews);
 
 // The shipped definitions, read by path: board-host may not import the molecule-source unit.
-const SHIPPED = join(import.meta.dir, "../../../molecules/src");
+const SHIPPED = join(import.meta.dir, "../../src/molecules");
 const definitions = await Promise.all(
   ["wbs-pert/wbs-pert.json", "gantt-plan/gantt-plan.json"].map((file) =>
     Bun.file(join(SHIPPED, file)).json(),

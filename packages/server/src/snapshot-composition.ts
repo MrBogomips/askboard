@@ -8,8 +8,8 @@
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { SNAPSHOT_FOLDER, type ViewManifest } from "@askboard/contract";
-import type { CorePorts } from "@askboard/core";
 import { type LoadedView, loadView } from "./board-host/index.ts";
+import type { CorePorts } from "./core/index.ts";
 import type { Environment } from "./notifier/index.ts";
 import { ensureProjectFolders } from "./project-folders.ts";
 import { sessionProjectRoot } from "./push-composition.ts";

@@ -83,7 +83,7 @@ describe("a pull request", () => {
   });
 
   test.each([
-    ["packages/core/src/core.ts"],
+    ["packages/server/src/core/core.ts"],
     ["tools/check-imports.ts"],
     ["package.json"],
     [".github/workflows/check.yml"],
@@ -102,7 +102,9 @@ describe("a pull request", () => {
   });
 
   test("one source file among documents needs the check", () => {
-    expect(decide("pull_request", ["docs/a.md", "packages/core/src/core.ts"]).code).toBe("true");
+    expect(decide("pull_request", ["docs/a.md", "packages/server/src/core/core.ts"]).code).toBe(
+      "true",
+    );
   });
 
   test.each([
@@ -123,7 +125,7 @@ describe("a pull request", () => {
   });
 
   test("that renames code into docs/ needs the check", () => {
-    expect(decideRename("packages/core/src/core.ts", "docs/core.ts").code).toBe("true");
+    expect(decideRename("packages/server/src/core/core.ts", "docs/core.ts").code).toBe("true");
   });
 
   test("whose diff cannot be read runs everything", () => {

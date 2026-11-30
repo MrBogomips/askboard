@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { FETCH_PAGE_MAX_CHARS, SCHEMA_IDS } from "@askboard/contract";
 import { validateAgainst } from "@askboard/contract/validate";
-import { AskCore, type SourceFiles } from "@askboard/core";
+import { AskCore, type SourceFiles } from "../../src/core/index.ts";
 import { connect, depsWith, jsonOf, LINK, runtimeClock } from "./helpers.ts";
 
 // MCP adapter spec: Unresolved pointers in ask and update results, Fetch omits excerpt text and

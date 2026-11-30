@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SCHEMA_IDS } from "@askboard/contract";
 import { validateAgainst } from "@askboard/contract/validate";
-import { AskCore } from "@askboard/core";
+import { AskCore } from "../src/core/index.ts";
 import { createMoleculeSource } from "../src/molecule-source/index.ts";
 import { connect, depsWith, jsonOf, LINK, runtimeClock, textOf } from "./mcp-tools/helpers.ts";
 

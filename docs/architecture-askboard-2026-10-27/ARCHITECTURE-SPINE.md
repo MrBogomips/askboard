@@ -63,11 +63,11 @@ The units below are the first-version building units. In the OpenSpec solution p
 | Layer | Units | Lives in |
 | --- | --- | --- |
 | Shared language | `contract` | `packages/contract/` |
-| Domain core | `ask-core`, `compute` (runtime-neutral) | `packages/core/`, `packages/compute/` |
-| Driving adapters (agent side) | `mcp-tools`, `mod`, `hooks`, `skills` | `packages/server/`, `packages/mod/`, `packages/hooks/`, `skills/`, `agents/` |
+| Domain core | `ask-core`, `compute` (runtime-neutral) | `packages/server/src/core/`, `packages/compute/` |
+| Driving adapters (agent side) | `mcp-tools`, `mod`, `hooks`, `skills` | `packages/server/`, `packages/mod/`, `packages/server/src/hooks/`, `skills/`, `agents/` |
 | Driven adapters (outside world) | `board-host`, `excerpts`, `molecule-source`, `snapshot`, `notifier` | `packages/server/` |
 | View (browser, sandboxed) | `view`, `widgets` | `packages/view/`, `packages/widgets/` |
-| Data | `molecules` (ready-made molecules in the input format) | `packages/molecules/` |
+| Data | `molecules` (ready-made molecules in the input format) | `packages/server/src/molecules/` |
 | Tooling | `bench`, `packaging` | `packages/bench/`, `.claude-plugin/`, `scripts/` |
 
 ## Invariants & Rules
@@ -110,7 +110,7 @@ flowchart BT
   bench -.->|"MCP + browser"| mcp
 ```
 
-Solid arrows are code imports, from dependent to dependency. Dotted arrows are run-time calls by out-of-process clients that import no server code.
+`ask-core`, `hooks` and `molecules` have one consumer, the session process, so they are folders of `packages/server/src` (`core/`, `hooks/`, `molecules/`) and not packages of their own: seven packages in all (fold-single-consumer-packages). Solid arrows are code imports, from dependent to dependency. Dotted arrows are run-time calls by out-of-process clients that import no server code.
 
 ### AD-1 — Hexagonal core, contract as the only shared language [ADOPTED]
 
@@ -123,6 +123,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
     - The session process entry point (`packages/server/src/main.ts`, with the files beside it outside the server unit folders) composes the units: it may import `ask-core`, `contract`, every server unit and `hooks`, whose hook mode (`askboard hook <event>`) and local API client run from the same bundle (AD-19), and no unit imports it.
     - `view` imports only `contract` and `compute`. `widgets` imports only `contract`, `compute`, `view`'s `CatalogRenderer` port, `view`'s Markdown renderer and `view`'s icon module, each provided at run time by one chunk (AD-9). A server unit imports `view` only for `assemble` (AD-9).
     - `compute` and `ask-core` use no DOM, Node-only or Bun-only API.
+    - The folders `core/` (`ask-core`), `hooks/` and `molecules/` of `packages/server/src` keep the boundaries they had as packages: `core/` imports only `contract` and `compute`, `hooks/` and `molecules/` only `contract`, and the rest of the server (and the tests outside their folders) reaches a folder by a relative path to its `index.ts`, never to a file inside it. `core/` compiles alone under `packages/server/tsconfig.core.json`, with no DOM, Node or Bun types.
     - CI fails on any import that crosses the dependency diagram.
   - **Run time:** `mod`, `hooks` and `bench` are out-of-process clients. They talk to the session process only through schemas in `contract` (AD-7).
   - **Degradation:** CI runs the conformance suite three times: with the mod and the hooks, with the mod disabled, and with the hooks disabled.
@@ -621,7 +622,7 @@ Solid arrows are code imports, from dependent to dependency. Dotted arrows are r
 
 | Concern | Convention |
 | --- | --- |
-| Unit and package names | Kebab-case unit names as in the paradigm table; packages `@askboard/<unit>`. |
+| Unit and package names | Kebab-case unit names as in the paradigm table; packages `@askboard/<package>`; `ask-core`, `hooks` and `molecules` are folders of `server`, not packages. |
 | MCP names | Plugin `askboard`, server `askboard`. Full tool names `mcp__plugin_askboard_askboard__<tool>`; hook matchers also accept `mcp__askboard__<tool>`. |
 | Plugin server entry | `env` passes `CLAUDE_PROJECT_DIR`. No per-server `timeout` below `collect`'s longest wait (AD-4). |
 | JSON field names | camelCase in every schema set except the local API's Claude Code fields, which keep Claude Code's names. Event, state and reason values in kebab-case (`partly-answered`, `follow-up`, `agent-finished`). |
@@ -799,14 +800,14 @@ askboard/
   hooks/hooks.json       # settings hooks (askboard hook <event>) and the mod as hooks module
   packages/
     contract/            # every schema set (AD-7), formula grammar and whitelist, asking rules, constants, session-file module, generated types
-    core/                # ask-core: asks, revisions, board documents, event logs, drafts, ports (BoardAddress, MoleculeSource, SourceFiles, Config, SnapshotWriter, FormulaEngine use)
     compute/             # buildGraph, FormulaEngine port and adapter, PERT, CPM scheduling
-    server/              # session process: mcp-tools, board-host (board listener, local API), excerpts, molecule-source, snapshot, notifier, hook mode
+    server/              # session process: the folders mcp-tools, board-host (board listener, local API), excerpts, molecule-source, snapshot, notifier, and the three folded packages below
+      src/core/          # ask-core: asks, revisions, board documents, event logs, drafts, ports (BoardAddress, MoleculeSource, SourceFiles, Config, SnapshotWriter, FormulaEngine use)
+      src/hooks/         # Claude Code hooks: out-of-process client of the local API (AD-1, AD-16), and the hook mode
+      src/molecules/     # ready-made molecules as input-format data
     view/                # board page, assemble, view shell, CatalogRenderer port, Markdown renderer, icon module, atoms, layouts
     widgets/             # the catalogue widgets as catalog components (13 in 1.0.0; five deferred, Deferred)
-    molecules/           # ready-made molecules as input-format data
     mod/                 # Claude Code mod: push transport, pending-asks status
-    hooks/               # Claude Code hooks: out-of-process client of the local API (AD-1, AD-16)
     bench/               # benchmark runner, scripted answerer, report, cost model
   skills/                # Agent Skills (askboard, askboard-help): SKILL.md and its references, all generated from contract, molecules and the view's English strings
   agents/                # shipped agents (none in the first version; Deferred)

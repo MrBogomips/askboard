@@ -14,7 +14,7 @@
 // still running are killed at exit.
 
 import { spawn as spawnProcess } from "node:child_process";
-import type { Notice, Notices } from "@askboard/core";
+import type { Notice, Notices } from "../core/index.ts";
 import { type Environment, isWsl } from "./detect.ts";
 import { type NoticeText, noticeText } from "./notice-text.ts";
 import { onPathOf } from "./on-path.ts";

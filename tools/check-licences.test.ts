@@ -526,7 +526,7 @@ describe("the installed tree and the command", () => {
       JSON.stringify({ name: "fake", private: true, patchedDependencies }, null, 2),
     );
     const entries: Record<string, unknown[]> = {
-      "@askboard/core": ["@askboard/core@workspace:packages/core"],
+      "@askboard/compute": ["@askboard/compute@workspace:packages/compute"],
     };
     for (const fake of options.packages) {
       entries[fake.name] = [`${fake.name}@${fake.version}`, "", fake.meta ?? {}, "sha512-x"];
@@ -548,7 +548,7 @@ describe("the installed tree and the command", () => {
       workspaces: {
         "": { name: "fake", devDependencies: options.direct },
         "packages/core": {
-          name: "@askboard/core",
+          name: "@askboard/compute",
           dependencies: { "@askboard/contract": "workspace:*", ...options.workspaceDirect },
         },
       },
@@ -757,7 +757,7 @@ describe("the installed tree and the command", () => {
       "workspace packages only",
       (lock) => ({
         ...lock,
-        packages: { "@askboard/core": ["@askboard/core@workspace:packages/core"] },
+        packages: { "@askboard/compute": ["@askboard/compute@workspace:packages/compute"] },
       }),
     ],
   ])("a lockfile with %s fails the command", async (_case, reshape) => {

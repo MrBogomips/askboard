@@ -11,7 +11,7 @@ import {
   type SessionFile,
 } from "@askboard/contract";
 import { validateSessionFile } from "@askboard/contract/validate";
-import { UNKNOWN_VERSION_DIAGNOSTIC } from "@askboard/core";
+import { UNKNOWN_VERSION_DIAGNOSTIC } from "../src/core/index.ts";
 import { openSocket, plainChoiceAsk, request } from "./board-host/helpers.ts";
 import { post } from "./board-host/local-api/helpers.ts";
 import { CLAUDE_CODE, composedSessions, KEY } from "./composed-session.ts";

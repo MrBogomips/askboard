@@ -2,7 +2,7 @@
 // decision 6): fixed text, the Snapshot folder or the missing variable, and a code. Never the file's
 // name, which holds the ask ID, nor anything of the agent's content or a token (AD-11).
 
-import type { SnapshotWriteError } from "@askboard/core";
+import type { SnapshotWriteError } from "../core/index.ts";
 
 /** Writes one diagnostics line to stderr. */
 export type ReportLine = (line: string) => void;

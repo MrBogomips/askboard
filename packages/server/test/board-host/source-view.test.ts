@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { cspHashSource, SOURCE_VIEW_MAX_LINES } from "@askboard/contract";
-import type { SourceText } from "@askboard/core";
 import {
   SOURCE_VIEW_POLICY,
   SOURCE_VIEW_STYLE_SHA256,
   sourceViewPage,
 } from "../../src/board-host/source-view.ts";
+import type { SourceText } from "../../src/core/index.ts";
 
 // The source view's page (excerpts, task 5.1; design decision 5; board-host spec, "The source
 // view", "A source file that holds markup", "A missing or binary file"), parsed with Bun's

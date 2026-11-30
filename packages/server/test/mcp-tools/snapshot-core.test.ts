@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { RESULT_VERSIONS, SCHEMA_IDS, type SnapshotData } from "@askboard/contract";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { AskCore, type CorePorts } from "@askboard/core";
+import { AskCore, type CorePorts } from "../../src/core/index.ts";
 import { connect, depsWith, jsonOf, LINK, runtimeClock } from "./helpers.ts";
 
 // MCP adapter spec: Taking a Snapshot with the tool, Snapshot of a discarded ask, Snapshot of an

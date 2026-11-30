@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { ERROR_TEXT_MAX_CHARS } from "@askboard/contract";
-import type { MoleculeSource } from "@askboard/core";
+import type { MoleculeSource } from "../src/core/index.ts";
 import { createMoleculeSource } from "../src/molecule-source/index.ts";
 import { plainChoiceAsk } from "./board-host/helpers.ts";
 import { composedSessions } from "./composed-session.ts";

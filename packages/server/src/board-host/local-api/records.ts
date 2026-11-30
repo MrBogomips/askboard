@@ -17,7 +17,7 @@ import {
   RECORD_TIMEOUT_MS,
   RECORDS_HELD_MAX,
 } from "@askboard/contract";
-import type { AgentRecords, Binding, CallIdentity, Origin } from "@askboard/core";
+import type { AgentRecords, Binding, CallIdentity, Origin } from "../../core/index.ts";
 import { type OriginOf, teammateLabel } from "./origin.ts";
 
 /** The main conversation's entry in the key map: an agent ID is never empty. */

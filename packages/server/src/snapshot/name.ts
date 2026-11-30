@@ -8,7 +8,7 @@ import {
   SNAPSHOT_RANDOM,
   UTC_TIME_PATTERN,
 } from "@askboard/contract";
-import type { Randomness } from "@askboard/core";
+import type { Randomness } from "../core/index.ts";
 
 const ASK_ID = new RegExp(ID_PATTERN);
 const UTC_TIME = new RegExp(UTC_TIME_PATTERN);

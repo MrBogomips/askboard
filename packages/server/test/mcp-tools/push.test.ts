@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { CLAUDE_CODE_CLIENT_NAME, SCHEMA_IDS } from "@askboard/contract";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { Binding } from "@askboard/core";
+import type { Binding } from "../../src/core/index.ts";
 import {
   ASK_ID,
   type ClientOptions,

@@ -6,7 +6,7 @@
       "name": "askboard",
       "devDependencies": {
         "@askboard/contract": "workspace:*",
-        "@askboard/molecules": "workspace:*",
+        "@askboard/server": "workspace:*",
         "@askboard/view": "workspace:*",
         "@biomejs/biome": "2.6.7",
         "@modelcontextprotocol/client": "2.4.0",
@@ -41,33 +41,8 @@
         "ajv": "8.20.0",
       },
     },
-    "packages/core": {
-      "name": "@askboard/core",
-      "version": "0.1.0",
-      "dependencies": {
-        "@askboard/compute": "workspace:*",
-        "@askboard/contract": "workspace:*",
-      },
-    },
-    "packages/hooks": {
-      "name": "@askboard/hooks",
-      "version": "0.1.0",
-      "dependencies": {
-        "@askboard/contract": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/node": "26.6.6",
-      },
-    },
     "packages/mod": {
       "name": "@askboard/mod",
-      "version": "0.1.0",
-      "dependencies": {
-        "@askboard/contract": "workspace:*",
-      },
-    },
-    "packages/molecules": {
-      "name": "@askboard/molecules",
       "version": "0.1.0",
       "dependencies": {
         "@askboard/contract": "workspace:*",
@@ -77,10 +52,8 @@
       "name": "@askboard/server",
       "version": "0.1.0",
       "dependencies": {
+        "@askboard/compute": "workspace:*",
         "@askboard/contract": "workspace:*",
-        "@askboard/core": "workspace:*",
-        "@askboard/hooks": "workspace:*",
-        "@askboard/molecules": "workspace:*",
         "@askboard/view": "workspace:*",
         "@modelcontextprotocol/server": "2.4.0",
         "ws": "8.22.2",
@@ -143,13 +116,7 @@
 
     "@askboard/contract": ["@askboard/contract@workspace:packages/contract"],
 
-    "@askboard/core": ["@askboard/core@workspace:packages/core"],
-
-    "@askboard/hooks": ["@askboard/hooks@workspace:packages/hooks"],
-
     "@askboard/mod": ["@askboard/mod@workspace:packages/mod"],
-
-    "@askboard/molecules": ["@askboard/molecules@workspace:packages/molecules"],
 
     "@askboard/server": ["@askboard/server@workspace:packages/server"],
 

@@ -15,7 +15,7 @@ import {
   type QuestionState,
 } from "@askboard/contract";
 import type { RequestProblem } from "@askboard/contract/validate";
-import type { CoreEvent } from "@askboard/core";
+import type { CoreEvent } from "../core/index.ts";
 import { failure } from "./diagnostics.ts";
 import type { CallContext, ToolCore, ToolDeps } from "./ports.ts";
 

@@ -1,5 +1,5 @@
 import { GANTT_MAX_PREDECESSORS, GANTT_MAX_TASKS, POINTER_MAX_CHARS } from "@askboard/contract";
-import { AskCore, type SourceFiles } from "@askboard/core";
+import { AskCore, type SourceFiles } from "../../src/core/index.ts";
 import { LINK, runtimeClock } from "./helpers.ts";
 
 // The worst ask the contract admits (result-bound, mcp-adapter spec: "The worst ask the contract

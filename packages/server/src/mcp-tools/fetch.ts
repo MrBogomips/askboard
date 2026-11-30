@@ -14,7 +14,7 @@ import {
   RESULT_VERSIONS,
 } from "@askboard/contract";
 import { validateFetchRequest } from "@askboard/contract/validate";
-import { canonicalize, type FullValue } from "@askboard/core";
+import { canonicalize, type FullValue } from "../core/index.ts";
 import { atCodePoint, decodeContinuation, pageOf } from "./fetch-pages.ts";
 import { ownerCheck, uncheckedMark } from "./owner-refusal.ts";
 import { errorResult, jsonResult, problemsResult, type ToolResult } from "./results.ts";

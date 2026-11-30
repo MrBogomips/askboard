@@ -24,7 +24,7 @@ import type {
   SourceText,
   SourceUnavailable,
   UnresolvedPointer,
-} from "@askboard/core";
+} from "../core/index.ts";
 import { excerptOf, findAnchor } from "./anchor.ts";
 import { type AnchorRule, type Located, locate } from "./confine.ts";
 import { nodeSourceFs, type SourceFs } from "./fs.ts";

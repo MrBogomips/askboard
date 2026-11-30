@@ -4,7 +4,7 @@
 // and one this epoch does not hold, is a typed result, never an error (AD-10).
 
 import { RESULT_VERSIONS, type UpdateOutcomeResult, type UpdateResult } from "@askboard/contract";
-import type { UpdateOutcome } from "@askboard/core";
+import type { UpdateOutcome } from "../core/index.ts";
 import { ownerCheck, uncheckedMark } from "./owner-refusal.ts";
 import { errorResult, jsonResult, problemsResult, type ToolResult } from "./results.ts";
 import type { ToolHandler } from "./server.ts";

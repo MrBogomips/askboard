@@ -6,7 +6,7 @@
 // name is created exclusively and written in place. The partial file is always removed.
 
 import { join } from "node:path";
-import { type Randomness, SnapshotWriteError } from "@askboard/core";
+import { type Randomness, SnapshotWriteError } from "../core/index.ts";
 import { codeOf, failureLine, leftoverLine, type ReportLine } from "./diagnostics.ts";
 import { fileSystemOf, type SnapshotFileHandle, type SnapshotFileSystem } from "./file-system.ts";
 import { type SnapshotNames, snapshotNames } from "./name.ts";

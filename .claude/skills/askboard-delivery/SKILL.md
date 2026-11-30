@@ -87,7 +87,7 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
       (section 4) replace it.
    3. Pre-PR review, merge base to head: `askboard-spec-reviewer` at medium. Add
       `askboard-security-reviewer` at high, in parallel, only when the diff touches
-      `packages/server/src/board-host/` (with `local-api/`), `packages/hooks`, `packages/mod`, the
+      `packages/server/src/board-host/` (with `local-api/`), `packages/server/src/hooks/`, `packages/mod`, the
       contract's schemas or validators, the view's sandbox or page policy, the file system or the
       network.
    4. One fix round (`askboard-review-protocol`, section 6): the implementer fixes the findings tests

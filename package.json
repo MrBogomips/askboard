@@ -15,7 +15,7 @@
     "build:mod": "bun tools/build/mod.ts",
     "build:skills": "bun tools/build/skills.ts",
     "check": "bun run typecheck && bun run lint && bun run test && bun run check:imports && bun run check:skills && bun run check:licences",
-    "typecheck": "for p in packages/*/; do tsc -p \"$p\" || exit 1; done && tsc -p tsconfig.test.json",
+    "typecheck": "for p in packages/*/; do tsc -p \"$p\" || exit 1; done && tsc -p packages/server/tsconfig.core.json && tsc -p tsconfig.test.json",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "bun test --parallel --no-isolate --timeout 30000 --timings tools/test-timings.json --coverage",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@askboard/contract": "workspace:*",
-    "@askboard/molecules": "workspace:*",
+    "@askboard/server": "workspace:*",
     "@askboard/view": "workspace:*",
     "@biomejs/biome": "2.6.7",
     "@modelcontextprotocol/client": "2.4.0",

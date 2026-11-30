@@ -2,7 +2,7 @@
 // (askboard-skills, design decision 3): the context items are few and stable, so their use lines
 // and examples live here; their fields come from their props schemas.
 
-import type { MoleculeSkill } from "@askboard/molecules";
+import type { MoleculeSkill } from "@askboard/server/molecules";
 
 export type ItemExample = {
   readonly type: string;

@@ -4,6 +4,7 @@
 
 import type { DraftRecord, LifecycleBoardDocument } from "@askboard/contract";
 import { PLAIN_CHOICE, plainChoiceBoardDocument } from "@askboard/contract/fixtures";
+import type { HostCore } from "../../src/board-host/index.ts";
 import type {
   ActCommandInput,
   ActOutcome,
@@ -13,8 +14,7 @@ import type {
   LifecycleBoardView,
   SnapshotOutcome,
   SnapshotRequester,
-} from "@askboard/core";
-import type { HostCore } from "../../src/board-host/index.ts";
+} from "../../src/core/index.ts";
 
 export const REFUSING: AnswerOutcome = {
   ok: false,
