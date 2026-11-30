@@ -25,6 +25,16 @@ import { PreflightError, pluginDirOf, preflightPlugin } from "./plugin.ts";
 import { eventsOf, exitOf } from "./process.ts";
 import { redactTree } from "./redact.ts";
 import { buildReport, type Report, type ReportContext, renderMarkdown } from "./report.ts";
+import {
+  armsOf,
+  type BenchCaseId,
+  isRichId,
+  type RichArm,
+  type RichId,
+  richPrompt,
+} from "./rich.ts";
+import { measureRich, type RichMeasure } from "./rich-measure.ts";
+import { buildRichReport, type RichReport, renderRichMarkdown } from "./rich-report.ts";
 import { ARMS, type Arm, CASES, type CaseId, promptFor } from "./scenarios.ts";
 import type { RunSettings } from "./settings.ts";
 import { findTranscripts, parseInit, parseTranscript, projectsRoot } from "./transcript.ts";
@@ -42,7 +52,7 @@ export type RunOptions = {
 };
 
 type RunRecord = {
-  readonly caseId: CaseId;
+  readonly caseId: BenchCaseId;
   readonly arm: Arm;
   readonly run: number;
   readonly sessionId: string;
@@ -178,7 +188,7 @@ const recordOf = (dir: string): RunRecord => {
   if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8")) as RunRecord;
   const [caseId = "S1", arm = "auq", run = "0"] = basename(dir).split("-");
   return {
-    caseId: caseId as CaseId,
+    caseId: caseId as BenchCaseId,
     arm: arm as Arm,
     run: Number(run),
     sessionId: "",
@@ -199,11 +209,28 @@ const measureCase = (dir: string): RunMeasure => {
         .map((name) => parseTranscript(readFileSync(join(subDir, name), "utf8")))
     : [];
   return measureRun({
-    caseId: record.caseId,
+    caseId: record.caseId as CaseId,
     arm: record.arm,
     run: record.run,
     main: main === undefined ? undefined : parseTranscript(main),
     subagents,
+    records: readLines(join(dir, "answerer.jsonl")),
+    init: parseInit(readText(join(dir, "stream.jsonl")) ?? ""),
+    timedOut: record.timedOut,
+    interrupted: record.interrupted === true,
+    exitCode: record.exitCode,
+  });
+};
+
+/** Measures one rich run from what its folder keeps. */
+const measureRichCase = (dir: string): RichMeasure => {
+  const record = recordOf(dir);
+  const main = readText(join(dir, "transcripts", "main.jsonl"));
+  return measureRich({
+    caseId: record.caseId as RichId,
+    arm: record.arm as RichArm,
+    run: record.run,
+    main: main === undefined ? undefined : parseTranscript(main),
     records: readLines(join(dir, "answerer.jsonl")),
     init: parseInit(readText(join(dir, "stream.jsonl")) ?? ""),
     timedOut: record.timedOut,
@@ -217,14 +244,16 @@ const runCase = async (
   runId: string,
   options: RunOptions,
   signal: AbortSignal,
-): Promise<RunMeasure> => {
+): Promise<void> => {
   const { settings, dir } = run;
   mkdirSync(dir, { recursive: true });
   const project = mkdtempSync(
     join(tmpdir(), `askboard-bench-${runId}-${run.caseId}-${run.arm}-${run.run}-`),
   );
   const sessionId = randomUUID();
-  const prompt = promptFor(CASES[run.caseId], run.arm);
+  const prompt = isRichId(run.caseId)
+    ? richPrompt(run.caseId, run.arm as RichArm)
+    : promptFor(CASES[run.caseId], run.arm);
   const launch = buildLaunch({ ...run, project, sessionId }, prompt, options.env);
   for (const file of launch.files) {
     writeFileSync(file.path, file.content);
@@ -255,7 +284,11 @@ const runCase = async (
   // Redacted at once, so that a benchmark stopped later leaves no token behind.
   redactTree(dir);
   if (!settings.keepProjects) rmSync(project, { recursive: true, force: true });
-  const measure = measureCase(dir);
+};
+
+/** Measures a case's folder, plain or rich, and keeps the measure beside it. */
+const measureFolder = (dir: string): RunMeasure | RichMeasure => {
+  const measure = isRichId(recordOf(dir).caseId) ? measureRichCase(dir) : measureCase(dir);
   writeJson(join(dir, "measure.json"), measure);
   return measure;
 };
@@ -265,9 +298,23 @@ const writeReport = (runDir: string, report: Report) => {
   writeFileSync(join(runDir, "report.md"), renderMarkdown(report));
 };
 
+const writeRichReport = (
+  runDir: string,
+  measures: readonly RichMeasure[],
+  context: ReportContext,
+): RichReport | undefined => {
+  if (measures.length === 0) return undefined;
+  const rich = buildRichReport(measures, { model: context.settings.model, runId: context.runId });
+  writeJson(join(runDir, "rich-report.json"), rich);
+  writeFileSync(join(runDir, "rich-report.md"), renderRichMarkdown(rich));
+  return rich;
+};
+
 export type RunOutcome = {
   readonly runDir: string;
   readonly report: Report;
+  /** The rich cases' report, when any ran. */
+  readonly rich?: RichReport;
   /** The benchmark was stopped: the report covers the runs that ended. */
   readonly interrupted: boolean;
 };
@@ -296,7 +343,7 @@ export const runBenchmark = async (
   };
   writeJson(join(runDir, "settings.json"), context);
   const plan = settings.cases.flatMap((caseId) =>
-    CASES[caseId].arms
+    armsOf(caseId)
       .filter((arm) => settings.arms.includes(arm))
       .flatMap((arm) =>
         Array.from({ length: settings.runs }, (_, index) => ({ caseId, arm, run: index + 1 })),
@@ -309,19 +356,17 @@ export const runBenchmark = async (
   process.on("SIGINT", onStop);
   process.on("SIGTERM", onStop);
   const measures: RunMeasure[] = [];
+  const richMeasures: RichMeasure[] = [];
   try {
     for (const { caseId, arm, run } of plan) {
       if (stop.signal.aborted) break;
       const dir = join(runDir, "cases", `${caseId}-${arm}-${run}`);
       options.log(`${caseId} ${arm} run ${run} of ${settings.runs}`);
-      const measure = await runCase(
-        { caseId, arm, run, dir, pluginDir, settings },
-        runId,
-        options,
-        stop.signal,
-      );
+      await runCase({ caseId, arm, run, dir, pluginDir, settings }, runId, options, stop.signal);
+      const measure = measureFolder(dir);
       options.log(`  ${measure.valid ? "valid" : `invalid: ${measure.reason}`}`);
-      measures.push(measure);
+      if (isRichId(caseId)) richMeasures.push(measure as RichMeasure);
+      else measures.push(measure as RunMeasure);
     }
   } finally {
     process.off("SIGINT", onStop);
@@ -330,19 +375,33 @@ export const runBenchmark = async (
   }
   const report = buildReport(measures, context);
   writeReport(runDir, report);
+  const rich = writeRichReport(runDir, richMeasures, context);
   redactTree(runDir);
   if (stop.signal.aborted) options.log("interrupted: the report covers the runs that ended");
   options.log(`report: ${join(runDir, "report.md")}`);
-  return { runDir, report, interrupted: stop.signal.aborted };
+  return {
+    runDir,
+    report,
+    ...(rich === undefined ? {} : { rich }),
+    interrupted: stop.signal.aborted,
+  };
 };
 
 /** Measures a finished run again from its folder and rewrites its reports. */
 export const rebuildReport = (runDir: string): Report => {
   const context = JSON.parse(readFileSync(join(runDir, "settings.json"), "utf8")) as ReportContext;
   const casesDir = join(runDir, "cases");
-  const measures = readdirSync(casesDir)
-    .sort()
+  const folders = readdirSync(casesDir).sort();
+  const measures = folders
+    .filter((name) => !isRichId(recordOf(join(casesDir, name)).caseId))
     .map((name) => measureCase(join(casesDir, name)));
+  writeRichReport(
+    runDir,
+    folders
+      .filter((name) => isRichId(recordOf(join(casesDir, name)).caseId))
+      .map((name) => measureRichCase(join(casesDir, name))),
+    context,
+  );
   const order = (measure: RunMeasure) =>
     `${context.settings.cases.indexOf(measure.caseId)}-${ARMS.indexOf(measure.arm)}-${String(measure.run).padStart(4, "0")}`;
   const report = buildReport(

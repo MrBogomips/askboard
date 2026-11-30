@@ -38,7 +38,25 @@ export type Case = {
 };
 
 /** One entry per question: the labels it is asked with and the labels the scripted user picks. */
-export type PlanEntry = { readonly labels: readonly string[]; readonly choice: readonly string[] };
+export type PlanEntry = {
+  readonly labels: readonly string[];
+  readonly choice: readonly string[];
+  /** Rich cases: the answer's words in the AskUserQuestion arm, which has no table to edit. */
+  readonly detail?: string;
+  /** Rich cases: the cells the scripted user corrects in a table, each row named by its key. */
+  readonly edits?: readonly { readonly key: string; readonly value: number }[];
+};
+
+/** A label without the mark an agent may add to a recommended option, compared in lower case. */
+export const normalizeLabel = (label: string): string =>
+  label
+    .replace(/\s*[([]recommended[)\]]\s*$/i, "")
+    .trim()
+    .toLowerCase();
+
+/** The shown label that stands for the plan's label, as an agent may have marked it. */
+export const resolveLabel = (shown: readonly string[], wanted: string): string | undefined =>
+  shown.find((label) => normalizeLabel(label) === normalizeLabel(wanted));
 
 // The approved plain-choice example (contract fixtures, asks/plain-choice.json).
 const DATABASE: Question = {
@@ -106,8 +124,16 @@ export const answerPlan = (benchCase: Case): PlanEntry[] =>
     choice: [question.answer],
   }));
 
-const sameLabels = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((label) => b.includes(label));
+const sameLabels = (a: readonly string[], b: readonly string[]): boolean => {
+  const wanted = b.map(normalizeLabel);
+  return a.length === b.length && a.every((label) => wanted.includes(normalizeLabel(label)));
+};
+
+/** The plan's entry for a question asked with these option labels. */
+export const entryFor = (
+  plan: readonly PlanEntry[],
+  labels: readonly string[],
+): PlanEntry | undefined => plan.find((candidate) => sameLabels(candidate.labels, labels));
 
 /**
  * The labels to answer a question asked with these option labels. A question the plan does not
@@ -118,7 +144,7 @@ export const chooseFor = (
   plan: readonly PlanEntry[],
   labels: readonly string[],
 ): { choice: string[]; matched: boolean } => {
-  const entry = plan.find((candidate) => sameLabels(candidate.labels, labels));
+  const entry = entryFor(plan, labels);
   if (entry !== undefined) return { choice: [...entry.choice], matched: true };
   return { choice: labels.slice(0, 1), matched: false };
 };

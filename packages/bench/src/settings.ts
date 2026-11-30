@@ -1,7 +1,8 @@
 // The benchmark's commands and settings (early-benchmark design decision 12). Every run of one
 // benchmark uses the same pinned settings, and the user can set each of them (FR-32, AD-17).
 
-import { ARMS, type Arm, CASE_IDS, CASES, type CaseId } from "./scenarios.ts";
+import { armsOf, BENCH_CASE_IDS, type BenchCaseId } from "./rich.ts";
+import { ARMS, type Arm } from "./scenarios.ts";
 
 /** Which session process every command uses: E1's, or the stub of bench's tests (decision 4). */
 export type Session = "e1" | "stub";
@@ -12,7 +13,7 @@ export type RunSettings = {
   readonly session: Session;
   /** Overrides the session's plugin directory. */
   readonly pluginDir?: string;
-  readonly cases: readonly CaseId[];
+  readonly cases: readonly BenchCaseId[];
   readonly arms: readonly Arm[];
   readonly runs: number;
   readonly model: string;
@@ -65,7 +66,7 @@ export const DEFAULTS: RunSettings = {
 };
 
 export const USAGE = `Usage:
-  bun packages/bench/src/cli.ts run    [--session e1|stub] [--cases S1,S6]
+  bun packages/bench/src/cli.ts run    [--session e1|stub] [--cases S1,S6,R1,R2,R3]
                                        [--arms askboard,auq,baseline]
                                        [--runs 5] [--model claude-opus-5-5] [--effort medium]
                                        [--cache-ttl 5m|1h] [--tool-search true] [--max-turns 12]
@@ -161,7 +162,7 @@ const RUN_READERS: Readonly<
 > = {
   "--session": (value, name) => ({ session: oneOf(name, value, SESSIONS) }),
   "--plugin-dir": (value) => ({ pluginDir: value }),
-  "--cases": (value, name) => ({ cases: listOf(name, value, CASE_IDS, "cases") }),
+  "--cases": (value, name) => ({ cases: listOf(name, value, BENCH_CASE_IDS, "cases") }),
   "--arms": (value, name) => ({ arms: listOf(name, value, ARMS, "arms") }),
   "--runs": (value, name) => ({ runs: wholeNumber(name, value) }),
   "--model": (value) => ({ model: value }),
@@ -196,10 +197,10 @@ const parseRun = (argv: readonly string[]): Command => {
     if (read !== undefined) settings = { ...settings, ...read(value, name) } as RunSettings;
   }
   const runnable = settings.cases.filter((id) =>
-    CASES[id].arms.some((arm) => settings.arms.includes(arm)),
+    armsOf(id).some((arm) => settings.arms.includes(arm)),
   );
   if (runnable.length === 0) {
-    const where = settings.cases.map((id) => `${id} runs in ${CASES[id].arms.join(", ")}`);
+    const where = settings.cases.map((id) => `${id} runs in ${armsOf(id).join(", ")}`);
     throw new UsageError(`no case runs in the arms chosen: ${where.join("; ")}`);
   }
   return { kind: "run", settings };
