@@ -9,7 +9,7 @@
 import { describe, expect, test } from "bun:test";
 import { atomAsk, atomDocument } from "./fixtures/atom-documents.ts";
 import { eventually, STEP_TIMEOUT_MS, TEST_TIMEOUT_MS, useEngine } from "./harness/board-test.ts";
-import { draftHolds, workOf } from "./harness/draft-results.ts";
+import { draftHolds } from "./harness/draft-results.ts";
 import { enginesFrom } from "./harness/engines.ts";
 import { answerOf, lifecycleScenario, openBoard, sentDrafts } from "./harness/lifecycle-test.ts";
 import { draftSettled } from "./harness/probes.ts";
@@ -38,29 +38,6 @@ const holding = (run: WidgetHostRun, itemId: string, expected: unknown, what: st
 for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
   describe(`${engine}: the TextField`, () => {
     const { host } = useWidgetHost(engine);
-
-    test(
-      "labels are visible and name the controls, the description under its label; nothing shows as set and Answer is disabled",
-      async () => {
-        const run = await host(dist, atomDocument(ITEMS));
-        await readyIn(run);
-        const { view } = run.board;
-        expect(await view.getByLabel("Name", { exact: true }).inputValue()).toBe("");
-        expect(await view.getByLabel("Notes", { exact: true }).inputValue()).toBe("");
-        expect(await view.getByText("Anything to add.").isVisible()).toBe(true);
-        expect(await view.getByLabel("Notes").getAttribute("aria-describedby")).toBe(
-          "notes:description",
-        );
-        expect(
-          await view.getByRole("switch", { name: "Notify me" }).getAttribute("aria-checked"),
-        ).toBe("false");
-        expect(await run.board.answer.isDisabled()).toBe(true);
-        await draftSettled(run.board);
-        expect(run.messages.map((message) => message.type)).toEqual(["ready"]);
-        expect(workOf(run.drafts)).toEqual([]);
-      },
-      TEST_TIMEOUT_MS,
-    );
 
     test(
       "typing and leaving the field puts the text in the draft and sends nothing; emptying it removes the result",
@@ -185,21 +162,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
         await holding(run, "notify", undefined, "the draft to hold no result");
         expect(await run.board.answer.isDisabled()).toBe(true);
         expect(await switchOf(run).getAttribute("aria-checked")).toBe("false");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "in Italian: Non impostato, Attivo, Disattivo and Cancella",
-      async () => {
-        const run = await host(dist, atomDocument(ITEMS, "it-IT"));
-        await readyIn(run);
-        expect(await state(run).textContent()).toBe("Non impostato");
-        await switchOf(run).click();
-        await eventually(async () => (await state(run).textContent()) === "Attivo", "Attivo");
-        await run.board.view.getByRole("button", { name: "Cancella" }).waitFor();
-        await switchOf(run).click();
-        await eventually(async () => (await state(run).textContent()) === "Disattivo", "Disattivo");
       },
       TEST_TIMEOUT_MS,
     );

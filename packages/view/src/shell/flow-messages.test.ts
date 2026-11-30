@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { t } from "../strings/index.ts";
 import type { ViewQuestion } from "../view-document.ts";
 import type { ViewAct } from "../view-protocol.ts";
 import {
@@ -280,5 +281,35 @@ describe("the messages of a command the board page reports sent (decision 7)", (
       { key: "status.submitted", params: { count: 1 } },
       { key: "status.next", params: { title: "Cache", n: 4, m: 9 } },
     ]);
+  });
+});
+
+// The status region joins the text of a command's messages with a space, in the ask's language
+// (`status-region.tsx`): what a screen reader hears after a command.
+describe("what the region says after a command, in the ask's language", () => {
+  const said = (messages: ReturnType<typeof commandSentMessagesOf>, language: "en-US" | "it-IT") =>
+    messages.map((message) => t(language, message.key, message.params)).join(" ");
+  const next = { title: "Q2", n: 2, m: 9 };
+
+  test("an answer with its option, an answer with none, and a note alone", () => {
+    const yes = commandSentMessagesOf("answer", [answerAct({ choice: ["Yes"] })], { next });
+    expect(said(yes, "en-US")).toBe("Answer sent: Yes. Next: Q2, 2 of 9.");
+    expect(said(yes, "it-IT")).toBe("Risposta inviata: Yes. Prossima: Q2, 2 di 9.");
+    const plain = commandSentMessagesOf("answer", [answerAct({ values: { name: "billing" } })], {
+      next,
+    });
+    expect(said(plain, "en-US")).toBe("Answer sent. Next: Q2, 2 of 9.");
+    const note: ViewAct = { type: "note", itemId: "db", rev: 1, note: "Ask ops.", when: WHEN };
+    expect(said(commandSentMessagesOf("answer", [note]), "en-US")).toBe(
+      "Note sent; the question is still to do.",
+    );
+  });
+
+  test("Submit says its count, with the plural forms of each language", () => {
+    const acts = (count: number) =>
+      Array.from({ length: count }, (_, at) => answerAct({ choice: ["A"] }, `q${at}`));
+    expect(said(commandSentMessagesOf("submit", acts(2)), "en-US")).toBe("2 answers sent.");
+    expect(said(commandSentMessagesOf("submit", acts(1)), "en-US")).toBe("1 answer sent.");
+    expect(said(commandSentMessagesOf("submit", acts(2)), "it-IT")).toBe("2 risposte inviate.");
   });
 });

@@ -181,14 +181,5 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
       },
       TEST_TIMEOUT_MS,
     );
-
-    test(
-      "the label is Italian in an it-IT board",
-      async () => {
-        const { board } = await open(start, "submitted", "it-IT");
-        expect(await text(board.prefill)).toBe("Precompila le consigliate (4)");
-      },
-      TEST_TIMEOUT_MS,
-    );
   });
 }

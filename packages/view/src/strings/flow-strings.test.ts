@@ -115,3 +115,39 @@ describe("the strings of the answering flow", () => {
       expect(t("en-US", key, { s: 1, d: 1 })).toMatch(/deliver/i);
   });
 });
+
+// Labels the board's browser files used to read in each language: the catalogue's texts, as written.
+describe("the labels of the board's controls in both languages", () => {
+  test.each<[StringKey, Record<string, string | number>, string, string]>([
+    [
+      "bar.selectRecommended",
+      { count: 4 },
+      "Prefill recommended (4)",
+      "Precompila le consigliate (4)",
+    ],
+    ["question.more", {}, "More", "Altro"],
+    ["toggles.settings", {}, "Settings", "Impostazioni"],
+    ["question.postpone", {}, "Later", "Più tardi"],
+    ["question.answer", {}, "Send answer", "Invia risposta"],
+    ["question.confirm", {}, "Confirm", "Conferma"],
+    ["bar.delivery", {}, "Sending answers", "Invio delle risposte"],
+    ["bar.immediate", {}, "One by one", "Una alla volta"],
+    ["bar.submitted", {}, "All together", "Tutte insieme"],
+    [
+      "bar.immediateHelp",
+      {},
+      "Each answer goes to the agent as soon as you send it.",
+      "Ogni risposta parte appena la invii.",
+    ],
+  ])("%s", (key, slots, english, italian) => {
+    expect(t("en-US", key, slots)).toBe(english);
+    expect(t("it-IT", key, slots)).toBe(italian);
+  });
+
+  test("the All together help names the Send button's own label in each language", () => {
+    const help = (language: "en-US" | "it-IT") =>
+      t(language, "bar.submittedHelp", { submit: t(language, "bar.submitName") });
+    expect(help("en-US")).toBe('Answers stay here until you press "Send answers".');
+    expect(help("it-IT")).toBe("Le risposte restano qui finché non premi «Invia le risposte».");
+  });
+});
