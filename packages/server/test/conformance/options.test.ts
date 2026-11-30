@@ -1,44 +1,37 @@
 import { describe, expect, test } from "bun:test";
 import { meetsNodeFloor, parseOptions } from "./options.ts";
 
-// The conformance suite's runner (task 9.2): which runtime runs the session process, which serves
-// the real view build, `dist/view/`, and which of AD-1's configurations run (push delivery, 9.5).
+// The conformance suite's runner (task 9.2): which of AD-1's configurations run (push delivery,
+// 9.5); the session process serves the real view build, `dist/view/`, and runs on Node.
 
 describe("the runner's options", () => {
-  test("take the runtime, and AD-1's three configurations unless one is named", () => {
+  test("take AD-1's three configurations unless one is named", () => {
     const all = ["mod-and-hooks", "mod-disabled", "hooks-disabled"] as const;
-    expect(parseOptions(["--runtime", "bun"])).toEqual({ runtime: "bun", configurations: all });
-    expect(parseOptions(["--runtime", "node"])).toEqual({ runtime: "node", configurations: all });
+    expect(parseOptions([])).toEqual({ configurations: all });
     for (const name of all) {
-      expect(parseOptions(["--configuration", name, "--runtime", "node"])).toEqual({
-        runtime: "node",
-        configurations: [name],
-      });
+      expect(parseOptions(["--configuration", name])).toEqual({ configurations: [name] });
     }
   });
 
   test("refuse an unknown configuration", () => {
     for (const args of [
-      ["--runtime", "bun", "--configuration"],
-      ["--runtime", "bun", "--configuration", "mod-only"],
-      ["--runtime", "bun", "--configuration", "all"],
+      ["--configuration"],
+      ["--configuration", "mod-only"],
+      ["--configuration", "all"],
     ]) {
       expect("error" in parseOptions(args)).toBe(true);
     }
   });
 
-  test("refuse a missing or unknown runtime, a view build to choose and any other argument", () => {
+  test("refuse a runtime to choose, a view build to choose and any other argument", () => {
     for (const args of [
-      [],
-      ["--runtime"],
-      ["--runtime", "deno"],
-      ["--runtime", "bun", "--view", "fixture"],
-      ["--runtime", "bun", "--view", "dist"],
-      ["--runtime", "bun", "--build"],
+      ["--runtime", "node"],
+      ["--runtime", "bun"],
+      ["--view", "dist"],
+      ["--build"],
       ["bun"],
     ]) {
-      const parsed = parseOptions(args);
-      expect("error" in parsed).toBe(true);
+      expect("error" in parseOptions(args)).toBe(true);
     }
   });
 });

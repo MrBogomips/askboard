@@ -20,7 +20,7 @@ This file is a summary, updated at each release, not by each change; the 2026-11
 
 | Area | What is there |
 |---|---|
-| Foundation | The ten packages and their import boundaries; the contract with its versioned schema sets; the compute engine for derived values and formulas; strict validation that fails closed |
+| Foundation | The seven packages and their import boundaries; the contract with its versioned schema sets; the compute engine for derived values and formulas; strict validation that fails closed |
 | Asking | Many questions in one ask, grouped into areas; options, open prompt, item IDs; changing, reopening and closing an ask after sending it (FR-1 to FR-7) |
 | Context | Excerpts beside the question, references one click away, follow-ups through the board (FR-8 to FR-10) |
 | Question lifecycle | Non-blocking asks; immediate or submitted delivery; a notice of a new ask; one tab per ask with a context header; postpone, decline and revise; unsent work kept across a reload; a reopened question that starts from the previous answer (FR-21 to FR-25) |

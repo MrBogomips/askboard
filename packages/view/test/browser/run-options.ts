@@ -16,8 +16,6 @@ export type Options = {
   readonly target: Target;
   readonly runtime: Runtime;
   readonly build: boolean;
-  /** Accepted and without effect: the engines always run in turn (decision 5, C2). */
-  readonly serial: boolean;
   readonly set: SetName;
   /** The `--parallel` workers of each smoke and full pass; one per core by default (C2). */
   readonly workers: number;
@@ -33,7 +31,7 @@ export type Options = {
 };
 
 export const USAGE =
-  "usage: bun packages/view/test/browser/run.ts [--engines a,b] [--target test-server|session-process] [--runtime bun|node] [--no-build] [--serial] [--set smoke|full|perf|all] [--workers <n>] [--shard <k>/<n>] [--update-timings] [--timings-out <file>] [--rerun-failed <n>] [--log <file>] [-- <bun test arguments>]";
+  "usage: bun packages/view/test/browser/run.ts [--engines a,b] [--target test-server|session-process] [--runtime bun|node] [--no-build] [--set smoke|full|perf|all] [--workers <n>] [--shard <k>/<n>] [--update-timings] [--timings-out <file>] [--rerun-failed <n>] [--log <file>] [-- <bun test arguments>]";
 
 /** Where the defaults come from: the environment, and the cores a run may use. */
 export type Defaults = {
@@ -134,7 +132,6 @@ export const parseArgs = (args: readonly string[], { env, cores }: Defaults): Op
   let target = targetFrom(env.ASKBOARD_E2E_TARGET);
   let runtime = runtimeFrom(env.ASKBOARD_E2E_RUNTIME);
   let build = true;
-  let serial = false;
   let set: SetName = "all";
   let workers = Math.max(1, cores);
   let shard: Shard | undefined;
@@ -149,7 +146,6 @@ export const parseArgs = (args: readonly string[], { env, cores }: Defaults): Op
       target,
       runtime,
       build,
-      serial,
       set,
       workers,
       ...(shard === undefined ? {} : { shard }),
@@ -164,7 +160,6 @@ export const parseArgs = (args: readonly string[], { env, cores }: Defaults): Op
     const arg = args[at] ?? "";
     if (arg === "--") return options(args.slice(at + 1));
     if (arg === "--no-build") build = false;
-    else if (arg === "--serial") serial = true;
     else if (arg === "--update-timings") updateTimings = true;
     else if (!WITH_VALUE.includes(arg)) return refuse(`unknown option "${arg}"`);
     else {

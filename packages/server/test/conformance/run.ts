@@ -1,5 +1,5 @@
 // The end-to-end conformance suite's runner (task 9.2, design decision 11): checks what the suite
-// needs, then runs it with the session process on one runtime, in each of AD-1's configurations
+// needs, then runs it with the session process on Node, in each of AD-1's configurations
 // (push delivery, task 9.5), one `bun test` each, and says how each went:
 // - mod and hooks: `mod-and-hooks.e2e.ts`, the built mod in the stand-in mod host and the hooks;
 // - mod disabled: E1's suite, `conformance.e2e.ts`, with its cases with hooks, the ask
@@ -22,15 +22,15 @@
 // `bun run build` first, which also builds the mod, `hooks/askboard-mod.js`, and install the engine
 // with `playwright install chromium`.
 //
-// Usage: bun packages/server/test/conformance/run.ts --runtime bun|node [--configuration <name>]
-//   --runtime        the runtime of the session process and the hooks: Bun (this one), or Node
-//                    24.22.1 or later found on PATH from the repository root.
+// Usage: bun packages/server/test/conformance/run.ts [--configuration <name>]
+//   The session process and the hooks run on the Node 24.22.1 or later that PATH gives from the
+//   repository root (AD-19: the shipped form).
 //   --configuration  mod-and-hooks, mod-disabled or hooks-disabled: that one alone; all three in
 //                    that order when none is named.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Configuration, meetsNodeFloor, parseOptions, type RunOptions } from "./options.ts";
+import { type Configuration, meetsNodeFloor, parseOptions } from "./options.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..", "..");
 const SUITE = "./packages/server/test/conformance";
@@ -71,10 +71,9 @@ const FILES: Readonly<Record<Configuration, readonly string[]>> = {
   ],
 };
 
-// The runtime's executable: Bun is this process; Node is the one the repository's PATH gives, its
-// real path, since a version manager's shim chooses by the working folder.
-const runtimeOf = (runtime: RunOptions["runtime"]): { path: string } | { error: string } => {
-  if (runtime === "bun") return { path: process.execPath };
+// Node's executable: the one the repository's PATH gives, its real path, since a version manager's
+// shim chooses by the working folder.
+const nodeExecutable = (): { path: string } | { error: string } => {
   const probe = Bun.spawnSync(["node", "-p", "process.execPath + ' ' + process.version"], {
     cwd: ROOT,
   });
@@ -130,7 +129,7 @@ export const main = async (
     return 2;
   }
   const problem = missing();
-  const runtime = runtimeOf(options.runtime);
+  const runtime = nodeExecutable();
   if (problem !== undefined || "error" in runtime) {
     log(`conformance: ${problem ?? ("error" in runtime ? runtime.error : "")}`);
     return 2;
@@ -138,16 +137,14 @@ export const main = async (
   const outcomes: string[] = [];
   let failed = 0;
   for (const configuration of options.configurations) {
-    log(
-      `conformance: ${configuration}, the session process on ${options.runtime} (${runtime.path})`,
-    );
+    log(`conformance: ${configuration}, the session process on node (${runtime.path})`);
     const { code, seconds } = await runConfiguration(configuration, runtime.path);
     if (code !== 0) failed += 1;
     outcomes.push(
       `${configuration} ${code === 0 ? "passed" : "failed"} in ${seconds.toFixed(1)} s`,
     );
   }
-  log(`conformance on ${options.runtime}: ${outcomes.join("; ")}`);
+  log(`conformance on node: ${outcomes.join("; ")}`);
   return failed === 0 ? 0 : 1;
 };
 
