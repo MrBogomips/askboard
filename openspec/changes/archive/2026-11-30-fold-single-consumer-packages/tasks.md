@@ -23,4 +23,4 @@
 
 ## 5. Verify
 
-- [ ] 5.1 Run `bun run check:agent`, `openspec validate --all --strict --no-interactive`, `bun run build` and `bun run test:e2e:smoke`; Verify: all green.
+- [x] 5.1 Run `bun run check:agent`, `openspec validate --all --strict --no-interactive`, `bun run build` and `bun run test:e2e:smoke`; Verify: all green.
