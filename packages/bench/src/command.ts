@@ -160,6 +160,9 @@ export const buildLaunch = (
     DISABLE_AUTOUPDATER: "1",
     // No session lists Claude Code's own skills: T counts only what AskBoard adds (decision 9).
     CLAUDE_CODE_DISABLE_BUNDLED_SKILLS: "1",
+    // A session with a plugin loads the account's claude.ai connectors and one without does not:
+    // off in every arm, or their tool names would count as AskBoard's T.
+    ENABLE_CLAUDEAI_MCP_SERVERS: "false",
     ENABLE_TOOL_SEARCH: settings.toolSearch,
     ...(settings.cacheTtl === "1h"
       ? { ENABLE_PROMPT_CACHING_1H: "1" }

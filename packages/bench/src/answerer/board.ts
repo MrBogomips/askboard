@@ -135,6 +135,19 @@ export const answerBoard = async (options: AnswerBoardOptions): Promise<BoardRec
       } catch {
         return finish({ outcome: "invalid-message", problem: "a message that is not JSON" });
       }
+      // The host also sends the origin and agent messages of push delivery (AD-4, FR-24): the
+      // contract validates them on their own, and a valid one is no part of the answering.
+      const side = (value as { type?: unknown } | null)?.type;
+      if (side === "origin" || side === "agent") {
+        const { validateOrigin, validateAgentStatus } = await validating;
+        const sideChecked = side === "origin" ? validateOrigin(value) : validateAgentStatus(value);
+        if (sideChecked.ok) return;
+        const [problem] = sideChecked.problems;
+        return finish({
+          outcome: "invalid-message",
+          problem: `${problem?.path} ${problem?.message}`,
+        });
+      }
       const checked = validateBoardMessage("toPage", value);
       if (!checked.ok) {
         const [problem] = checked.problems;

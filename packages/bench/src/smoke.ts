@@ -114,7 +114,7 @@ const check = async (options: SmokeOptions, pluginDir: string, dir: string): Pro
   options.out(`answer: ${Array.isArray(choice) ? choice.join(", ") : "none"}`);
   if (record?.shown !== undefined) {
     options.out(
-      `board shown ${record.shown - record.started} ms after the answerer started; answered ${(record.answered ?? record.shown) - record.shown} ms later; outcome ${record.outcome}`,
+      `board shown ${record.shown - record.started} ms after the answerer started; answered ${(record.answered ?? record.shown) - record.shown} ms later; outcome ${record.outcome}${record.problem === undefined ? "" : ` (${record.problem})`}`,
     );
   } else {
     options.err(

@@ -63,8 +63,10 @@ Each group writes its tests first and verifies that they fail before it implemen
 
 Run from the repository root of a checkout with E1 merged and this change on top, in a terminal outside any Claude Code session, after `bun install --frozen-lockfile` and `bun run build`.
 
-- [ ] 8.1 Awaiting PO: `bun packages/bench/src/cli.ts smoke --session e1`. Verify that it prints the scripted answer and exits 0.
-- [ ] 8.2 Awaiting PO: a pilot, `bun packages/bench/src/cli.ts run --session e1 --runs 1`. Verify in `report.md` that every run is valid, the baseline's included, and that the `init` tool lists show `ask` and `collect` (AskBoard) and AskUserQuestion (AskUserQuestion arm). If the AskUserQuestion arm is invalid, rerun it with `--arms auq --auq-permission-host off` and record which works.
+- [x] 8.1 Awaiting PO: `bun packages/bench/src/cli.ts smoke --session e1`. Verify that it prints the scripted answer and exits 0.
+  - Note (2026-11-30): run against E1's built plugin: `answer: PostgreSQL`, exit 0. It showed the answerer stopping on a valid `origin` message, fixed (design decision 5, step 7).
+- [x] 8.2 Awaiting PO: a pilot, `bun packages/bench/src/cli.ts run --session e1 --runs 1`. Verify in `report.md` that every run is valid, the baseline's included, and that the `init` tool lists show `ask` and `collect` (AskBoard) and AskUserQuestion (AskUserQuestion arm). If the AskUserQuestion arm is invalid, rerun it with `--arms auq --auq-permission-host off` and record which works.
+  - Note (2026-11-30): a one-case pilot on `claude-haiku-5-5` was valid in every arm, the AskUserQuestion arm with the permission host on. The connectors of the account loaded in the AskBoard arm only: now off in every arm (design decision 3).
 - [ ] 8.3 Awaiting PO: the benchmark, `bun packages/bench/src/cli.ts run --session e1`. Optionally rerun with `--cache-ttl 1h`, and with `--model claude-sonnet-5-5`. Verify that each row has 5 valid runs, and record the report's KPIs, the targets and the context added in this task's note.
 - [ ] 8.4 Awaiting PO: decide, from 8.3, the spine's Deferred rows "`alwaysLoad` for the `ask` tool" and the result representation, and apply `spine-update-draft.md` with the decisions. Verify that `openspec validate --all --strict --no-interactive` passes.
 
