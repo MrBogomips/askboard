@@ -38,12 +38,12 @@ One line each; the binding text is in the cited IDs.
 - **Local machine only** (NFR-3, NFR-4, AD-11): listen on `127.0.0.1` (a container interface only on explicit opt-in), a token on every request.
 - **Agent content is data** (NFR-5, AD-8): shown as data in a sandboxed view; no agent markup or code runs.
 - **Platforms** (NFR-7): macOS and Linux, including devcontainers and CI runners; Windows only through WSL.
-- **Imports** (AD-1): only along the spine's dependency diagram; `compute` and `ask-core` use no DOM, Node-only or Bun-only API.
+- **Imports** (AD-1): only along the spine's dependency diagram; `compute` and `ask-core` use no DOM, Node-only or Bun-only API. `ask-core`, `hooks` and `molecules` are folders of `packages/server/src` (`core/`, `hooks/`, `molecules/`) with the boundaries they had as packages; the rest of the server reaches them only through their `index.ts`.
 
 ## Stack
 
 - TypeScript, built with Bun. The shipped form is the plain JavaScript bundle on Node 24.22.1 or later (AD-19; the Bun-compiled executable is deferred after 1.0.0): the plugin's server entry and hooks run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/askboard`, which `exec`s the default `node` on `dist/askboard.mjs` (with Volta, the checkout's own pin applies from the plugin root). The script leaves `CLAUDE_PROJECT_DIR` as the host gave it (AD-12) and never takes it from the working directory.
-- One product version, in lockstep in the root `package.json`, the ten packages and `.claude-plugin/plugin.json`. Exact pins: the spine's **Stack**; layout `packages/<unit>`, published as `@askboard/<unit>`: **Structural Seed**.
+- One product version, in lockstep in the root `package.json`, the seven packages and `.claude-plugin/plugin.json`. Exact pins: the spine's **Stack**; layout `packages/<package>`, published as `@askboard/<package>`, and the folders `core/`, `hooks/` and `molecules/` of `packages/server/src`: **Structural Seed**.
 - Before touching a package, read the as-built notes that name it: `grep -l '<package or name>' docs/as-built/*.md`.
 
 ## Working documents
@@ -127,7 +127,7 @@ This file is the shared source; Codex reads it as it is.
 ./setup.sh --codex-only                              #   only regenerate the Codex files (--check: stale or not, offline; --dry-run: what it writes)
 bun run check:agent                                  # the same steps, quiet: the failing step's failures and counts only, the full output in a log file
 bun run check                                        # what CI runs, stopping at the first failure:
-bun run typecheck                                    #   tsc -p on each package, then on tsconfig.test.json
+bun run typecheck                                    #   tsc -p on each package, then on packages/server/tsconfig.core.json (the core folder alone), then on tsconfig.test.json
 bun run lint                                         #   Biome formatting and lint checks, no writes (bun run format applies fixes)
 bun run test                                         #   bun test --parallel --no-isolate with coverage, 80% threshold
 bun run check:imports                                #   import boundaries (AD-1)
