@@ -9,7 +9,7 @@ import {
   SCHEMA_IDS,
 } from "@askboard/contract";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { ReadOutcome } from "@askboard/core";
+import type { ReadOutcome } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf, textOf } from "./helpers.ts";
 
 // MCP adapter spec: Collecting events, A session without hooks, Result size (task 5.3).

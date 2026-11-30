@@ -15,7 +15,7 @@ import { link, open } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SNAPSHOT_NAME_PATTERN, SNAPSHOT_RANDOM } from "@askboard/contract";
-import { type Randomness, SnapshotWriteError } from "@askboard/core";
+import { type Randomness, SnapshotWriteError } from "../../src/core/index.ts";
 import type { SnapshotFileSystem } from "../../src/snapshot/file-system.ts";
 import { randomPart, snapshotNames } from "../../src/snapshot/name.ts";
 import { type SnapshotFile, writeSnapshotFile } from "../../src/snapshot/write.ts";

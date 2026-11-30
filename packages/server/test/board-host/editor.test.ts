@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { EditorLaunchTarget } from "@askboard/core";
+import type { EditorLaunchTarget } from "../../src/core/index.ts";
 import {
   EDITOR_LAUNCH_INTERVAL_MS,
   type EditorCommand,

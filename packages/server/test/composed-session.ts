@@ -24,7 +24,7 @@ import {
   sessionFilePath,
   sessionFolder,
 } from "@askboard/contract";
-import type { Clock, MoleculeSource } from "@askboard/core";
+import type { Clock, MoleculeSource } from "../src/core/index.ts";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import type { BoardHostOptions, ParentArgv } from "../src/board-host/index.ts";

@@ -15,7 +15,7 @@ import {
   RESULT_VERSIONS,
 } from "@askboard/contract";
 import { type RequestProblem, validateCollectRequest } from "@askboard/contract/validate";
-import type { Binding } from "@askboard/core";
+import type { Binding } from "../core/index.ts";
 import { ownerRefusalText } from "./owner-refusal.ts";
 import type { ToolCore, ToolDeps } from "./ports.ts";
 import { errorResult, jsonResult, problemsResult, type ToolResult } from "./results.ts";

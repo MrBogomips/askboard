@@ -11,7 +11,7 @@
 import { realpathSync } from "node:fs";
 import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import type { AgentRecord } from "@askboard/contract";
-import type { Origin } from "@askboard/core";
+import type { Origin } from "../../core/index.ts";
 
 /**
  * Runs a command and gives its standard output; no value when it exited with a failure. A command

@@ -8,7 +8,7 @@
 import { realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute } from "node:path";
 import { type AskingRule, BACKGROUND_THRESHOLD_VARIABLE } from "@askboard/contract";
-import { type AskCore, backgroundThreshold, type CorePorts } from "@askboard/core";
+import { type AskCore, backgroundThreshold, type CorePorts } from "./core/index.ts";
 import {
   createLocalApi,
   createOrigins,

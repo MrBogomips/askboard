@@ -6,7 +6,7 @@
 
 import { resolve } from "node:path";
 import type { SnapshotData, ViewManifest } from "@askboard/contract";
-import { BoardSetupError } from "@askboard/core";
+import { BoardSetupError } from "../core/index.ts";
 import {
   assemble,
   type ChunkSources,

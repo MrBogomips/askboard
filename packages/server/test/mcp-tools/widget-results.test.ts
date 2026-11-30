@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ERROR_TEXT_MAX_CHARS, type FormulaWarning, SCHEMA_IDS } from "@askboard/contract";
 import { validateAgainst, validateAskRequest } from "@askboard/contract/validate";
-import type { AskOutcome, UpdateOutcome } from "@askboard/core";
+import type { AskOutcome, UpdateOutcome } from "../../src/core/index.ts";
 import { ASK_ID, connect, depsWith, EPOCH, fakeCore, jsonOf, LINK, textOf } from "./helpers.ts";
 
 // MCP adapter spec: Widget asks refused with worded problems, Formula warnings in results

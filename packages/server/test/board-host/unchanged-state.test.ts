@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { AnswerView, LifecycleBoardView } from "@askboard/core";
+import type { AnswerView, LifecycleBoardView } from "../../src/core/index.ts";
 import { stateOf } from "../../src/board-host/messages.ts";
 import { freeRange, removeViews, startHost } from "./helpers.ts";
 

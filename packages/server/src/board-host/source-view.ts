@@ -7,7 +7,7 @@
 
 import { createHash } from "node:crypto";
 import { sourceViewPolicy } from "@askboard/contract";
-import type { SourceText } from "@askboard/core";
+import type { SourceText } from "../core/index.ts";
 
 /** The board's colour scheme, which the reading panel passes in the frame's URL. */
 export type SourceScheme = "light" | "dark";

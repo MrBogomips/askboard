@@ -10,7 +10,7 @@ import {
   documentReviewFetchItemResult,
 } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { canonicalize } from "@askboard/core";
+import { canonicalize } from "../../src/core/index.ts";
 import { connect, depsWith, fakeCore, textOf } from "./helpers.ts";
 
 // MCP adapter spec, Fetch pages (document-review, task 3.1): a Document review whose answer holds

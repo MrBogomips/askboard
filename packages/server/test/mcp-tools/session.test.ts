@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
-import { AskCore, type CorePorts } from "@askboard/core";
+import { AskCore, type CorePorts } from "../../src/core/index.ts";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import {

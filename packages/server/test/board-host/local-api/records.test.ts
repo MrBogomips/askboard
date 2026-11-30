@@ -7,7 +7,7 @@ import {
   RECORDS_HELD_MAX,
 } from "@askboard/contract";
 import { mainAgentRecord, subagentRecord } from "@askboard/contract/fixtures";
-import type { Origin } from "@askboard/core";
+import type { Origin } from "../../../src/core/index.ts";
 import { RecordTable } from "../../../src/board-host/local-api/records.ts";
 
 // The record table and the `AgentRecords` adapter (design decision 4; core spec, Binding a record

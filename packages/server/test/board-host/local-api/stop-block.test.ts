@@ -6,7 +6,7 @@ import {
   type OpenAsk,
   OUTPUT_FORMAT_VERSION,
 } from "@askboard/contract";
-import type { StopAsk } from "@askboard/core";
+import type { StopAsk } from "../../../src/core/index.ts";
 import {
   blockDecision,
   fitStop,

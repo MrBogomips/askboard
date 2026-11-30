@@ -15,7 +15,7 @@ import type {
   SnapshotOutcome,
   SnapshotRequester,
   UpdateOutcome,
-} from "@askboard/core";
+} from "../../src/core/index.ts";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";

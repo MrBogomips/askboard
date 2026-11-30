@@ -6,7 +6,7 @@
 
 import { spawn as spawnProcess } from "node:child_process";
 import type { EditorOutcome } from "@askboard/contract";
-import type { EditorLaunchTarget } from "@askboard/core";
+import type { EditorLaunchTarget } from "../core/index.ts";
 
 /** The editor command, an argument vector whose first element is the program (excerpts, A4). */
 export type EditorCommand = readonly [string, ...string[]];

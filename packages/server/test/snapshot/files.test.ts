@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SNAPSHOT_RANDOM } from "@askboard/contract";
-import { type Randomness, SnapshotWriteError } from "@askboard/core";
+import { type Randomness, SnapshotWriteError } from "../../src/core/index.ts";
 import type { SnapshotFileSystem } from "../../src/snapshot/file-system.ts";
 import {
   type FolderResult,

@@ -12,7 +12,7 @@ import {
   sessionFolder,
   socketPathFor,
 } from "@askboard/contract";
-import { AskCore, type Origin } from "@askboard/core";
+import { AskCore, type Origin } from "../../../src/core/index.ts";
 import {
   createLocalApi,
   type LocalApi,

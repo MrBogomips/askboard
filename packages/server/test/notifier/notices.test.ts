@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NOTICE_TEXT_MAX_CHARS } from "@askboard/contract";
-import type { Notice } from "@askboard/core";
+import type { Notice } from "../../src/core/index.ts";
 import {
   createNotices,
   type NoticeProcess,

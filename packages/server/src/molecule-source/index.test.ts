@@ -5,7 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import type { MoleculeDefinition } from "@askboard/contract";
-import type { MoleculeLookup } from "@askboard/core";
+import type { MoleculeLookup } from "../core/index.ts";
 import { READY_MOLECULES } from "@askboard/molecules";
 import { createMoleculeSource } from "./index.ts";
 

@@ -3,7 +3,7 @@
 // take.
 
 import { BOARD_PROTOCOL_VERSION, type SettingsMessage } from "@askboard/contract";
-import type { SettingsView } from "@askboard/core";
+import type { SettingsView } from "../core/index.ts";
 
 /** The refusal's detail when ask-core has no settings part to write through. */
 export const NO_SETTINGS = "this session takes no settings";

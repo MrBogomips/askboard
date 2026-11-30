@@ -13,7 +13,7 @@ import type {
   LifecycleBoardView,
   SnapshotOutcome,
   SnapshotRequester,
-} from "@askboard/core";
+} from "../../src/core/index.ts";
 import type { HostCore } from "../../src/board-host/index.ts";
 
 export const REFUSING: AnswerOutcome = {

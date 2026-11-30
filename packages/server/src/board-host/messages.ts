@@ -16,7 +16,7 @@ import {
   type RefusalReason,
 } from "@askboard/contract";
 import type { Problem } from "@askboard/contract/validate";
-import type { AnswerView, LifecycleBoardView, LifecycleQuestionView } from "@askboard/core";
+import type { AnswerView, LifecycleBoardView, LifecycleQuestionView } from "../core/index.ts";
 
 const version = BOARD_PROTOCOL_VERSION;
 

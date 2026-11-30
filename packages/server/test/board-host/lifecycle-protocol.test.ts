@@ -16,7 +16,7 @@ import {
   lifecycleTranscripts,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { ActOutcome } from "@askboard/core";
+import type { ActOutcome } from "../../src/core/index.ts";
 import { createBoardHost } from "../../src/board-host/index.ts";
 import { type FakeHostCore, fakeHostCore, type OpenView, plainView } from "./fake-core.ts";
 import {

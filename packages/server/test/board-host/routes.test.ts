@@ -7,7 +7,7 @@ import {
   VIEW_MANIFEST_FILE,
 } from "@askboard/contract";
 import { fixtureViewFiles, fixtureViewManifest } from "@askboard/contract/fixtures";
-import { BoardSetupError } from "@askboard/core";
+import { BoardSetupError } from "../../src/core/index.ts";
 import { loadView } from "../../src/board-host/view.ts";
 import { freeRange, removeViews, request, startHost, type TestHost, writeView } from "./helpers.ts";
 

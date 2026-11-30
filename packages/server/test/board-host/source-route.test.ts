@@ -6,7 +6,7 @@ import {
   sourcePath,
 } from "@askboard/contract";
 import { contextBoardDocument } from "@askboard/contract/fixtures";
-import type { Source, SourceText } from "@askboard/core";
+import type { Source, SourceText } from "../../src/core/index.ts";
 import { type BoardHost, createBoardHost } from "../../src/board-host/index.ts";
 import { PLAIN_POLICY } from "../../src/board-host/pages.ts";
 import { SOURCE_VIEW_POLICY } from "../../src/board-host/source-view.ts";

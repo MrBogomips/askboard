@@ -2,7 +2,7 @@
 // `setTimeout`: the core's time and the grace timer, so ask-core itself stays runtime-neutral
 // (AD-1). The session process gives it to ask-core (task 5.3).
 
-import type { Clock } from "@askboard/core";
+import type { Clock } from "./core/index.ts";
 
 export const systemClock: Clock = {
   now: () => Date.now(),

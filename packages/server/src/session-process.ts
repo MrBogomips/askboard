@@ -16,7 +16,7 @@
 // the origin row's project.
 
 import { randomBytes } from "node:crypto";
-import { AskCore, type Clock, type MoleculeSource, type SourceFiles } from "@askboard/core";
+import { AskCore, type Clock, type MoleculeSource, type SourceFiles } from "./core/index.ts";
 import type { Transport } from "@modelcontextprotocol/server";
 import type { EditorCommand } from "./board-host/editor.ts";
 import type { BoardHostOptions, ParentArgv } from "./board-host/index.ts";

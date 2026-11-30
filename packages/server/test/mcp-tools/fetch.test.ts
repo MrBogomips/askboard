@@ -8,7 +8,7 @@ import {
 } from "@askboard/contract";
 import { lifecycleFetchPage, lifecycleFetchResult } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { canonicalize, type FullValue } from "@askboard/core";
+import { canonicalize, type FullValue } from "../../src/core/index.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf, textOf } from "./helpers.ts";
 
 // MCP adapter spec: Fetching an item, Fetch pages, Closed and discarded asks in update and fetch

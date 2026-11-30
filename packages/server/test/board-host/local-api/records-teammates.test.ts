@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { type AgentRecord, LOCAL_API_VERSION } from "@askboard/contract";
-import type { Origin } from "@askboard/core";
+import type { Origin } from "../../../src/core/index.ts";
 import type { OriginOf } from "../../../src/board-host/local-api/origin.ts";
 import { RecordTable } from "../../../src/board-host/local-api/records.ts";
 

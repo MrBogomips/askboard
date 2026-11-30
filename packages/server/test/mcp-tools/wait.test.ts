@@ -6,7 +6,7 @@ import {
   SCHEMA_IDS,
 } from "@askboard/contract";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { ReadOutcome } from "@askboard/core";
+import type { ReadOutcome } from "../../src/core/index.ts";
 import { waitForItem } from "../../src/mcp-tools/wait.ts";
 import { connect, depsWith, EPOCH, fakeCore, jsonOf, manualTimers, textOf } from "./helpers.ts";
 

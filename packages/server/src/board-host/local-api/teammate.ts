@@ -14,7 +14,7 @@
 //   the form of that ID.
 
 import { readFile } from "node:fs/promises";
-import type { StopEnd } from "@askboard/core";
+import type { StopEnd } from "../../core/index.ts";
 import type { Run } from "./origin.ts";
 
 /** What a parent's argument vector says of this session. */

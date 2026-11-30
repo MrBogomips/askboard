@@ -8,7 +8,7 @@ import {
   widgetAnswerTranscript,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { MoleculeSource } from "@askboard/core";
+import type { MoleculeSource } from "../../src/core/index.ts";
 import {
   type BoardSocket,
   freeRange,

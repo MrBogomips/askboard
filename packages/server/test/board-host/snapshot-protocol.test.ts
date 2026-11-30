@@ -14,7 +14,7 @@ import {
   snapshotTranscripts,
 } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import { type AskCore, type Origin, SnapshotWriteError, type SnapshotWriter } from "@askboard/core";
+import { type AskCore, type Origin, SnapshotWriteError, type SnapshotWriter } from "../../src/core/index.ts";
 import { stateOf } from "../../src/board-host/messages.ts";
 import {
   type BoardSocket,

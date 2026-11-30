@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { ganttPlanLinkProblems } from "@askboard/contract";
 import { ganttPlanBoardDocument, uj2ExpandedQuestion } from "@askboard/contract/fixtures";
 import { validateGanttProps } from "@askboard/contract/validate";
-import { type Expansion, expandMolecules } from "@askboard/core";
+import { type Expansion, expandMolecules } from "../core/index.ts";
 import { createMoleculeSource } from "./index.ts";
 
 type Json = Record<string, unknown>;

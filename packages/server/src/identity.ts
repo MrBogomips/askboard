@@ -4,7 +4,7 @@
 
 import { execFile } from "node:child_process";
 import { userInfo } from "node:os";
-import type { Identity } from "@askboard/core";
+import type { Identity } from "./core/index.ts";
 import type { Environment } from "./notifier/index.ts";
 
 /** The longest a lookup command may run: an ask waits for it before it is created. */

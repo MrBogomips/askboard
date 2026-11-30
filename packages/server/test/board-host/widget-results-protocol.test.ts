@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { BOARD_CLOSE_CODES, BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { probeBoardState, UJ2_SESSION, uj2WidgetWaitingState } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { LifecycleBoardView, MoleculeSource } from "@askboard/core";
+import type { LifecycleBoardView, MoleculeSource } from "../../src/core/index.ts";
 import { stateOf } from "../../src/board-host/messages.ts";
 import { freeRange, openSocket, removeViews, startHost } from "./helpers.ts";
 

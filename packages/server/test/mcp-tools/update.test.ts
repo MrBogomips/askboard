@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { ERROR_TEXT_MAX_CHARS, RESULT_VERSIONS, SCHEMA_IDS } from "@askboard/contract";
 import { lifecycleUpdate, lifecycleUpdateResult } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import type { UpdateOutcome } from "@askboard/core";
+import type { UpdateOutcome } from "../../src/core/index.ts";
 import { ASK_ID, connect, depsWith, EPOCH, fakeCore, jsonOf, textOf } from "./helpers.ts";
 import { worstCore, worstPlanItems, worstPointerItems } from "./worst-ask.ts";
 
