@@ -33,7 +33,7 @@ One line each; the binding text is in the cited IDs.
 
 - **Independence** (FR-31, AD-19): depends on nothing in AXFX; documentation may name AXFX only as a user.
 - **Licence** (NFR-6, AD-19): MIT. Every adopted component meets the adoption rule in `addendum.md` (licence, stars, activity), pinned exactly; a licence exception exists only through a PRD change.
-- **No telemetry** (NFR-9, AD-11): AskBoard's own code makes no outbound connection; the one exception is the launcher fetching the pinned executable.
+- **No telemetry** (NFR-9, AD-11): AskBoard's own code makes no outbound connection at all. Only the repository's tools reach the network (`check:licences` queries registries and GitHub, the build installs dependencies); none ships.
 - **Fail closed** (NFR-10, AD-10): never return an answer the user did not give; an ask unknown to the current epoch is `discarded`, never "no answer yet".
 - **Local machine only** (NFR-3, NFR-4, AD-11): listen on `127.0.0.1` (a container interface only on explicit opt-in), a token on every request.
 - **Agent content is data** (NFR-5, AD-8): shown as data in a sandboxed view; no agent markup or code runs.
@@ -42,7 +42,7 @@ One line each; the binding text is in the cited IDs.
 
 ## Stack
 
-- TypeScript, built with Bun. Until AXFX NFR-1 admits the Bun-compiled executable (§11 entry 8), the shipped form is the plain JavaScript bundle on Node 24.22.1 or later (AD-19): the plugin's server entry and hooks run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/askboard`, which `exec`s the default `node` on `dist/askboard.mjs` (with Volta, the checkout's own pin applies from the plugin root). The script leaves `CLAUDE_PROJECT_DIR` as the host gave it (AD-12) and never takes it from the working directory.
+- TypeScript, built with Bun. The shipped form is the plain JavaScript bundle on Node 24.22.1 or later (AD-19; the Bun-compiled executable is deferred after 1.0.0): the plugin's server entry and hooks run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/askboard`, which `exec`s the default `node` on `dist/askboard.mjs` (with Volta, the checkout's own pin applies from the plugin root). The script leaves `CLAUDE_PROJECT_DIR` as the host gave it (AD-12) and never takes it from the working directory.
 - One product version, in lockstep in the root `package.json`, the ten packages and `.claude-plugin/plugin.json`. Exact pins: the spine's **Stack**; layout `packages/<unit>`, published as `@askboard/<unit>`: **Structural Seed**.
 - Before touching a package, read the as-built notes that name it: `grep -l '<package or name>' docs/as-built/*.md`.
 

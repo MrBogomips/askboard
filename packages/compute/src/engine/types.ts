@@ -1,6 +1,6 @@
-// The `FormulaEngine` port (AD-13). An engine knows cells by engine names, numbers from 0, and
-// never sees an ask, item or child ID: the adapter maps each address to a name. Inside an engine a
-// date is a serial number and money a number; an error names the cell where it arose.
+// The values the own engine works on (AD-13). The engine knows cells by engine names, numbers from
+// 0, and never sees an ask, item or child ID: the adapter maps each address to a name. Inside the
+// engine a date is a serial number and money a number; an error names the cell where it arose.
 
 import type { FormulaErrorKind } from "@askboard/contract";
 import type { Expression } from "../formula/expression.ts";
@@ -41,16 +41,6 @@ export type EngineCell =
     }
   /** A problem found before the engine: the cell reads as this error and is never evaluated. */
   | { readonly kind: "error"; readonly error: EngineError };
-
-export interface FormulaEngine {
-  /** Replaces every cell, cell i having engine name i, and evaluates them all. */
-  load(cells: readonly EngineCell[]): void;
-  /** Changes an input; it takes effect at the next `recalc`. Throws for any other cell. */
-  set(name: number, value: EngineValue): void;
-  /** Evaluates the cells downstream of the changed inputs; returns their names in order. */
-  recalc(): readonly number[];
-  read(name: number): EngineValue;
-}
 
 export const isEngineError = (value: EngineValue): value is EngineError =>
   typeof value === "object" && value !== null;
