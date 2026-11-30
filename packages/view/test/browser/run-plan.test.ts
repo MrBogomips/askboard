@@ -19,7 +19,6 @@ const base: Options = {
   target: "session-process",
   runtime: "bun",
   build: false,
-  serial: false,
   set: "all",
   workers: 8,
   updateTimings: false,

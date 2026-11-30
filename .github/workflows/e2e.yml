@@ -33,12 +33,6 @@ on:
         description: Which cadence to run (smoke, nightly or weekly)
         type: string
         required: true
-      # Replaces the cadence's engines with this JSON list (chromium, firefox, webkit). Empty keeps
-      # every engine the cadence names.
-      engines:
-        description: Engines to run, as a JSON list; empty is the cadence's own
-        type: string
-        default: ""
       # True turns the Playwright browser cache off. The release's call does (X-1): a cache entry
       # written from main's scope would otherwise run inside the release's own run. Stated as a "no",
       # since the empty `inputs` of a schedule or a pull request must still mean the cache is on.
@@ -70,7 +64,6 @@ jobs:
       set: ${{ steps.cadence.outputs.set }}
       engines: ${{ steps.cadence.outputs.engines }}
       shards: ${{ steps.cadence.outputs.shards }}
-      runtimes: ${{ steps.cadence.outputs.runtimes }}
       perf: ${{ steps.cadence.outputs.perf }}
       timings: ${{ steps.cadence.outputs.timings }}
     steps:
@@ -88,7 +81,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           INPUT: ${{ inputs.cadence }}
           SCHEDULE: ${{ github.event.schedule }}
-          ENGINES: ${{ inputs.engines }}
         run: |
           case "$EVENT" in
             pull_request) cadence=smoke ;;
@@ -115,7 +107,6 @@ jobs:
               set=smoke
               engines='["chromium"]'
               shards='["1/1"]'
-              runtimes='["node-24"]'
               perf=false
               timings=false
               ;;
@@ -125,7 +116,6 @@ jobs:
               set=full
               engines='["chromium"]'
               shards='["1/4","2/4","3/4","4/4"]'
-              runtimes='["node-24"]'
               perf=true
               timings=true
               ;;
@@ -135,7 +125,6 @@ jobs:
               set=smoke
               engines='["firefox","webkit"]'
               shards='["1/1"]'
-              runtimes='["node-24"]'
               perf=false
               timings=false
               ;;
@@ -144,20 +133,6 @@ jobs:
               exit 1
               ;;
           esac
-          # The call's engines, when it sets them: they replace the cadence's. Only a one-line JSON list
-          # of known engines is taken: grep matches line by line, so a value with a newline or a
-          # carriage return is refused first, before it could put a second line in $GITHUB_OUTPUT.
-          if [ -n "$ENGINES" ]; then
-            engine='"(chromium|firefox|webkit)"'
-            whole=$(printf '%s' "$ENGINES" | wc -c)
-            flat=$(printf '%s' "$ENGINES" | tr -d '\n\r' | wc -c)
-            if [ "$whole" -ne "$flat" ] ||
-              ! printf '%s\n' "$ENGINES" | grep -Eq "^\\[$engine(,$engine)*\\]\$"; then
-              echo "::error::The engines value is not a one-line JSON list of chromium, firefox and webkit."
-              exit 1
-            fi
-            engines=$ENGINES
-          fi
           {
             echo "cadence=$cadence"
             echo "runner=$runner"
@@ -165,7 +140,6 @@ jobs:
             echo "set=$set"
             echo "engines=$engines"
             echo "shards=$shards"
-            echo "runtimes=$runtimes"
             echo "perf=$perf"
             echo "timings=$timings"
           } >> "$GITHUB_OUTPUT"
@@ -234,7 +208,6 @@ jobs:
       code: ${{ needs.plan.outputs.code == 'true' }}
       runs-on: ${{ needs.plan.outputs.runner }}
       build-artifact: ${{ needs.plan.outputs.build-artifact }}
-      runtimes: ${{ needs.plan.outputs.runtimes }}
       cache: ${{ !inputs.no-cache }}
 
   # The nightly's timings (C5): each engine's shard files are merged over the committed file and

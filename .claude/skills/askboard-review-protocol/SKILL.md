@@ -112,7 +112,7 @@ The example is the token leak PR #8 found and fixed:
   Firefox and WebKit, and again in Firefox after the page's URL changes
 - Evidence: the browser harness reads `document.baseURI` in the view and finds `?t=`
 - Confidence: 95
-- Fix task (tests first): a browser test in the three engines that expects no token in the view's
+- Fix task (tests first): a browser test (Chromium gates) that expects no token in the view's
   `document.baseURI` on first load, after a reload and after a URL change; then `<base href="/">`
   in the board page, allowed by `base-uri 'self'`
 ```

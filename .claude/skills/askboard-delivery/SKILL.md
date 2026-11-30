@@ -117,7 +117,7 @@ Record each group's head (`git rev-parse HEAD`) as its commit lands: a handoff r
 
 ## 4. The e2e train
 
-- The full three-engine suite runs on CI, never inside a change: `e2e.yml`'s nightly cadence on
+- The full Chromium suite runs on CI, never inside a change: `e2e.yml`'s nightly cadence on
   `main`, every night or dispatched after a batch of merges
   (`gh workflow run e2e.yml --ref main -f cadence=nightly`).
 - Read the run's digest, never its log: each browser job prints it and adds it to the job summary,

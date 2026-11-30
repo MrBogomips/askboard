@@ -52,7 +52,7 @@ New UI keeps breaking other changes' tests. Scope to what you mean:
 
 ## Conformance tests (`packages/server/test/conformance/`)
 
-Run with `bun packages/server/test/conformance/run.ts` (`--runtime node` for Node 24; `--configuration` picks one of AD-1's three: mod and hooks, mod disabled, hooks disabled). Files: `*.e2e.ts` scenarios, `session.ts` (`startSession`, `cleanUp`, isolated `HOME`, `XDG_CONFIG_HOME`, `CLAUDE_PROJECT_DIR`), `modes.ts`, `push-steps.ts`, `real-board.ts`, `board-page.ts` (a scripted board page speaking the protocol).
+Run with `bun packages/server/test/conformance/run.ts` (it runs on Node 24, the shipped form; `--configuration` picks one of AD-1's three: mod and hooks, mod disabled, hooks disabled). Files: `*.e2e.ts` scenarios, `session.ts` (`startSession`, `cleanUp`, isolated `HOME`, `XDG_CONFIG_HOME`, `CLAUDE_PROJECT_DIR`), `modes.ts`, `push-steps.ts`, `real-board.ts`, `board-page.ts` (a scripted board page speaking the protocol).
 
 - **Stand-in mod host**: `mod-host.ts`, `mod-host-api.ts`, `mod-host-band.ts`. It runs the built `hooks/askboard-mod.js` with a real process runner, clock and `http.fetch`; agents, turns, appends, submits and UI calls are recorded. A member of the mod API the host does not implement is reported as a problem, never a silent `undefined`. Add to the host only what the real mod API provides, as read from a probe or a spec. Do not guess Claude Code's runtime values (agent IDs, event order): use recorded probe facts (#24: teammate IDs like `aresearcher-096d99adc3d94b0a`) or stop and ask.
 - Every scenario gives the session its own `XDG_RUNTIME_DIR` (`shortFolder()`, `modes.ts`), so socket paths stay short and sessions never meet.
@@ -61,7 +61,7 @@ Run with `bun packages/server/test/conformance/run.ts` (`--runtime node` for Nod
 
 ## When only CI can run an engine
 
-Firefox cannot launch in the local sandbox (#27, #28, #31) and Linux is not covered locally. `e2e.yml` runs them in CI: the smoke set in Chromium and conformance on Bun on every pull request, every file in all three engines every night (Linux) and every Saturday and before a release (macOS; the release gate leaves Firefox out until #174 and #145 close, and runs Firefox's smoke set on Linux). The e2e statuses are not required checks (`AGENTS.md`, CI). So:
+Firefox cannot launch in the local sandbox (#27, #28, #31) and Linux is not covered locally. `e2e.yml` runs them in CI: the smoke set in Chromium and conformance on Node 24 on every pull request, every file in Chromium every night and before a release (Linux), and the smoke set in Firefox and WebKit every Saturday (macOS, informative). The e2e statuses are not required checks (`AGENTS.md`, CI). So:
 1. Run Chromium locally, narrowed to the files you added or changed, and report the counts; WebKit and Firefox run on CI (`askboard-delivery`, The e2e train).
 2. Write Firefox-sensitive tests (focus order, image URLs, frame loss, huge SVG layout, first-request timing) by the notes above, without a local run.
 3. In the report, under "only CI can verify", list each browser file you touched or added, the engines not run, and the specific Firefox risk you see. The caller ticks the "CI green" task after the run; you do not.

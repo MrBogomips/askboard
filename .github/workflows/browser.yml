@@ -1,6 +1,6 @@
 name: Browser
 # The browser tests of one set in each engine and shard it is given (e2e-cadence, decisions 1 to 3 and
-# 5). The defaults are the manual run: every engine, the set `all`, no shard, a build of its own.
+# 5). It is called by e2e.yml with the run's build artifact.
 on:
   workflow_call:
     inputs:
@@ -12,10 +12,10 @@ on:
       code:
         type: boolean
         default: true
-      # The run's build artifact (decision 2); empty builds in the job.
+      # The run's build artifact (decision 2).
       build-artifact:
         type: string
-        default: ""
+        required: true
       # smoke, full, perf or all (run.ts --set).
       set:
         type: string
@@ -31,10 +31,6 @@ on:
       cache:
         type: boolean
         default: true
-      # run.ts --workers; empty is one per core.
-      workers:
-        type: string
-        default: ""
 permissions:
   contents: read
 jobs:
@@ -63,11 +59,8 @@ jobs:
       - if: inputs.code
         uses: ./.github/actions/setup-bun
       # Before the engine's download, so that a missing piece fails the job first.
-      - name: Build
-        if: inputs.code && inputs.build-artifact == ''
-        run: bun run build
       - name: Download the run's build
-        if: inputs.code && inputs.build-artifact != ''
+        if: inputs.code
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ inputs.build-artifact }}
@@ -119,7 +112,6 @@ jobs:
           ENGINE: ${{ matrix.engine }}
           SHARD: ${{ matrix.shard }}
           SET: ${{ inputs.set }}
-          WORKERS: ${{ inputs.workers }}
           TIMINGS_FILE: ${{ steps.timings.outputs.file }}
           # The perf bounds are scaled by the runner's factor (harness/perf.ts, ci-e2e-gates).
           ASKBOARD_PERF_RUNNER: ${{ runner.os }}
@@ -131,7 +123,6 @@ jobs:
           set -- "$@" --rerun-failed 1 --log browser.log
           # A shard of 1/1 is no shard, which the all and perf sets would refuse.
           if [ "$SHARD" != "1/1" ]; then set -- "$@" --shard "$SHARD"; fi
-          if [ -n "$WORKERS" ]; then set -- "$@" --workers "$WORKERS"; fi
           if [ -n "$TIMINGS_FILE" ]; then
             mkdir -p "$(dirname "$TIMINGS_FILE")"
             set -- "$@" --timings-out "$TIMINGS_FILE"
