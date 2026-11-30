@@ -2890,7 +2890,7 @@ After its question is answered, and in a Snapshot, each input atom SHALL show th
 - **THEN** each atom shows its value read-only, and a Markdown Text's link opens in a new tab with `rel="noopener noreferrer"`
 
 ### Requirement: Atoms end to end
-A question built only from atoms SHALL render and return a typed answer through the session process: `collect` and the mod's push SHALL deliver its `results` by item ID, in each conformance configuration, on Bun and on Node 24 (FR-13, FR-18, FR-21).
+A question built only from atoms SHALL render and return a typed answer through the session process: `collect` and the mod's push SHALL deliver its `results` by item ID, in each conformance configuration, on Node 24 (FR-13, FR-18, FR-21).
 
 #### Scenario: Pushed and collected
 - **WHEN** the user answers a question of the five input atoms on the real board
@@ -4088,7 +4088,7 @@ On a GitHub-hosted runner the perf pass SHALL judge each bound against its state
 - **THEN** it fails at once, naming the value and the runners it knows, and judges nothing at a default factor
 
 ### Requirement: Keyboard cases with the platform's keyboard navigation
-The browser suite SHALL run on a macOS runner with the system's keyboard navigation turned on, in every engine, so Tab moves through every control in WebKit as it does on Linux and on a developer's Mac. No keyboard case SHALL be skipped, or given another key, for WebKit on macOS (NFR-7, NFR-12).
+The weekly smoke run on a macOS runner SHALL turn the system's keyboard navigation on before it starts Firefox and WebKit, so Tab moves through every control in WebKit as it does on Linux and on a developer's Mac. No keyboard case SHALL be skipped, or given another key, for WebKit on macOS (NFR-7, NFR-12).
 
 #### Scenario: Tab reaches Answer on the macOS runner
 - **WHEN** the weekly run answers a question with the keyboard only in WebKit on the macOS runner: Tab to the options, Space, Tab to Answer, Enter
