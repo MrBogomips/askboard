@@ -54,11 +54,11 @@ Steps 1, 3 and 7 start together; the others follow in order, because each rewrit
 | # | State | Pull request | Notes |
 |---|---|---|---|
 | 0 | done | | |
-| 1 | in review | #277 | |
-| 2 | pending | | |
-| 3 | pending | | |
-| 4 | 4a in review | #282 | |
+| 1 | done | #277 | |
+| 2 | done | #281 | Chromium train green on the branch; the release gate is Chromium full too |
+| 3 | done | #279 | Issue #278 asks about Tree, Gantt and Table |
+| 4 | 4a done | #282 | No executable-form code existed; 4b (Codex interop and the specs that state the old CI matrix) pending |
 | 5 | pending | | |
 | 6 | pending | | |
-| 7 | pending | | |
+| 7 | done | #283 | Plain questions on one model only; rich questions and two models left, see #132 |
 | 8 | pending | | |

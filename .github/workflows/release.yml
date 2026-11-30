@@ -25,7 +25,7 @@ jobs:
       contents: read
     outputs:
       # The ID of the artifact this job uploaded: the jobs that read it name that one, not "release",
-      # since `e2e-macos` runs in this run too and its jobs hold the run's token (X-1).
+      # since `e2e-release` runs in this run too and its jobs hold the run's token (X-1).
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - name: Refuse any ref but main
@@ -102,40 +102,23 @@ jobs:
           cd release
           sha256sum -c SHA256SUMS
 
-  # The browser and conformance suites on macOS, in the weekly cadence's set (e2e.yml; e2e-cadence,
-  # decision 1): publishing waits for them. No secrets are passed and the token reads the repository
-  # only, but its jobs share this run's artifact namespace and run code, so `publish` and `smoke-linux`
-  # download the build's artifact by ID, and the Playwright cache is off (X-1). Firefox is left out
-  # (coordinator decision C6): its full set fails on macOS until #174 and #145 close. Restore it by
-  # dropping `engines` once both are closed; the nightly and weekly cadences keep running it.
-  e2e-macos:
-    name: Browser and conformance on macOS
+  # The browser and conformance suites in the nightly cadence's set (e2e.yml): Chromium's full set,
+  # the perf pass and conformance on Node 24. Publishing waits for them. No secrets are passed and the
+  # token reads the repository only, but its jobs share this run's artifact namespace and run code, so
+  # `publish` and `smoke-linux` download the build's artifact by ID, and the Playwright cache is off
+  # (X-1).
+  e2e-release:
+    name: Browser and conformance
     uses: ./.github/workflows/e2e.yml
     with:
-      cadence: weekly
-      engines: '["chromium","webkit"]'
-      no-cache: true
-    permissions:
-      contents: read
-
-  # Firefox's smoke set on Linux, while Firefox is out of `e2e-macos` (security review X-1): the
-  # smoke set holds the token and sandbox checks of the board page (view.browser.ts), and its Firefox
-  # run is green today; only the full set's failures (#174, #145) keep Firefox out above. Drop this
-  # job together with `engines` above once both are closed. It writes its build artifact
-  # `e2e-build-linux`, not the macOS one, and calls e2e.yml with no secrets and no cache.
-  e2e-firefox-smoke:
-    name: Firefox smoke on Linux
-    uses: ./.github/workflows/e2e.yml
-    with:
-      cadence: smoke
-      engines: '["firefox"]'
+      cadence: nightly
       no-cache: true
     permissions:
       contents: read
 
   publish:
     name: Publish the release branch, the tag and the GitHub release
-    needs: [build, smoke-linux, e2e-macos, e2e-firefox-smoke]
+    needs: [build, smoke-linux, e2e-release]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

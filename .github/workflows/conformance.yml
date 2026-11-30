@@ -1,6 +1,6 @@
 name: Conformance
 # The conformance suite in AD-1's three configurations on each runtime it is given (e2e-cadence,
-# decisions 1 to 3). The defaults are the manual run: Bun and Node 24, a build of its own.
+# decisions 1 to 3). The defaults are the manual run: Node 24, a build of its own.
 on:
   workflow_call:
     inputs:
@@ -19,11 +19,11 @@ on:
       cache:
         type: boolean
         default: true
-      # A JSON list of bun, node-24 and node-26. Node 24 is the Node the shared setup installs
-      # (package.json); node-26 sets Node 26 up after it.
+      # A JSON list of node-24 and node-26 (bun still runs locally, not here). Node 24 is the Node
+      # the shared setup installs (package.json); node-26 sets Node 26 up after it.
       runtimes:
         type: string
-        default: '["bun","node-24"]'
+        default: '["node-24"]'
 permissions:
   contents: read
 jobs:
