@@ -947,20 +947,16 @@ describe("the Playwright cache is an input (X-1)", () => {
 
 describe("ci.yml (decision 1, task 5.4)", () => {
   test("calls neither browser.yml nor conformance.yml, and says nothing of a dispatch for them", () => {
-    expect(Object.keys(ci.workflow.jobs)).toEqual(["openspec", "check", "codex"]);
+    expect(Object.keys(ci.workflow.jobs)).toEqual(["openspec", "check"]);
     const calls = Object.values(ci.workflow.jobs).map((value) => value.uses);
-    expect(calls).toEqual([
-      "./.github/workflows/openspec.yml",
-      "./.github/workflows/check.yml",
-      "./.github/workflows/codex.yml",
-    ]);
+    expect(calls).toEqual(["./.github/workflows/openspec.yml", "./.github/workflows/check.yml"]);
     expect(found(ci.text, /browser\.yml|conformance\.yml/)).toBe("");
     // Nor do its comments send the suites to a dispatch.
     expect(ci.text).not.toMatch(/browser and conformance/i);
     expect(ci.text).not.toMatch(/only on demand/);
   });
 
-  test("its three jobs run on a dispatch too: no job-level `if` on the event", () => {
+  test("its two jobs run on a dispatch too: no job-level `if` on the event", () => {
     for (const [name, value] of Object.entries(ci.workflow.jobs)) {
       expect(`${name}: ${String(value.if)}`).toBe(`${name}: undefined`);
     }
