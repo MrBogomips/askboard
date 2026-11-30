@@ -76,7 +76,7 @@ AskBoard is hexagonal around an ask core, with one versioned contract as the sha
 | compute | `compute` | `buildGraph`, the `FormulaEngine` port, PERT, CPM | AD-13 |
 | MCP adapter | `mcp-tools` | The five MCP tools over stdio: `ask`, `update`, `collect`, `fetch`, `snapshot` | AD-4, AD-6, AD-18 |
 | board host | `board-host`, `excerpts`, `molecule-source`, `notifier` | Board listener and protocol, local API, session file; pointers and images inside the root; ready-made molecules; browser tab and notification | AD-8, AD-11, AD-12, AD-21 |
-| view and widgets | `view`, `widgets` | Board page, `assemble`, sandboxed view, `CatalogRenderer`; the 18 widgets | AD-8, AD-9, AD-13 |
+| view and widgets | `view`, `widgets` | Board page, `assemble`, sandboxed view, `CatalogRenderer`; the catalogue widgets (13 in 1.0.0; Diff review, Graph, Diagram, Spreadsheet and Image annotation are deferred, spine Deferred) | AD-8, AD-9, AD-13 |
 | mod | `mod` | Push inside Claude Code (out of process); pending-asks list | AD-4, AD-5 |
 | hooks | `hooks` | Agent records, asking rules, board notice, stop guard (out of process) | AD-5, AD-10, AD-16, AD-19 |
 | skills and agents | `skills`, shipped agents | Teach agents to ask; references generated from `contract` | AD-6, AD-16, AD-18 |

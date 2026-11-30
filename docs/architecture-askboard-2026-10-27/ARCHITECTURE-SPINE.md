@@ -820,7 +820,7 @@ askboard/
     compute/             # buildGraph, FormulaEngine port and adapter, PERT, CPM scheduling
     server/              # session process: mcp-tools, board-host (board listener, local API), excerpts, molecule-source, snapshot, notifier, hook mode
     view/                # board page, assemble, view shell, CatalogRenderer port, Markdown renderer, icon module, atoms, layouts
-    widgets/             # the 18 catalogue widgets as catalog components
+    widgets/             # the catalogue widgets as catalog components (13 in 1.0.0; five deferred, Deferred)
     molecules/           # ready-made molecules as input-format data
     mod/                 # Claude Code mod: push transport, pending-asks status
     hooks/               # Claude Code hooks: out-of-process client of the local API (AD-1, AD-16)
@@ -864,5 +864,6 @@ Spike exit criteria are in `SOLUTION-DESIGN.md` (Spikes). All spikes run in the 
 | A2UI inbound translator | Preference, not requirement (PRD OQ5) | A2UI v1.0 final with renderers and a table |
 | Table encoding for long lists in the input format (column names once, rows as arrays) | Lean JSON is simpler and more robust; the review of the model contract measured its cost on a 200-node WBS (AD-7) | The benchmark shows rich questions over the SM-1 target |
 | Molecule registry, export and repository (FR-16, FR-17); full benchmark settings | Out of the first version | Next version planning |
+| Five widgets: Diff review, Graph, Diagram, Spreadsheet, Image annotation (FR-11); the artifact-ready Snapshot with a Publish button | The product owner's decision of 2026-11-30: 1.0.0 ships 13 widgets, and content only to be seen or published is better served by a page the host can publish; their components stay chosen in `SOLUTION-DESIGN.md` §9 for then | After 1.0.0 (Issues #125 to #129 and #90) |
 | Shipped agents (FR-29) | Subagents load the plugin's skill through the Skill tool, and no first-version task needs an agent of its own; each agent's description would load every session (PRD R5). A dialogue delegated to a subagent is no use for one: the skill advises against it (OpenSpec change `skill-no-delegated-asks`, which rejects the support-agents evaluation's candidate C). | In the benchmark, more than 1 of 5 S6 subagent runs call `ask` without loading the skill or need an `isError` retry |
 | MCP Apps rendering inside Claude hosts (needs a conforming host with a sandbox proxy); Claude Code surfaces other than the CLI; native Windows; remote hosts | Out of the first version (NFR-7, NFR-8, AD-22) | The Claude Code CLI renders MCP Apps, or the product adds a surface |

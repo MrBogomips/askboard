@@ -77,7 +77,7 @@ The plugin also ships the `askboard` skill. It teaches the agent when to ask thr
 - English and Italian;
 - light and dark themes, compact or comfortable density, and settings you change on the board.
 
-More widgets are on the way: Diff review, Graph, Diagram, Spreadsheet and Image annotation, and the sales estimate review and decision matrix molecules. See the [roadmap](https://github.com/MrBogomips/askboard/blob/main/ROADMAP.md).
+The sales estimate review and decision matrix molecules are on the way. Diff review, Graph, Diagram, Spreadsheet and Image annotation come after 1.0.0. See the [roadmap](https://github.com/MrBogomips/askboard/blob/main/ROADMAP.md).
 
 ## Who it is for
 
