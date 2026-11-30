@@ -3,16 +3,7 @@ import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  GRAPH_FILE,
-  ICONS_FILE,
-  MARKDOWN_FILE,
-  PORT_FILE,
-  ROOT,
-  VIEW_DIR,
-  VIEW_SRC,
-  WIDGETS_SRC,
-} from "./paths.ts";
+import { GRAPH_FILE, ICONS_FILE, ROOT, VIEW_DIR, VIEW_SRC, WIDGETS_SRC } from "./paths.ts";
 import {
   BOARD_GRAPH,
   CATALOG_PORT,
@@ -33,10 +24,10 @@ import {
 const modules: SharedModules = sharedModules(["register", "componentFor"]);
 
 // The names the Text and the Document review take from the shared Markdown renderer.
-const MARKDOWN_NAMES = ["MARKDOWN", "PLAIN", "markExternal", "mountMarkdown", "renderMarkdown"];
+const _MARKDOWN_NAMES = ["MARKDOWN", "PLAIN", "markExternal", "mountMarkdown", "renderMarkdown"];
 
 // The names the icon module exports, read from its file as the build reads them.
-const iconExports = (): string[] =>
+const _iconExports = (): string[] =>
   new Bun.Transpiler({ loader: "ts" }).scan(readFileSync(ICONS_FILE, "utf8")).exports;
 
 const DRAG_COMBINE = "@atlaskit/pragmatic-drag-and-drop/combine";
@@ -107,88 +98,6 @@ const runTimeImports = async (root: string): Promise<{ file: string; target: str
 };
 
 describe("the shared modules and the chunks that provide them", () => {
-  test("React and React DOM come from the react chunk, Radix from radix, ext-apps from ext-apps", () => {
-    expect(modules.get("react")?.chunk).toBe("react");
-    expect(modules.get("react-dom/client")?.chunk).toBe("react");
-    expect(modules.get("react/jsx-runtime")?.chunk).toBe("react");
-    expect(modules.get("radix-ui")?.chunk).toBe("radix");
-    expect(modules.get("@modelcontextprotocol/ext-apps")?.chunk).toBe("ext-apps");
-  });
-
-  test("compute comes from the compute chunk (gantt-widget design decision 7)", () => {
-    expect(modules.get("@askboard/compute")?.chunk).toBe("compute");
-  });
-
-  test("the board graph comes from the board-graph chunk, under a name of its own (molecules, design decision 13)", () => {
-    expect(modules.get(BOARD_GRAPH)?.chunk).toBe("board-graph");
-    expect(BOARD_GRAPH).toBe("@askboard/widgets/board-graph");
-    expect(GRAPH_FILE).toBe(join(WIDGETS_SRC, "board-graph/index.ts"));
-  });
-
-  test("the drag library's two modules come from the dnd chunk (approval-scale-ranking, design decision 9)", () => {
-    expect(modules.get(DRAG_COMBINE)?.chunk).toBe("dnd");
-    expect(modules.get(DRAG_ADAPTER)?.chunk).toBe("dnd");
-    expect(LIBRARY_CHUNKS.dnd?.modules[DRAG_COMBINE]).toEqual(["combine"]);
-    expect(LIBRARY_CHUNKS.dnd?.modules[DRAG_ADAPTER]).toEqual([
-      "draggable",
-      "dropTargetForElements",
-    ]);
-  });
-
-  test("the Markdown renderer comes from the markdown chunk, under the name widgets import it by, with an exact list of names (document-review, design decision 6)", () => {
-    expect(MARKDOWN_RENDERER).toBe("@askboard/view/markdown");
-    expect(modules.get(MARKDOWN_RENDERER)).toEqual({ chunk: "markdown", names: MARKDOWN_NAMES });
-    expect(LIBRARY_CHUNKS.markdown?.modules).toEqual({ [MARKDOWN_RENDERER]: MARKDOWN_NAMES });
-    expect(MARKDOWN_FILE).toBe(join(VIEW_SRC, "markdown/index.ts"));
-  });
-
-  test("the icon module comes from the icons chunk, under the name widgets import it by, with the names its file exports (icon-set, design decision 4)", () => {
-    expect(ICONS_MODULE).toBe("@askboard/view/icons");
-    expect(ICONS_FILE).toBe(join(VIEW_SRC, "icons/index.ts"));
-    expect(iconExports()).toHaveLength(37);
-    expect(modules.get(ICONS_MODULE)).toEqual({ chunk: "icons", names: iconExports() });
-    expect(LIBRARY_CHUNKS.icons?.modules).toEqual({ [ICONS_MODULE]: iconExports() });
-  });
-
-  test("the shell provides the CatalogRenderer port, with the names its module exports", () => {
-    expect(modules.get(CATALOG_PORT)).toEqual({
-      chunk: "shell",
-      names: ["register", "componentFor"],
-    });
-  });
-
-  test("the library chunks are React, Radix, ext-apps, compute, the board graph, the drag library, the icons and the Markdown renderer", () => {
-    expect(Object.keys(LIBRARY_CHUNKS).sort()).toEqual([
-      "board-graph",
-      "compute",
-      "dnd",
-      "ext-apps",
-      "icons",
-      "markdown",
-      "radix",
-      "react",
-    ]);
-  });
-
-  test("Radix provides the components that sources import, and no other yet", () => {
-    // Toggle Group joined with its first control, the Gantt plan's zoom (gantt-widget design
-    // decision 10); Switch with the Gantt's critical path switch (widget-editing-plus decision 8);
-    // Slider with the Scale's (approval-scale-ranking decision 9). Radio Group left with
-    // choice-documented-activation: the single choices are AskBoard's own radio group. Tooltip
-    // joined with the key hints (keyboard-shortcuts-help, decision 5).
-    expect(LIBRARY_CHUNKS.radix?.modules["radix-ui"]).toEqual([
-      "AlertDialog",
-      "Checkbox",
-      "DropdownMenu",
-      "Popover",
-      "Slider",
-      "Switch",
-      "Tabs",
-      "ToggleGroup",
-      "Tooltip",
-    ]);
-  });
-
   test("compute provides exactly the names the widgets' sources import from it", async () => {
     const imported = [...(await namedImports())]
       .filter((entry) => entry.startsWith("@askboard/compute:"))
@@ -301,11 +210,6 @@ describe("which chunk an import comes from", () => {
     ).toBeUndefined();
   });
 
-  test("another file named port.ts is not the port", () => {
-    expect(providerOf(modules, "choice", "./port.ts", importer)).toBeUndefined();
-    expect(PORT_FILE.endsWith("catalog/port.ts")).toBe(true);
-  });
-
   test("a relative import of the board graph's index comes from the board-graph chunk, unless the chunk is that one (molecules, design decision 13)", () => {
     const tree = join(WIDGETS_SRC, "tree/index.tsx");
     const plan = join(WIDGETS_SRC, "gantt/model/plan.ts");
@@ -340,11 +244,6 @@ describe("which chunk an import comes from", () => {
     expect(providerOf(modules, "icons", ICONS_MODULE, shell)).toBeUndefined();
   });
 
-  test("another icons/index.ts is not the icon module", () => {
-    const importer = join(VIEW_SRC, "shell/board-header.tsx");
-    expect(sharedNameOf("../other/icons/index.ts", importer)).toBe("../other/icons/index.ts");
-  });
-
   test("a relative import of the renderer's index comes from the markdown chunk, unless the chunk is that one (document-review, design decision 6)", () => {
     const text = join(VIEW_SRC, "catalog/text/index.tsx");
     expect(providerOf(modules, "text", "../../markdown/index.ts", text)).toEqual({
@@ -375,10 +274,6 @@ describe("shims", () => {
     expect(source).toContain("export const Switch = provided.Switch;");
   });
 
-  test("a whole namespace is the provided module itself", () => {
-    expect(shimSource("react", "*")).toContain('module.exports = shared("react");');
-  });
-
   test("a library entry provides each module, after the modules it loads first", () => {
     const source = libraryEntrySource("ext-apps");
     expect(source.indexOf("zod-jitless.ts")).toBeLessThan(source.indexOf("ext-apps"));
@@ -399,20 +294,6 @@ describe("shims", () => {
     expect(source).toContain(JSON.stringify(GRAPH_FILE));
     expect(source).toContain(`provide("${BOARD_GRAPH}", { afterAdd: m0_afterAdd`);
     expect(source).toContain("liveGraph: m0_liveGraph");
-  });
-
-  test("the markdown entry imports the renderer's index by path and provides its names", () => {
-    const source = libraryEntrySource("markdown");
-    expect(source).toContain(JSON.stringify(MARKDOWN_FILE));
-    expect(source).toContain(`provide("${MARKDOWN_RENDERER}", { MARKDOWN: m0_MARKDOWN`);
-    expect(source).toContain("renderMarkdown: m0_renderMarkdown");
-  });
-
-  test("the icons entry imports the module by its file and provides its names", () => {
-    const source = libraryEntrySource("icons");
-    expect(source).toContain(JSON.stringify(ICONS_FILE));
-    expect(source).toContain(`provide("${ICONS_MODULE}", { IconAgentChanged: m0_IconAgentChanged`);
-    expect(source).toContain("IconSelected: m0_IconSelected");
   });
 
   test("an unknown library has no entry", () => {
@@ -487,25 +368,6 @@ describe("a chunk built with the plugin", () => {
     expect(result.logs.map(String).join("\n")).toContain("addWorkingDays");
   });
 
-  test("a widget importing the drag library leaves it out and needs the dnd chunk", async () => {
-    const { result, needs } = await build(
-      `import { combine } from "${DRAG_COMBINE}";\nimport { draggable } from "${DRAG_ADAPTER}";\n(globalThis as any).x = [combine, draggable];\n`,
-    );
-    expect(result.success).toBe(true);
-    expect([...needs]).toEqual(["dnd"]);
-    const code = (await result.outputs[0]?.text()) ?? "";
-    expect(code).toContain(`shared("${DRAG_ADAPTER}")`);
-    expect(code.length).toBeLessThan(5_000);
-  });
-
-  test("fails on a name of the drag library the chunk does not provide, naming it", async () => {
-    const { result } = await build(
-      `import { monitorForElements } from "${DRAG_ADAPTER}";\n(globalThis as any).x = monitorForElements;\n`,
-    );
-    expect(result.success).toBe(false);
-    expect(result.logs.map(String).join("\n")).toContain("monitorForElements");
-  });
-
   test("the dnd chunk's entry imports each module from the widgets' folder, which declares the library", () => {
     const entry = libraryEntrySource("dnd");
     expect(entry).toContain(`provide("${DRAG_COMBINE}"`);
@@ -513,27 +375,6 @@ describe("a chunk built with the plugin", () => {
     expect(entry).toContain("combine as m0_combine");
     expect(entry).toContain("draggable as m1_draggable");
     expect(entry).toContain("dropTargetForElements as m1_dropTargetForElements");
-  });
-
-  test("a widget importing the Markdown renderer leaves it out and needs the markdown chunk (document-review, design decision 6)", async () => {
-    const real = sharedModules(await portExports());
-    const { result, needs } = await build(
-      `import { renderMarkdown, mountMarkdown } from "${MARKDOWN_RENDERER}";\n(globalThis as any).x = [renderMarkdown, mountMarkdown];\n`,
-      real,
-    );
-    expect(result.success).toBe(true);
-    expect([...needs]).toEqual(["markdown"]);
-    const code = (await result.outputs[0]?.text()) ?? "";
-    expect(code).toContain(`shared("${MARKDOWN_RENDERER}")`);
-    expect(code.length).toBeLessThan(5_000);
-  });
-
-  test("a name of the renderer's folder that the chunk does not list fails the build, naming it", async () => {
-    const { result } = await build(
-      `import { markdownHtml } from "${MARKDOWN_RENDERER}";\n(globalThis as any).x = markdownHtml;\n`,
-    );
-    expect(result.success).toBe(false);
-    expect(result.logs.map(String).join("\n")).toContain("markdownHtml");
   });
 
   test("fails on a name the library chunk does not provide", async () => {

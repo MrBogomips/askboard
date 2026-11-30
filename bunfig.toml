@@ -9,4 +9,10 @@ coverageThreshold = 0.8
 coverageSkipTestFiles = true
 # The validators the build generates are loaded from a temporary folder by their tests; generated
 # code is no source of ours, and its line coverage follows the schemas, not the tests.
-coveragePathIgnorePatterns = ["**/askboard-validators-*/**"]
+# The two measurement scripts are run by hand (the PO's rule of 2026-11-07) and have no tests;
+# coverage.test.ts still loads them, so typecheck and the import check cover them.
+coveragePathIgnorePatterns = [
+  "**/askboard-validators-*/**",
+  "tools/table-timing.ts",
+  "tools/pattern-timing.ts",
+]
