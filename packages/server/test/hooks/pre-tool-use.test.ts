@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { LOCAL_API_ROUTES } from "@askboard/contract";
 import { validateLocalApi } from "@askboard/contract/validate";
-import { type HookHandler, type HookHandlers, preToolUse, runHook } from "../src/index.ts";
+import { type HookHandler, type HookHandlers, preToolUse, runHook } from "../../src/hooks/index.ts";
 import { chunks, type FakeApi, fakeLocalApi, removeRuntimeFolders, UID } from "./fake-local-api.ts";
 
 // The PreToolUse hooks (task 6.3; hooks spec, "An agent record for every AskBoard call", "Matching

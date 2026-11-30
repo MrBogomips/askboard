@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { ASKING_RULES } from "@askboard/contract";
-import { sendsToAskBoard } from "../src/index.ts";
+import { sendsToAskBoard } from "../../src/hooks/index.ts";
 
 // The approved example of an AskUserQuestion input, read where the contract keeps the approved
 // examples (review-model-contract), so there is one copy of it.
 const plainChoiceQuestion: unknown = await Bun.file(
-  join(import.meta.dir, "../../contract/test/fixtures/auq/plain-choice.json"),
+  join(import.meta.dir, "../../../contract/test/fixtures/auq/plain-choice.json"),
 ).json();
 
 // The asking rules' predicates (AD-16, FR-30), implemented once in `hooks` over an AskUserQuestion

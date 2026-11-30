@@ -10,7 +10,7 @@ import {
   postToolUse,
   preToolUse,
   subagentStop,
-} from "../src/index.ts";
+} from "../../src/hooks/index.ts";
 import { chunks, type FakeApi, fakeLocalApi, removeRuntimeFolders } from "./fake-local-api.ts";
 
 // The hook mode as a real process (task 6.2; AD-19): spawned by this test, which stands for Claude

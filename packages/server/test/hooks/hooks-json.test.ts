@@ -5,7 +5,7 @@ import {
   ASKBOARD_TOOL_PREFIXES,
   askBoardTool,
   HOOK_EVENTS,
-} from "../src/index.ts";
+} from "../../src/hooks/index.ts";
 
 // The plugin's hooks file (task 6.6; packaging spec, "The hooks file"; design decision 6): four
 // hooks, each running the built bundle in hook mode with a 5 s timeout, matching AskBoard's tools
@@ -16,7 +16,7 @@ type Command = { type: string; command: string; timeout: number };
 type Group = { matcher?: string; hooks: Command[] };
 type HooksFile = { hooks: Record<string, Group[]>; modules?: unknown };
 
-const FILE = join(import.meta.dir, "..", "..", "..", "hooks", "hooks.json");
+const FILE = join(import.meta.dir, "..", "..", "..", "..", "hooks", "hooks.json");
 const file = (await Bun.file(FILE).json()) as HooksFile;
 
 const commandOf = (event: string) => `sh "\${CLAUDE_PLUGIN_ROOT}/scripts/askboard" hook ${event}`;

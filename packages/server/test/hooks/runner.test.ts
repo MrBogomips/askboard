@@ -13,7 +13,7 @@ import {
   type HookHandlers,
   type HookOptions,
   runHook,
-} from "../src/index.ts";
+} from "../../src/hooks/index.ts";
 import {
   chunks,
   type FakeApi,

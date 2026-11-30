@@ -7,7 +7,7 @@ import {
   type ModeProcess,
   type ProcessOutput,
   runClient,
-} from "../src/index.ts";
+} from "../../src/hooks/index.ts";
 import { chunks, type FakeApi, fakeLocalApi, removeRuntimeFolders, UID } from "./fake-local-api.ts";
 
 // The client mode (task 6.6; packaging spec, "Client mode"; AD-5): `askboard client <path>
