@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import type { MoleculeDefinition } from "@askboard/contract";
 import type { MoleculeLookup } from "../core/index.ts";
-import { READY_MOLECULES } from "@askboard/molecules";
+import { READY_MOLECULES } from "../molecules/index.ts";
 import { createMoleculeSource } from "./index.ts";
 
 const shippedNamed = (molecule: string): MoleculeDefinition => {

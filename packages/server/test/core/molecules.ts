@@ -44,7 +44,7 @@ const referenceOf = (id: string) => {
 export const wbsData = referenceOf("wbs").props.data;
 export const scheduleData = referenceOf("schedule").props.data;
 
-const SHIPPED = join(import.meta.dir, "../../molecules/src");
+const SHIPPED = join(import.meta.dir, "../../src/molecules");
 
 /** A definition `packages/molecules` ships, read by path: `core` may not depend on `molecules`. */
 const shipped = async (file: string): Promise<MoleculeDefinition> =>

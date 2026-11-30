@@ -7,7 +7,7 @@
 import { MOLECULE_VERSION_PATTERN, type MoleculeDefinition } from "@askboard/contract";
 import { validateMoleculeDefinition } from "@askboard/contract/validate";
 import type { MoleculeLookup, MoleculeSource } from "../core/index.ts";
-import { READY_MOLECULES } from "@askboard/molecules";
+import { READY_MOLECULES } from "../molecules/index.ts";
 
 const VERSION = new RegExp(MOLECULE_VERSION_PATTERN);
 

@@ -5,7 +5,7 @@
 
 import type { MoleculeDefinition } from "@askboard/contract";
 import { ID_PATTERN, NON_WIDGET_ITEM_TYPES, type WidgetType } from "@askboard/contract";
-import type { MoleculeSkill } from "@askboard/molecules";
+import type { MoleculeSkill } from "@askboard/server/molecules";
 import { type ExampleBody, exampleBlock } from "./blocks.ts";
 import {
   CONTEXT_TEACHING,

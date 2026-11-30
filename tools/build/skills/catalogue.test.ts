@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { WIDGET_TYPES, type WidgetType } from "@askboard/contract";
 import { ATOM_TYPES, PROBE_WIDGET, withWidgetTypes } from "@askboard/contract/fixtures";
-import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, READY_MOLECULES } from "@askboard/server/molecules";
 import { BUDGETS, budgetReport } from "./budgets.ts";
 import { generateSkill } from "./generate.ts";
 import { contextTypes } from "./references.ts";

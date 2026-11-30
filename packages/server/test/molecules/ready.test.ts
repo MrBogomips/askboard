@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { validateMoleculeDefinition } from "@askboard/contract/validate";
-import { READY_MOLECULES } from "../src/index.ts";
+import { READY_MOLECULES } from "../../src/molecules/index.ts";
 
 const isDeepFrozen = (value: unknown): boolean =>
   typeof value !== "object" ||

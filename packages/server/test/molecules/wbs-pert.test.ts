@@ -6,13 +6,13 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import type { MoleculeDefinition } from "@askboard/contract";
 import { moleculeDataValidator, validateMoleculeDefinition } from "@askboard/contract/validate";
-import { READY_MOLECULES } from "../src/index.ts";
+import { READY_MOLECULES } from "../../src/molecules/index.ts";
 
-const FILE = join(import.meta.dir, "../src/wbs-pert/wbs-pert.json");
+const FILE = join(import.meta.dir, "../../src/molecules/wbs-pert/wbs-pert.json");
 
 // The approved examples, as E1's task 3.1 copied them into the contract's tests.
 const ask = await Bun.file(
-  join(import.meta.dir, "../../contract/test/fixtures/asks/uj2-wbs-gantt.json"),
+  join(import.meta.dir, "../../../contract/test/fixtures/asks/uj2-wbs-gantt.json"),
 ).json();
 const { data } = ask.items[0].props.items[0].props as { data: { nodes: unknown[] } };
 

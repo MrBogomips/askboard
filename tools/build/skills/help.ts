@@ -9,7 +9,7 @@ import {
   WIDGET_TYPES,
   type WidgetType,
 } from "@askboard/contract";
-import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/molecules";
+import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "@askboard/server/molecules";
 import { fill } from "./fill.ts";
 import {
   configureKeysText,

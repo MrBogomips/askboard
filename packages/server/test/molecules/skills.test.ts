@@ -5,7 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import { ID_PATTERN } from "@askboard/contract";
 import { moleculeDataValidator, validateMoleculeProps } from "@askboard/contract/validate";
-import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "../src/index.ts";
+import { MOLECULE_SKILLS, type MoleculeSkill, READY_MOLECULES } from "../../src/molecules/index.ts";
 
 const names = READY_MOLECULES.map(({ molecule }) => molecule);
 

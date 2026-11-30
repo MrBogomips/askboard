@@ -11,14 +11,14 @@ import {
   problemOf,
   validateMoleculeDefinition,
 } from "@askboard/contract/validate";
-import { READY_MOLECULES } from "../src/index.ts";
+import { READY_MOLECULES } from "../../src/molecules/index.ts";
 
-const FILE = join(import.meta.dir, "../src/gantt-plan/gantt-plan.json");
+const FILE = join(import.meta.dir, "../../src/molecules/gantt-plan/gantt-plan.json");
 const PARAMETERS_ID = "urn:askboard:molecule:gantt-plan:1";
 
 // The approved examples, as E1's task 3.1 copied them into the contract's tests.
 const ask = await Bun.file(
-  join(import.meta.dir, "../../contract/test/fixtures/asks/uj2-wbs-gantt.json"),
+  join(import.meta.dir, "../../../contract/test/fixtures/asks/uj2-wbs-gantt.json"),
 ).json();
 const { data } = ask.items[0].props.items[1].props as { data: Record<string, unknown> };
 
