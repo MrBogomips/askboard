@@ -2,24 +2,15 @@ import { describe, expect, test } from "bun:test";
 import { lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { join } from "node:path";
 
-// Codex interop (AGENTS.md): AGENTS.md is the one instruction file, written by hand and committed;
-// CLAUDE.md is a symlink to it and Claude Code's own lines are in .claude/CLAUDE.md. The Codex
-// files are generated from .claude/ by the codex-port block of setup.sh with the latest rulesync,
-// gitignored, except OpenSpec's shared skills, which it commits.
+// The instruction files (AGENTS.md): AGENTS.md is the one instruction file, written by hand and
+// committed; CLAUDE.md is a symlink to it and Claude Code's own lines are in .claude/CLAUDE.md.
+// OpenSpec's shared skills live in the committed .agents/skills/ and are linked from .claude/skills/.
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8");
-const BLOCK = /# >>> codex-port >>>\n([\s\S]*?)# <<< codex-port <<</;
 const ignored = (path: string): boolean =>
   Bun.spawnSync(["git", "check-ignore", "-q", "--no-index", path], { cwd: ROOT }).exitCode === 0;
 
-describe("Codex interop", () => {
-  test("AGENTS.md imports nothing: Codex resolves no @ import", () => {
-    const imports = read("AGENTS.md")
-      .split("\n")
-      .filter((line) => /^@\S/.test(line));
-    expect(imports).toEqual([]);
-  });
-
+describe("the instruction files", () => {
   test("AGENTS.md is a real file and CLAUDE.md a symbolic link to it", () => {
     expect(lstatSync(join(ROOT, "AGENTS.md")).isFile()).toBe(true);
     expect(lstatSync(join(ROOT, "CLAUDE.md")).isSymbolicLink()).toBe(true);
@@ -59,16 +50,7 @@ describe("Codex interop", () => {
     }
   });
 
-  test("the Codex files are gitignored; OpenSpec's shared skills are not", () => {
-    for (const generated of [
-      ".codex/agents/askboard-architect.toml",
-      ".codex/codex-port.manifest",
-      ".agents/skills/askboard-delivery/SKILL.md",
-      ".agents/skills/askboard-delivery/agents/openai.yaml",
-      ".agents/other.txt",
-    ]) {
-      expect({ generated, ignored: ignored(generated) }).toEqual({ generated, ignored: true });
-    }
+  test("OpenSpec's shared skills are not ignored", () => {
     for (const openspec of [
       ".agents/skills/.openspec-target",
       ".agents/skills/openspec-propose/SKILL.md",
@@ -91,35 +73,5 @@ describe("Codex interop", () => {
       );
       expect({ name, tracked: tracked.exitCode }).toEqual({ name, tracked: 0 });
     }
-  });
-
-  test("setup.sh carries the codex-port block and runs it", () => {
-    const setup = read("setup.sh");
-    expect(setup).toMatch(BLOCK);
-    expect(setup.replace(BLOCK, "")).toMatch(/^\s*codex_port\b/m);
-  });
-
-  test("the block keeps the local amendment for OpenSpec's linked skills", () => {
-    // Not in the port-to-codex template: a block vendored again must carry it over.
-    const block = BLOCK.exec(read("setup.sh"))?.[1] ?? "";
-    expect(block).toContain("Local amendment");
-    expect(block).toContain("cp_linked() {");
-    expect(block.match(/cp_linked "/g)?.length).toBe(3);
-  });
-
-  test("CI converts the sources in the codex job only; the shared setup skips the Codex files", () => {
-    expect(read(".github/actions/setup-bun/action.yml")).toContain("setup.sh --ci --no-codex");
-    expect(read(".github/workflows/codex.yml")).toContain("setup.sh --codex-only");
-    for (const workflow of ["check", "browser", "conformance", "e2e", "openspec", "release"]) {
-      expect(read(`.github/workflows/${workflow}.yml`)).not.toContain("--codex-only");
-    }
-  });
-
-  test("the block always runs the latest rulesync, never a pinned one", () => {
-    const block = BLOCK.exec(read("setup.sh"))?.[1] ?? "";
-    const fetches = block.match(/rulesync@[^\s"']+/g) ?? [];
-    expect(fetches.length).toBeGreaterThan(0);
-    expect(fetches.filter((spec) => !/^rulesync@(latest|\$cp_version)$/.test(spec))).toEqual([]);
-    expect(block).toContain("rulesync@latest --version");
   });
 });

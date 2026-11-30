@@ -8,7 +8,6 @@
     "packages/bench/test/cli.test.ts": 8286,
     "tools/release/start-script.test.ts": 7513,
     "tools/release/smoke.test.ts": 7188,
-    "tools/codex-port.test.ts": 6071,
     "packages/server/test/board-host/protocol.test.ts": 5141,
     "packages/bench/test/run.test.ts": 4535,
     "packages/widgets/src/chart/inherited-names.test.ts": 4365,
