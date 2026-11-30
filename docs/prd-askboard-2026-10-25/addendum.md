@@ -150,7 +150,7 @@ Sensitivities: answers after a 5-minute expiry at 60k context add $28.80 on Opus
 Plannotator features the PRD neither matches nor rejects (reconcile-addendum-competitive.md §3, G8), with the status the owner's decisions imply. The competitive risk is PRD Risks, R3.
 
 - **Ruled out:** Inbox mode, which persists pending reviews (asks are transient, FR-25); multi-harness reach across nine harnesses (Claude Code only, §6); delivery in VS Code (CLI only, NFR-8); encrypted share links (local machine only, NFR-3; Snapshots are the sharing path).
-- **Covered:** Mermaid and KaTeX annotation, as separate widgets: Diagram (Mermaid) and LaTeX (FR-11); question-card "Accept recommended", as "Accept recommended" on a question and "Select recommended" on the board (FR-3); question-card "skip", as declining a question (FR-4).
+- **Covered:** Mermaid and KaTeX annotation, as separate widgets: Diagram (Mermaid, deferred to after 1.0.0) and LaTeX (FR-11); question-card "Accept recommended", as "Accept recommended" on a question and "Select recommended" on the board (FR-3); question-card "skip", as declining a question (FR-4).
 - **Not in scope for the first version, revisit later:**
   - plan-mode review, through a `PermissionRequest` hook on `ExitPlanMode` with a 345,600 s timeout (extract-research-visual-companion.md §3); AskBoard opens only when an agent asks;
   - labels on annotated passages;

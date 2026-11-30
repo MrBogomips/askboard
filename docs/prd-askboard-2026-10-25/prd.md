@@ -54,7 +54,7 @@ All three work in Claude Code on their own machine and answer the questions its 
 
 ### 2.4 Key User Journeys
 
-- **UJ-1. Luca reviews a fix without hunting for context.** Luca, an engineer, has an agent fixing a failing payment retry in a worktree. The agent keeps writing tests and sends an ask with two questions: which of two fixes to keep, as a Diff review with the relevant decision record beside it as an excerpt, and whether to change the retry state machine, as a Graph. A notification and a link in the terminal bring the board up; its context header shows the project, the branch, the worktree and that the agent is still working. Luca writes a follow-up asking why the second fix touches the queue, and the agent's reply appears beside the question. Luca accepts one change, rejects another, removes a transition from the state machine and answers; in immediate delivery the agent receives only the changes and carries on. **Edge case:** Luca closes the tab by mistake; the agent is told the ask was discarded and sends it again. (FR-1, FR-8, FR-10, FR-11, FR-20, FR-21, FR-23 to FR-25)
+- **UJ-1. Luca reviews a fix without hunting for context.** Luca, an engineer, has an agent fixing a failing payment retry in a worktree. The agent keeps writing tests and sends an ask with two questions: which of two fixes to keep, as a Diff review with the relevant decision record beside it as an excerpt, and whether to change the retry state machine, as a Graph. A notification and a link in the terminal bring the board up; its context header shows the project, the branch, the worktree and that the agent is still working. Luca writes a follow-up asking why the second fix touches the queue, and the agent's reply appears beside the question. Luca accepts one change, rejects another, removes a transition from the state machine and answers; in immediate delivery the agent receives only the changes and carries on. **Edge case:** Luca closes the tab by mistake; the agent is told the ask was discarded and sends it again. (FR-1, FR-8, FR-10, FR-11, FR-20, FR-21, FR-23 to FR-25) **Scope:** the Diff review and the Graph are deferred to after 1.0.0 (§8.2), so the first version cannot run this journey as written; what it shows of the context header, follow-ups, delivery and discard handling is in scope.
 - **UJ-2. Sara estimates an SOW on a WBS and a Gantt chart.** Sara, a power PM, asks an agent to plan an SOW from a PRD. The agent sends an ask with the WBS-with-PERT molecule linked to a Gantt plan, each work package showing an excerpt of the PRD feature it covers. Sara splits a package and adjusts three-point estimates; totals and spreads roll up, and the Gantt dates and critical path move as Sara edits, without the agent. Sara, still waiting for a colleague, postpones the question about an external integration and submits the rest. Later Sara gives the integration answer in the Claude Code terminal, and the agent marks the postponed question as answered. Sara then has the agent take a Snapshot of the plan for the client deck. **Edge case:** while the integration question is postponed, the board warns Sara that closing its tab would lose the ask; a reload brings the board back as Sara left it. (FR-4, FR-6, FR-8, FR-12, FR-15, FR-22, FR-25, FR-26)
 - **UJ-3. Marco turns an estimate into an offer.** Marco, a sales person, asks an agent to prepare an offer from the SOW estimate. The agent sends the sales-estimate-review molecule (roles, effort, rates and margin, with totals computed by AskBoard, and an Approval at the end), naming Marco as the user expected to answer. Marco lowers a rate, removes an optional scope line, watches the margin update, and approves with changes, writing in the open prompt that the offer must show the optional line as an extra. The agent receives the changes with Marco's name and the time, takes a Snapshot of the board, and builds the offer from the Snapshot's data and visuals. (FR-7, FR-12, FR-15, FR-19, FR-26, FR-27)
 
@@ -239,24 +239,26 @@ AskBoard ships the following widgets. An agent can put any of them in a question
 | | Form | Fills in typed fields: text, number, money, date, list | Field checks |
 | | Approval | Approves, approves with changes or rejects, with the reason in the open prompt | — |
 | Text | Document review | Comments on passages and suggests edits | — |
-| | Diff review | Comments on lines and accepts or rejects each change | — |
+| | Diff review (deferred) | Comments on lines and accepts or rejects each change | — |
 | | LaTeX | Reads and edits a mathematical expression written in LaTeX | Rendering |
 | Numbers | Table | Edits a grid with typed columns | Totals, columns declared as formulas |
-| | Spreadsheet | Edits cells, including cells that hold formulas | Every cell defined by a formula |
+| | Spreadsheet (deferred) | Edits cells, including cells that hold formulas | Every cell defined by a formula |
 | | Chart | Reads a chart and highlights data points | — |
 | Structures | Tree | Adds, moves, renames and deletes nodes, and edits node fields | Roll-ups to parent nodes |
-| | Graph | Edits nodes and edges of a DAG, a dependency network or a state machine | Checks such as cycles |
-| | Diagram | Annotates and corrects a Mermaid or PlantUML (UML) diagram | Rendering of the corrected source |
+| | Graph (deferred) | Edits nodes and edges of a DAG, a dependency network or a state machine | Checks such as cycles |
+| | Diagram (deferred) | Annotates and corrects a Mermaid or PlantUML (UML) diagram | Rendering of the corrected source |
 | Time | Gantt | Reschedules tasks by dragging, and edits durations and dependencies | Dates, critical path |
 | | Timeline | Moves milestones and ranges across lanes, as in a roadmap | — |
 | | Kanban | Moves cards between columns and orders them within a column (status, priority, owner) | — |
-| Media | Image annotation | Places pins, boxes and comments on a screenshot or a mockup | — |
+| Media | Image annotation (deferred) | Places pins, boxes and comments on a screenshot or a mockup | — |
+
+**Scope of 1.0.0 (product owner's decision, 2026-11-30).** The first version ships the 13 widgets not marked "deferred" in the table: Choice, Ranking, Scale, Form, Approval, Document review, LaTeX, Table, Chart, Tree, Gantt, Timeline and Kanban. The five marked "deferred" (Diff review, Spreadsheet, Graph, Diagram and Image annotation) move to after 1.0.0 (§8.2); their requirements stay in this document, with their IDs, for that later version. Reason: content that is only to be seen or published is better served by a page the host can already publish; AskBoard concentrates on structured decisions whose typed answers come back to the agent, on the local machine.
 
 A question with no options whose widgets edit agent content (Tree, Gantt, Table, Kanban, Timeline, LaTeX) can be answered with its content as sent, by one explicit act, "Accept as is" (FR-22).
 
 The "What the user does" column is each widget's first-version minimum. The widgets and molecules that the journeys reach (UJ-1 to UJ-3) have this further scope in the first version:
-- **Diff review:** a split or a unified view; two alternative fixes, compared one by one and against each other, which the agent gives as two patch files that apply to the project's files as they stand, and AskBoard diffs itself; accepting or rejecting a whole file at once.
-- **Graph:** comments pinned to nodes and edges; a layout that AskBoard computes when the graph opens, and again when the user asks.
+- **Diff review (deferred):** a split or a unified view; two alternative fixes, compared one by one and against each other, which the agent gives as two patch files that apply to the project's files as they stand, and AskBoard diffs itself; accepting or rejecting a whole file at once.
+- **Graph (deferred):** comments pinned to nodes and edges; a layout that AskBoard computes when the graph opens, and again when the user asks.
 - **WBS with PERT (FR-15):** branches that expand and collapse; an excerpt per work package; selecting work packages and changing the optimistic, most likely or pessimistic estimates of the selection by a percentage, with a preview; the user's edits undone one at a time, latest first; dragging a work package, with its children, to a new place, by the pointer or by explicit move actions from the keyboard.
 - **Gantt plan (FR-15):** day, week and month zoom; the agent's original plan shown as a baseline; the critical path highlighted, which the user can switch off; a task column whose width the user changes; the length of a task changed by resizing its bar, as a duration the user requests, which the PERT expected effort does not overwrite.
 - **Approval:** a summary of the user's changes beside the decision.
@@ -268,7 +270,7 @@ Every other widget, and the decision matrix, stays at its minimum, which is also
 - Each widget is done for the first version when the user can do what its row says, and what its further scope or extension above adds, and the answer reports it.
 - Each widget in the catalogue renders from content and data alone; no widget needs HTML, CSS or script from the agent.
 - Each widget returns what the user did to it as a typed answer (§4.5).
-- The Diagram widget returns the corrected diagram source together with the user's annotations.
+- The Diagram widget (deferred) returns the corrected diagram source together with the user's annotations.
 - In every editable widget, what the user changed shows apart from what the agent sent.
 - An Approval answered "approve with changes" cannot be sent without a reason in the open prompt; approving or rejecting needs none.
 
@@ -603,7 +605,7 @@ AskBoard is not:
 - a remote or team-shared web application: it serves only the user's machine;
 - a replacement for AskUserQuestion: it sits beside it;
 - a planning or estimation tool in its own right: its widgets serve questions, and asks are transient;
-- a publishing tool: Snapshots are material for the agent to reuse, not finished deliverables;
+- a publishing tool: Snapshots are material for the agent to reuse, not finished deliverables, and the artifact-ready Snapshot with a Publish button is deferred to after 1.0.0 (§8.2);
 - a source finder: it never searches for documents or issues, and holds no GitHub or Atlassian credentials;
 - a usage monitor: it measures nothing outside the benchmark;
 - a product for harnesses other than Claude Code, or for Claude Code surfaces other than the CLI, in its first version.
@@ -631,16 +633,18 @@ AskBoard may arrive after AXFX's Day 1, and possibly after the phase in which AX
 
 ### 8.1 In Scope
 - Asking, context, typed answers, question lifecycle, Snapshots, setup and independence, and languages and settings (§4.10): FR-1 to FR-15, FR-18 to FR-31, FR-34, FR-35.
-- The full widget catalogue (FR-11) and the four ready-made molecules (FR-15).
+- The 13 widgets of FR-11 that are not marked deferred, and the four ready-made molecules (FR-15).
 - A light benchmark (FR-32, FR-33): a small fixed question set, AskBoard and AskUserQuestion side by side, 5 runs per case compared on medians, the three KPIs and the cost of 100 questions, with the settings it ran with reported.
 
-**Releases before the first version.** AskBoard is released as 0.x versions before the first version, 1.0.0, which holds the whole of §8.1. Each 0.x release ships the capabilities merged at its release time: 0.1.0 ships asking, context, typed answers, the question lifecycle with push delivery, Snapshots, languages and settings, setup and independence, the Choice, Tree, Gantt, Approval, Scale, Ranking, LaTeX, Kanban, Timeline and Chart widgets and the two ready molecules (the WBS with PERT and the Gantt plan), and any further widgets merged before it; the remaining widgets of FR-11, the other molecules of FR-15 and the light benchmark come in later 0.x releases.
+**Releases before the first version.** AskBoard is released as 0.x versions before the first version, 1.0.0, which holds the whole of §8.1. Each 0.x release ships the capabilities merged at its release time: 0.1.0 ships asking, context, typed answers, the question lifecycle with push delivery, Snapshots, languages and settings, setup and independence, the Choice, Tree, Gantt, Approval, Scale, Ranking, LaTeX, Kanban, Timeline and Chart widgets and the two ready molecules (the WBS with PERT and the Gantt plan), and any further widgets merged before it; the remaining widgets of FR-11 that are in scope (all but the five deferred), the other molecules of FR-15 and the light benchmark come in later 0.x releases.
 
 ### 8.2 Out of Scope for MVP
 Deferred to a later version:
 - Registering molecules for reuse (FR-16).
 - Exporting molecules and the molecule repository on GitHub (FR-17).
 - The full benchmark: settings the user can choose (part of FR-32).
+- Five widgets of FR-11: Diff review, Graph, Diagram, Spreadsheet and Image annotation (the product owner's decision, 2026-11-30; Issues #125 to #129). Their FR-11 rows, further scope and consequences stay, marked deferred.
+- The artifact-ready Snapshot, with a Publish button for colleagues' feedback (the product owner's decision, 2026-11-30; Issue #90). Snapshots stay material for the agent to reuse (FR-26, §6).
 
 Outside the first version, as confirmed in the UX work, so that they are not reopened:
 - Boards in the Claude Desktop Browser pane: the first version serves the Claude Code CLI (NFR-8).
@@ -651,8 +655,8 @@ Outside the first version, as confirmed in the UX work, so that they are not reo
 
 - **R1. The push path may be disabled or change.** The architecture pushes answers and follow-ups to a working agent through a Claude Code mod: mods have been on by default since Claude Code 2.1.287, and the delivery spike showed the mod reaching the main conversation and running subagents, foreground and background, in every permission mode tested (addendum). An organization can disable mods, and part of what the mod relies on is observed rather than documented: one of the push calls Claude Code offers mods is already refused under auto mode. Either takes push delivery away, and with it part of the interactivity of FR-10, FR-21 and FR-22. Mitigation: every capability also works by pull, so the agent waits for or collects the answers and follow-ups at the point it needs them, and the board shows the user which answers have reached the agent (FR-22); CI runs against the minimum, `stable` and `latest` Claude Code.
 - **R2. Claude Code evolves.** It may render MCP Apps, extend AskUserQuestion, or change the limits AskBoard relies on: call timeouts, tool search, result size. Mitigation: keep the data contract independent of how a board is rendered, and track Claude Code releases; rendering inside Claude Code as an MCP App, which the CLI does not support today, would be an upside, not a prerequisite.
-- **R3. Plannotator closes the gap.** The closest competitor releases daily and already has follow-up threads and question cards; Document review and Diff review overlap with it. If it adds planning widgets or MCP App delivery, AskBoard's edge narrows. Mitigation: differentiate on planning widgets, molecules, typed answers and measured cost.
-- **R4. Widget scope grows.** All 18 widgets and four molecules are in the first version, and the research's "review-first" limit (show, annotate, approve, light edits) was not kept, so widgets could grow into planning tools in their own right. Mitigation: the UX work scoped each widget and molecule that the journeys (UJ-1 to UJ-3) reach to what they need, and kept every other widget and the decision matrix at its minimum, which is also its first-version ceiling (FR-11). After the product owner's tests of the Tree and the Gantt, five editing features were added to them and to the two molecules, and the list in FR-11 is the new ceiling for those widgets.
+- **R3. Plannotator closes the gap.** The closest competitor releases daily and already has follow-up threads and question cards; Document review and Diff review overlap with it (the Diff review is deferred to after 1.0.0, §8.2). If it adds planning widgets or MCP App delivery, AskBoard's edge narrows. Mitigation: differentiate on planning widgets, molecules, typed answers and measured cost.
+- **R4. Widget scope grows.** The first version has 13 widgets and four molecules (five more widgets are deferred, §8.2), and the research's "review-first" limit (show, annotate, approve, light edits) was not kept, so widgets could grow into planning tools in their own right. Mitigation: the UX work scoped each widget and molecule that the journeys (UJ-1 to UJ-3) reach to what they need, and kept every other widget and the decision matrix at its minimum, which is also its first-version ceiling (FR-11). After the product owner's tests of the Tree and the Gantt, five editing features were added to them and to the two molecules, and the list in FR-11 is the new ceiling for those widgets.
 - **R5. The plain-question target is at risk.** AskBoard's tool definitions, loaded at the start of every session, and the tool search before a session's first ask add cost and time that AskUserQuestion does not pay. The research puts the +25% cost target out of reach if those definitions exceed about 2,100 tokens. No budget is set. Mitigation: run the benchmark early and act on its results.
 - **R6. Component licences.** Features AskBoard needs, such as the Gantt critical path and automatic rescheduling, are paid features in the shortlisted components. Mitigation: AskBoard computes them itself (FR-12, NFR-6).
 
