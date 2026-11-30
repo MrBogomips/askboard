@@ -46,6 +46,10 @@ In the AskBoard arm, the benchmark SHALL answer each board as a user would, thro
 - **WHEN** the session process sends the answerer a message that fails the contract's validation
 - **THEN** the answerer sends no answer and records the failure
 
+#### Scenario: A message of push delivery
+- **WHEN** the session process sends the answerer an `origin` or `agent` message that the contract validates
+- **THEN** the answerer ignores it and goes on; one that fails its validation stops it like any message outside the contract
+
 ### Requirement: The scripted AskUserQuestion answerer
 In the AskUserQuestion arm, a `PreToolUse` hook SHALL answer AskUserQuestion with the scenario's option. The hook is registered only in the run's own settings, never in AskBoard's plugin. A permission host for `-p` SHALL be on by default, and the user can turn it off.
 
