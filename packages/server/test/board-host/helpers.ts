@@ -9,10 +9,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { BOARD_HOST } from "@askboard/contract";
 import { fixtureViewFiles, plainChoiceBoardDocument } from "@askboard/contract/fixtures";
-import { AskCore, type Clock, type CorePorts, type SnapshotPorts } from "../../src/core/index.ts";
 import WebSocket from "ws";
 import type { SocketLimits } from "../../src/board-host/boards.ts";
 import { type BoardHost, createBoardHost } from "../../src/board-host/index.ts";
+import { AskCore, type Clock, type CorePorts, type SnapshotPorts } from "../../src/core/index.ts";
 
 const folders: string[] = [];
 

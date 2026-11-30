@@ -7,7 +7,11 @@ import {
 } from "@askboard/contract/fixtures";
 import { EventLog } from "../../src/core/lifecycle/log.ts";
 import { BoardModel } from "../../src/core/lifecycle/model.ts";
-import { applyActions, type UpdateContext, type UpdateRefusal } from "../../src/core/lifecycle/updates.ts";
+import {
+  applyActions,
+  type UpdateContext,
+  type UpdateRefusal,
+} from "../../src/core/lifecycle/updates.ts";
 import { holderOf } from "../../src/core/lifecycle/widget-update.ts";
 import { answerAct, checked, type Item, type Json } from "./probe-fakes.ts";
 

@@ -12,13 +12,13 @@ import {
   sessionFolder,
   socketPathFor,
 } from "@askboard/contract";
-import { AskCore, type Origin } from "../../../src/core/index.ts";
 import {
   createLocalApi,
   type LocalApi,
   type LocalApiOptions,
   RecordTable,
 } from "../../../src/board-host/index.ts";
+import { AskCore, type Origin } from "../../../src/core/index.ts";
 import { runtimeClock } from "../helpers.ts";
 
 const roots: string[] = [];

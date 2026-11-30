@@ -49,8 +49,8 @@ import {
   TAKEOVER_FLUSH_WAIT_MS,
 } from "@askboard/contract";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { ActOutcome, CoreEvent, SettingsView, SnapshotOutcome } from "../core/index.ts";
 import { type RawData, WebSocket } from "ws";
+import type { ActOutcome, CoreEvent, SettingsView, SnapshotOutcome } from "../core/index.ts";
 import { actReply, draftRefusal } from "./acts.ts";
 import { editorOutcomeMessage, NO_SOURCE, sourceStateMessage } from "./context-messages.ts";
 import { type EditorCommand, EditorLaunch, type EditorSpawn } from "./editor.ts";

@@ -1,5 +1,5 @@
 // Molecule fixtures for ask-core's tests (molecules design decisions 3 and 4): the approved UJ-2
-// ask, read from the contract's copy of the examples, and the two definitions `packages/molecules`
+// ask, read from the contract's copy of the examples, and the two definitions `src/molecules`
 // ships, read from their files, since ask-core imports no molecule. Every object here is frozen, so
 // a test that changes one copies it first.
 
@@ -46,7 +46,7 @@ export const scheduleData = referenceOf("schedule").props.data;
 
 const SHIPPED = join(import.meta.dir, "../../src/molecules");
 
-/** A definition `packages/molecules` ships, read by path: `core` may not depend on `molecules`. */
+/** A definition `src/molecules` ships, read by path: `core` may not depend on `molecules`. */
 const shipped = async (file: string): Promise<MoleculeDefinition> =>
   deepFreeze((await Bun.file(join(SHIPPED, file)).json()) as MoleculeDefinition);
 

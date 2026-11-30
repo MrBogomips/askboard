@@ -6,7 +6,6 @@
 
 import { resolve } from "node:path";
 import type { SnapshotData, ViewManifest } from "@askboard/contract";
-import { BoardSetupError } from "../core/index.ts";
 import {
   assemble,
   type ChunkSources,
@@ -15,6 +14,7 @@ import {
   selectChunks,
   targetOf,
 } from "@askboard/view/assemble";
+import { BoardSetupError } from "../core/index.ts";
 import type { SnapshotFileSystem } from "./file-system.ts";
 
 /** The view build as the entry point loaded and checked it, the one `board-host` serves. */

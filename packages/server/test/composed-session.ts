@@ -24,10 +24,10 @@ import {
   sessionFilePath,
   sessionFolder,
 } from "@askboard/contract";
-import type { Clock, MoleculeSource } from "../src/core/index.ts";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import type { BoardHostOptions, ParentArgv } from "../src/board-host/index.ts";
+import type { Clock, MoleculeSource } from "../src/core/index.ts";
 import type { ExitSignal, SessionProcess } from "../src/mcp-tools/index.ts";
 import { startSessionProcess } from "../src/session-process.ts";
 import { removeViews, writeView } from "./board-host/helpers.ts";

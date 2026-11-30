@@ -2,7 +2,12 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { RESULT_VERSIONS, SCHEMA_IDS } from "@askboard/contract";
 import { PLAIN_CHOICE } from "@askboard/contract/fixtures";
 import { validateAgainst } from "@askboard/contract/validate";
-import { type HookHandler, type HookHandlers, postToolUse, runHook } from "../../src/hooks/index.ts";
+import {
+  type HookHandler,
+  type HookHandlers,
+  postToolUse,
+  runHook,
+} from "../../src/hooks/index.ts";
 import { chunks, type FakeApi, fakeLocalApi, removeRuntimeFolders, UID } from "./fake-local-api.ts";
 
 // The PostToolUse link (task 6.4; hooks spec, "Terminal link for the main conversation's asks";

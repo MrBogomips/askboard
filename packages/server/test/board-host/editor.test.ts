@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import type { EditorLaunchTarget } from "../../src/core/index.ts";
 import {
   EDITOR_LAUNCH_INTERVAL_MS,
   type EditorCommand,
@@ -8,6 +7,7 @@ import {
   editorArguments,
   type StartedEditor,
 } from "../../src/board-host/editor.ts";
+import type { EditorLaunchTarget } from "../../src/core/index.ts";
 
 // The editor launch (excerpts, task 5.4; design decision 5, Editor launch; board-host spec, "The
 // editor launch"): the argument vector as a table, then the launch with a fake `spawn` and clock.

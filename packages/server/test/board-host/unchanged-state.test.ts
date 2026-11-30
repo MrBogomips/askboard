@@ -2,8 +2,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { plainChoiceBoardDocument } from "@askboard/contract/fixtures";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import type { AnswerView, LifecycleBoardView } from "../../src/core/index.ts";
 import { stateOf } from "../../src/board-host/messages.ts";
+import type { AnswerView, LifecycleBoardView } from "../../src/core/index.ts";
 import { freeRange, removeViews, startHost } from "./helpers.ts";
 
 // Board-host spec, Board protocol over a WebSocket ("A reopened question's state" and "An answered

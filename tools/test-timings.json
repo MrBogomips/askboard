@@ -18,7 +18,7 @@
     "packages/server/test/board-host/widget-protocol.test.ts": 2500,
     "packages/contract/test/widget-registry.test.ts": 2235,
     "packages/server/test/board-host/presence.test.ts": 2139,
-    "packages/hooks/test/runner.test.ts": 2073,
+    "packages/server/test/hooks/runner.test.ts": 2073,
     "packages/server/test/mcp-tools/session-process.test.ts": 1795,
     "packages/server/test/session-process.test.ts": 1788,
     "packages/server/test/session-process-notices.test.ts": 1706,

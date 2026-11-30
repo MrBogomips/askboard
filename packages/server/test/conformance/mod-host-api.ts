@@ -231,7 +231,7 @@ const strict = <T extends object>(target: T, name: string, problems: string[]): 
     },
   });
 
-// The client mode's exchange, from its command line and its outcome (packages/hooks/src/client.ts).
+// The client mode's exchange, from its command line and its outcome (packages/server/src/hooks/client.ts).
 const clientExchange = (argv: readonly string[], result: RunResult): Exchange => {
   const [path = "", body] = argv.slice(argv.indexOf("client") + 1);
   const answered = result.exitCode === 0;

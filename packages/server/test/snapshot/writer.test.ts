@@ -24,8 +24,8 @@ import {
   fixtureViewManifest,
   lifecycleSnapshotData,
 } from "@askboard/contract/fixtures";
-import { BoardSetupError, type Randomness, SnapshotWriteError } from "../../src/core/index.ts";
 import { assemble, type ChunkSources } from "@askboard/view/assemble";
+import { BoardSetupError, type Randomness, SnapshotWriteError } from "../../src/core/index.ts";
 import type { SnapshotFileSystem } from "../../src/snapshot/file-system.ts";
 import type { FolderResult } from "../../src/snapshot/files.ts";
 import {

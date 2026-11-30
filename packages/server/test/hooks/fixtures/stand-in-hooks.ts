@@ -2,7 +2,12 @@
 // once and outputs it, so the process tests see the runner's request and output alone.
 
 import { LOCAL_API_ROUTES } from "@askboard/contract";
-import { HOOK_EVENTS, type HookHandler, type HookHandlers, hookProcess } from "../../../src/hooks/index.ts";
+import {
+  HOOK_EVENTS,
+  type HookHandler,
+  type HookHandlers,
+  hookProcess,
+} from "../../../src/hooks/index.ts";
 
 const asksTheRule: HookHandler = async ({ localApi }) => {
   const { rule } = await localApi.exchange(

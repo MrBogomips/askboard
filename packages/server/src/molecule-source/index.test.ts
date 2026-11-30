@@ -200,6 +200,10 @@ describe("only shipped molecules", () => {
       .scanImports(source)
       .map(({ path }) => path);
     expect(imports.length).toBeGreaterThan(0);
-    for (const path of imports) expect(path).toStartWith("@askboard/");
+    // The workspace packages and the two folders of the server the adapter composes, by their index.
+    const allowed = ["../core/index.ts", "../molecules/index.ts"];
+    for (const path of imports) {
+      expect(path.startsWith("@askboard/") || allowed.includes(path)).toBe(true);
+    }
   });
 });

@@ -7,8 +7,8 @@
 
 import { createServer, type Server } from "node:http";
 import { BOARD_PORT_RANGE, boardLink } from "@askboard/contract";
-import type { AskCore, BoardAddress } from "../core/index.ts";
 import { type ServerOptions, WebSocketServer } from "ws";
+import type { AskCore, BoardAddress } from "../core/index.ts";
 import { Boards, CLOSE_GRACE_MS, MESSAGE_MAX_BYTES, type SocketLimits } from "./boards.ts";
 import type { EditorCommand, EditorSpawn } from "./editor.ts";
 import { handleRequest, handleUpgrade } from "./http.ts";

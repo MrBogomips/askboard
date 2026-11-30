@@ -6,12 +6,12 @@ import {
   type OpenAsk,
   OUTPUT_FORMAT_VERSION,
 } from "@askboard/contract";
-import type { StopAsk } from "../../../src/core/index.ts";
 import {
   blockDecision,
   fitStop,
   OPEN_ASKS_MAX_BYTES,
 } from "../../../src/board-host/local-api/stop-block.ts";
+import type { StopAsk } from "../../../src/core/index.ts";
 
 // Board-host spec, Stop decisions (review fix, task 13.5): the block holds the events above
 // `received` in order up to the response limit, leaving room for the open asks, and cut only

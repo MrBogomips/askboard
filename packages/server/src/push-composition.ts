@@ -8,7 +8,6 @@
 import { realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute } from "node:path";
 import { type AskingRule, BACKGROUND_THRESHOLD_VARIABLE } from "@askboard/contract";
-import { type AskCore, backgroundThreshold, type CorePorts } from "./core/index.ts";
 import {
   createLocalApi,
   createOrigins,
@@ -17,6 +16,7 @@ import {
   RecordTable,
   readParentArgv,
 } from "./board-host/index.ts";
+import { type AskCore, backgroundThreshold, type CorePorts } from "./core/index.ts";
 import { runCommand } from "./identity.ts";
 import { type Diagnostics, note, type ToolDeps } from "./mcp-tools/index.ts";
 import { createNotices, createNotifier, type Environment } from "./notifier/index.ts";

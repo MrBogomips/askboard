@@ -31,7 +31,7 @@ const uj2 = await Bun.file(
 afterAll(removeViews);
 
 // The shipped definitions, read by path: board-host may not import the molecule-source unit.
-const SHIPPED = join(import.meta.dir, "../../../molecules/src");
+const SHIPPED = join(import.meta.dir, "../../src/molecules");
 const definitions = await Promise.all(
   ["wbs-pert/wbs-pert.json", "gantt-plan/gantt-plan.json"].map((file) =>
     Bun.file(join(SHIPPED, file)).json(),

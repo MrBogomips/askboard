@@ -134,56 +134,93 @@ const REFERENCES =
 
 /** The direct reads in `core`'s sources (layouts, tasks 2.1 and 2.2). */
 const CORE_READS: readonly Read[] = [
-  { file: "packages/core/src/graph-check.ts", text: "item.props.items", reason: START },
-  { file: "packages/core/src/core.ts", text: "first.props.items[0]", reason: AREA },
+  { file: "packages/server/src/core/graph-check.ts", text: "item.props.items", reason: START },
+  { file: "packages/server/src/core/core.ts", text: "first.props.items[0]", reason: AREA },
   {
-    file: "packages/core/src/ask.ts",
+    file: "packages/server/src/core/ask.ts",
     text: "boardQuestion(question).props.items",
     reason: "a context item's pointer source: context items stay in the question's own items",
   },
-  { file: "packages/core/src/context/board-props.ts", text: "...rest } = props", reason: CONTEXT },
-  { file: "packages/core/src/context/fetch-item.ts", text: "item.props.items", reason: AREA },
-  { file: "packages/core/src/context/fetch-item.ts", text: "{ items } = props", reason: CONTEXT },
-  { file: "packages/core/src/context/resolve.ts", text: "props.items", reason: CONTEXT, count: 3 },
-  { file: "packages/core/src/context/warnings.ts", text: "props.items", reason: CONTEXT },
   {
-    file: "packages/core/src/lifecycle/model.ts",
+    file: "packages/server/src/core/context/board-props.ts",
+    text: "...rest } = props",
+    reason: CONTEXT,
+  },
+  {
+    file: "packages/server/src/core/context/fetch-item.ts",
+    text: "item.props.items",
+    reason: AREA,
+  },
+  {
+    file: "packages/server/src/core/context/fetch-item.ts",
+    text: "{ items } = props",
+    reason: CONTEXT,
+  },
+  {
+    file: "packages/server/src/core/context/resolve.ts",
+    text: "props.items",
+    reason: CONTEXT,
+    count: 3,
+  },
+  { file: "packages/server/src/core/context/warnings.ts", text: "props.items", reason: CONTEXT },
+  {
+    file: "packages/server/src/core/lifecycle/model.ts",
     text: "item.props.items",
     reason: AREA,
     count: 2,
   },
-  { file: "packages/core/src/lifecycle/updates.ts", text: "item.props.items", reason: AREA },
-  { file: "packages/core/src/lifecycle/widget-fetch.ts", text: "area.props.items", reason: AREA },
-  { file: "packages/core/src/lifecycle/model.ts", text: "{ items } = (props", reason: START },
-  { file: "packages/core/src/lifecycle/unchanged.ts", text: "{ items } = props", reason: START },
+  { file: "packages/server/src/core/lifecycle/updates.ts", text: "item.props.items", reason: AREA },
   {
-    file: "packages/core/src/lifecycle/widget-fetch.ts",
+    file: "packages/server/src/core/lifecycle/widget-fetch.ts",
+    text: "area.props.items",
+    reason: AREA,
+  },
+  {
+    file: "packages/server/src/core/lifecycle/model.ts",
+    text: "{ items } = (props",
+    reason: START,
+  },
+  {
+    file: "packages/server/src/core/lifecycle/unchanged.ts",
+    text: "{ items } = props",
+    reason: START,
+  },
+  {
+    file: "packages/server/src/core/lifecycle/widget-fetch.ts",
     text: "{ items } = props",
     reason: REFERENCES,
   },
-  { file: "packages/core/src/lifecycle/widget-fetch.ts", text: "{ items = [] }", reason: START },
-  { file: "packages/core/src/lifecycle/widget-update.ts", text: "{ items }", reason: START },
   {
-    file: "packages/core/src/lifecycle/widget-values.ts",
+    file: "packages/server/src/core/lifecycle/widget-fetch.ts",
+    text: "{ items = [] }",
+    reason: START,
+  },
+  { file: "packages/server/src/core/lifecycle/widget-update.ts", text: "{ items }", reason: START },
+  {
+    file: "packages/server/src/core/lifecycle/widget-values.ts",
     text: "{ items } = props",
     reason: START,
     count: 2,
   },
-  { file: "packages/core/src/molecules/addressing.ts", text: "question.props as", reason: START },
   {
-    file: "packages/core/src/molecules/expand.ts",
+    file: "packages/server/src/core/molecules/addressing.ts",
+    text: "question.props as",
+    reason: START,
+  },
+  {
+    file: "packages/server/src/core/molecules/expand.ts",
     text: "props.items",
     reason: MOLECULES,
     count: 2,
   },
   {
-    file: "packages/core/src/molecules/expand.ts",
+    file: "packages/server/src/core/molecules/expand.ts",
     text: '"props", "items"',
     reason: MOLECULES,
     count: 3,
   },
   {
-    file: "packages/core/src/molecules/references.ts",
+    file: "packages/server/src/core/molecules/references.ts",
     text: "props.items",
     reason: MOLECULES,
     count: 2,
@@ -431,10 +468,15 @@ export const guardProblems = (sources: readonly Source[], table: readonly Read[]
 
 const root = join(import.meta.dir, "..");
 
+// `core` is a folder of the server; the server's own sources are the rest of its src.
+const folderOf = (name: string): string =>
+  name === "core" ? join("packages", "server", "src", "core") : join("packages", name, "src");
+
 const sourcesOf = async (name: string): Promise<Source[]> => {
-  const base = join(root, "packages", name, "src");
+  const base = join(root, folderOf(name));
   const paths = [...new Bun.Glob("**/*.{ts,tsx}").scanSync({ cwd: base })]
     .filter((path) => !/\.test\.tsx?$/.test(path) && path !== "nested-items.ts")
+    .filter((path) => name !== "server" || !path.startsWith("core/"))
     .sort();
   return Promise.all(
     paths.map(async (path) => ({
@@ -487,7 +529,7 @@ describe("the source guard of nested items", () => {
   for (const name of ["core", "compute", "server", "view", "widgets"]) {
     test(`fails on a planted direct read in a ${name} source`, async () => {
       const sources = await sourcesOf(name);
-      const file = `packages/${name}/src/planted.ts`;
+      const file = `${folderOf(name)}/planted.ts`;
       const text = "export const first = (q: Q) => q.props.items[0];\n";
       expect(guardProblems([...sources, { file, text }], TABLES[name] ?? [])).toEqual([
         `${file}: unlisted direct read of items: export const first = (q: Q) => q.props.items[0];`,

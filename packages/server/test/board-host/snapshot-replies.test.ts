@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { BOARD_CLOSE_CODES, BOARD_PROTOCOL_VERSION } from "@askboard/contract";
 import { validateBoardMessage } from "@askboard/contract/validate";
-import { BoardSetupError, type SnapshotOutcome } from "../../src/core/index.ts";
 import { createBoardHost } from "../../src/board-host/index.ts";
+import { BoardSetupError, type SnapshotOutcome } from "../../src/core/index.ts";
 import { type FakeHostCore, fakeHostCore, plainView, SNAPSHOT_PATH } from "./fake-core.ts";
 import { type BoardSocket, freeRange, openSocket, removeViews, writeView } from "./helpers.ts";
 
