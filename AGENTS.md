@@ -79,14 +79,23 @@ The Issues of `MrBogomips/askboard` are the authoritative backlog: the PO's requ
 - **Never** put a board link (it carries the token in `?t=`), a token or a session file in an Issue. The repository is public: nothing of the PO's other work (a client, a project, a document, a screenshot of one); reproduce on neutral content.
 - A proposed default is not the PO's answer: work that depends on it waits; an unattended run that takes a default records it and leaves `needs-po` on.
 
+## Small-change lane
+
+A change that adds under 150 source lines (`packages/*/src`, tests not counted) and alters no requirement (FR, NFR), no AD and no contract schema needs no OpenSpec change, no architect and no as-built note.
+
+- The session that picks up the Issue decides the lane, from the Issue's content; the pull request body names it ("Lane: small change" or "Lane: OpenSpec change").
+- It starts from its Issue, is written tests first, gets one review (`askboard-spec-reviewer` acting as a plain code reviewer on the diff; `askboard-security-reviewer` only on the paths that already trigger it), and goes out as one pull request that says `Closes #n`.
+- A change that turns out to exceed the limit or to alter a requirement, an AD or a schema becomes an OpenSpec change.
+
 ## OpenSpec workflow and commands
 
 OpenSpec 2.0.0, schema `spec-driven`; run it as `npx --yes @fission-ai/openspec@2.0.0 <command>`, never a global `openspec` of another version (the OpenSpec skills call a bare `openspec`, so a global one must be 2.0.0 too). The rules for its artifacts are in the `context` field of `openspec/config.yaml`, which every OpenSpec workflow reads: change them there, not here; its `rules` and `operations` wire in the agent harness.
 
 - Create, change and archive its artifacts only through its workflow, under `openspec/changes/<id>/`; `openspec/specs/` changes only through sync or archive.
 - A proposal cites `Issue: #n` beside the FR, NFR and AD IDs it serves, one line per Issue it resolves.
-- A change records what it built in its own note, `docs/as-built/<change-id>.md`, never in this file. What it leaves to the PO is an Issue.
-- Archive a change only after its pull request is merged.
+- An OpenSpec change records what it built in its own note, `docs/as-built/<change-id>.md`, never in this file. What it leaves to the PO is an Issue.
+- Sync and archive are the last commit of the change's own pull request, made after the review is clean and before the pull request is opened or marked ready; there is no second archive pull request. A pull request closed unmerged takes its archive with it.
+- A task in `tasks.md` is one line, at most 30 per change; context goes in `design.md` (`openspec/config.yaml`).
 - The steps: explore (never writes code), propose (all artifacts, then stops), update (revises a change's artifacts), apply, verify, sync, archive; the skills `openspec-explore`, `openspec-propose`, `openspec-update-change`, `openspec-apply-change`, `openspec-verify-change`, `openspec-sync-specs`, `openspec-archive-change`. Without them, the CLI: `new change <id>`, `instructions <artifact> --change <id>`, `status --change <id>`, `validate <id> --strict`, `instructions apply --change <id>`, `archive <id>`.
 - `openspec validate --all --strict --no-interactive` is what CI runs. The `openspec update` CLI command regenerates OpenSpec's skills and is unrelated to the update step; after it, regenerate the Codex files.
 - Keep one OpenSpec version everywhere: the local CLI, the CI pin in `openspec.yml` and the `generatedBy` of the generated skills.
@@ -149,8 +158,8 @@ bun tools/release/version.ts <x.y.z>                 # one version in every mani
 ## Git and pull requests
 
 - Work on a branch in a worktree based on `origin/main`: one change, one worktree, one branch (Git / PR Working Policy).
-- Agents never merge into `main` or push to it: every change goes through a pull request, which the PO merges. The one exception is a small fix (documents, typos, configuration) that the PO commits on `main` or asks to have committed there.
-- Conventional commits: `<type>(<scope>): <description>`, type `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` or `ci`, the scope optional (a package or a change). A commit body may say `Refs #n`; only a pull request body says `Closes #n`; an archive pull request says `Refs #n`.
+- Agents never merge into `main` or push to it: every change, small or OpenSpec, goes through a pull request, which the PO merges. The one exception is a small fix (documents, typos, configuration) that the PO commits on `main` or asks to have committed there.
+- Conventional commits: `<type>(<scope>): <description>`, type `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` or `ci`, the scope optional (a package or a change). A commit body may say `Refs #n`; only a pull request body says `Closes #n`.
 - Before a pull request, run the checks in Development commands for what the change touches. The body says what changed and why, the checks run and their results, the `Closes` or `Refs` line, and what is left for the PO.
 - No AI attribution of any kind: no tool, model or vendor named as author, co-author or generator; no co-author or session trailers; no links to an assistant's sessions or service; no "generated with" notes or badges. This holds for commits, pull requests, Issues, comments, code comments and documents.
 
