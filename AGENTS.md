@@ -125,7 +125,7 @@ bun run build:skills                                 # regenerate skills/askboar
 bun run build                                        # build:server (dist/askboard.mjs), build:view (dist/view/), build:mod (hooks/askboard-mod.js)
 bun run test:e2e                                     # after a build: every browser file in every engine installed, then the perf files, then conformance on Node in AD-1's three configurations
 bun run test:e2e:smoke                               # after a build: the smoke set in Chromium, then conformance on Node (what every pull request runs)
-bun packages/view/test/browser/run.ts --set smoke|full|perf|all   # --workers <n>, --shard <k>/<n>, --engines a,b, --update-timings, --timings-out <file>; -- <bun test arguments> after another option
+bun packages/view/test/browser/run.ts --set smoke|full|perf|all   # --workers <n>, --shard <k>/<n>, --engines a,b, --update-timings (unsharded full set: refreshes timings/chromium.json by hand); -- <bun test arguments> after another option
 bun tools/release/version.ts <x.y.z>                 # one version in every manifest and bun.lock
 ```
 

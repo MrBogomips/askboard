@@ -4,7 +4,6 @@
     "tools/build/view.test.ts": 12094,
     "packages/widgets/test/component-facts.test.ts": 10663,
     "tools/release/publish.test.ts": 8766,
-    "tools/pattern-timing.test.ts": 8626,
     "packages/bench/test/cli.test.ts": 8286,
     "tools/release/start-script.test.ts": 7513,
     "tools/release/smoke.test.ts": 7188,
