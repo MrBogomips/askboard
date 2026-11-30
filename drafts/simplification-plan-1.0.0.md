@@ -54,9 +54,9 @@ Steps 1, 3 and 7 start together; the others follow in order, because each rewrit
 | # | State | Pull request | Notes |
 |---|---|---|---|
 | 0 | done | | |
-| 1 | in review | #277 | |
-| 2 | pending | | |
-| 3 | pending | | |
+| 1 | done | #277 | |
+| 2 | in review | #PR | |
+| 3 | done | #279 | |
 | 4 | pending | | |
 | 5 | pending | | |
 | 6 | pending | | |
