@@ -10,7 +10,7 @@ import {
   type EngineScalar,
   type EngineValue,
   isEngineError,
-} from "./port.ts";
+} from "./types.ts";
 import { compare, err, finite, toNumber } from "./values.ts";
 
 const COMPARISONS: Readonly<Record<string, (c: number) => boolean>> = {

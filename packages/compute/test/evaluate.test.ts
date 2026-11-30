@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createOwnEngine } from "../src/engine/own-engine.ts";
-import type { EngineCell, EngineValue, FormulaEngine } from "../src/engine/port.ts";
+import { OwnEngine } from "../src/engine/own-engine.ts";
+import type { EngineCell, EngineValue } from "../src/engine/types.ts";
 import { evaluateGraph } from "../src/evaluate.ts";
 import { buildGraph } from "../src/graph/build.ts";
 import type { FieldInput, GraphItem } from "../src/source.ts";
@@ -29,25 +29,20 @@ const plan: GraphItem = {
   },
 };
 
-/** An engine that records what it is given, around the own engine. */
-const spy = (): FormulaEngine & { cells: readonly EngineCell[]; sets: [number, EngineValue][] } => {
-  const inner = createOwnEngine();
-  const recorder = {
-    cells: [] as readonly EngineCell[],
-    sets: [] as [number, EngineValue][],
-    load: (cells: readonly EngineCell[]) => {
-      recorder.cells = cells;
-      inner.load(cells);
-    },
-    set: (name: number, value: EngineValue) => {
-      recorder.sets.push([name, value]);
-      inner.set(name, value);
-    },
-    recalc: () => inner.recalc(),
-    read: (name: number) => inner.read(name),
-  };
-  return recorder;
-};
+/** An engine that records what it is given. */
+class Spy extends OwnEngine {
+  cells: readonly EngineCell[] = [];
+  sets: [number, EngineValue][] = [];
+  override load(cells: readonly EngineCell[]): void {
+    this.cells = cells;
+    super.load(cells);
+  }
+  override set(name: number, value: EngineValue): void {
+    this.sets.push([name, value]);
+    super.set(name, value);
+  }
+}
+const spy = (): Spy => new Spy();
 
 describe("the adapter", () => {
   test("gives the engine one cell per node, in document order, with no ID in it", () => {

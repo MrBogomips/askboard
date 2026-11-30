@@ -86,8 +86,7 @@ an entry, the fix that worked there is usually the fix task to propose.
 
 - **Rule:** bind `127.0.0.1` (a container interface only on opt-in); `Host` a loopback name; `Origin`,
   if present, `http://` plus `Host`, and required on upgrades and non-GET/HEAD; the local API is a
-  Unix socket refusing any `Origin`; no outbound connection but the launcher's pinned, hash-checked
-  fetch; hooks never fetch.
+  Unix socket refusing any `Origin`; no outbound connection at all; hooks never fetch.
 - **Where:** `board-host/listener.ts`, `gate.ts`, `local-api/http.ts`, `bench/src/answerer/board.ts`.
 - **Went wrong:** a target `new URL` cannot parse (`/\[`) threw in the `upgrade` event, which could end
   the process (#8); the benchmark answerer followed any board link (#10).

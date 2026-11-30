@@ -2,7 +2,7 @@
 // object; every other value is a primitive, and null is an empty cell.
 
 import type { FormulaErrorKind } from "@askboard/contract";
-import { type EngineError, type EngineScalar, type EngineValue, isEngineError } from "./port.ts";
+import { type EngineError, type EngineScalar, type EngineValue, isEngineError } from "./types.ts";
 
 export const err = (kind: FormulaErrorKind, origin: number, detail?: string): EngineError =>
   detail === undefined ? { kind, origin } : { kind, origin, detail };
