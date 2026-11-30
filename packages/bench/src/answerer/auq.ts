@@ -45,17 +45,18 @@ const asInput = (value: unknown): AuqInput | undefined =>
     ? (value as AuqInput)
     : undefined;
 
+const labelsOf = (question: AuqQuestion): string[] => question.options.map((o) => o.label);
+
 /** The input with the plan's answers; answers already present are kept as they are. */
 export const answeredInput = (
   input: AuqInput,
   plan: readonly PlanEntry[],
 ): { input: AuqInput; matched: boolean[] } => {
-  const picks = input.questions.map((question) =>
-    chooseFor(
-      plan,
-      question.options.map((option) => option.label),
-    ),
-  );
+  const entryOf = (question: AuqQuestion) =>
+    plan.find(
+      (entry) => entry.detail !== undefined && chooseFor([entry], labelsOf(question)).matched,
+    );
+  const picks = input.questions.map((question) => chooseFor(plan, labelsOf(question)));
   const matched = picks.map((pick) => pick.matched);
   if (input.answers !== undefined && Object.keys(input.answers).length > 0) {
     return { input, matched };
@@ -63,7 +64,9 @@ export const answeredInput = (
   const answers = Object.fromEntries(
     input.questions.map((question, index) => [
       question.question,
-      (picks[index]?.choice ?? []).join(", "),
+      input.questions[index] === undefined
+        ? ""
+        : (entryOf(input.questions[index])?.detail ?? (picks[index]?.choice ?? []).join(", ")),
     ]),
   );
   return { input: { ...input, answers }, matched };

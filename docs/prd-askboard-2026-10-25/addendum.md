@@ -119,6 +119,20 @@ From the research (§5, §7); the counting rules are those the PRD adopts in FR-
 - **Scripted answerer:** an AskBoard test mode or a headless browser; AskUserQuestion is answered by a `PreToolUse` hook or the SDK's `canUseTool`, with a permission host under `-p`.
 - **Runs:** 5 per case, medians compared (FR-32); the research also reports p90.
 
+### Rich cases
+
+The seed cases S1 to S7 (SOLUTION-DESIGN §7) are plain questions or need widgets; the comparison that decides whether AskBoard is worth having is on rich questions (SM-1 to SM-4, rich targets), as whole tasks:
+
+| Case | Task | Scripted user |
+|---|---|---|
+| R1 | Eight interdependent decisions, each with a recommended option | One option by label per decision, three of them not the recommended one |
+| R2 | Five choices whose options cite requirement and decision IDs, the text of the IDs in `requirements.md` | One option by label per choice |
+| R3 | A 12-row work-breakdown table in `wbs.md` to review, correct and approve | "Approve with corrections", two estimates corrected |
+
+- Both arms get the same prompt, apart from the sentences naming the tool, the same files and the same scripted answers; both may `Read`. AskUserQuestion asks in rounds of at most four questions (equal batch sizes), AskBoard in as few asks as the agent chooses. In R3 the AskBoard user edits the table's cells and the AskUserQuestion user types the same corrections.
+- The agent ends with a fixed reply (`D1: <label>` lines, `Q1: <label>` lines, or `DECISION`, `WP-nn` and `TOTAL` lines) that the benchmark compares with the expected values: a run is complete and correct, incomplete, or incorrect.
+- A rich run is measured as a whole: tokens in and out summed over the session's requests, turns, wall time and cost as `claude -p` reports them, ask calls and correctness; the report gives medians and ranges per case and arm, the cost per question and per 100, every invalid run with its reason, and the break-even of AskBoard's extra context.
+
 ### Cost model for 100 questions
 
 From §6.2:

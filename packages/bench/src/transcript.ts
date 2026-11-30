@@ -235,7 +235,18 @@ export type Init = {
   readonly mcpServers: readonly { readonly name: string; readonly status: string }[];
   readonly plugins: readonly { readonly name: string; readonly path: string }[];
   readonly skills: readonly string[];
-  readonly result: { readonly subtype: string; readonly isError: boolean } | undefined;
+  readonly result:
+    | {
+        readonly subtype: string;
+        readonly isError: boolean;
+        /** The run's own figures, as `claude -p` reports them in its final message. */
+        readonly costUsd?: number;
+        readonly turns?: number;
+        readonly durationMs?: number;
+        /** The agent's final reply. */
+        readonly text?: string;
+      }
+    | undefined;
 };
 
 const listOf = <T>(value: unknown, pick: (item: Row) => T): T[] =>
@@ -262,6 +273,15 @@ export const parseInit = (stream: string): Init | undefined => {
     result:
       result === undefined
         ? undefined
-        : { subtype: String(result.subtype), isError: result.is_error === true },
+        : {
+            subtype: String(result.subtype),
+            isError: result.is_error === true,
+            ...(typeof result.total_cost_usd === "number"
+              ? { costUsd: result.total_cost_usd }
+              : {}),
+            ...(typeof result.num_turns === "number" ? { turns: result.num_turns } : {}),
+            ...(typeof result.duration_ms === "number" ? { durationMs: result.duration_ms } : {}),
+            ...(typeof result.result === "string" ? { text: result.result } : {}),
+          },
   };
 };

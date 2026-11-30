@@ -10,14 +10,15 @@ import {
   PERMISSION_SERVER,
   PERMISSION_TOOL_NAME,
 } from "./answerer/permission-host.ts";
-import { type Arm, answerPlan, CASES, type CaseId } from "./scenarios.ts";
+import { type BenchCaseId, isRichId, RICH_CASES, richPlan } from "./rich.ts";
+import { type Arm, answerPlan, CASES } from "./scenarios.ts";
 import type { RunSettings } from "./settings.ts";
 
 export const AUQ_HOOK = fileURLToPath(new URL("./answerer/auq-hook-main.ts", import.meta.url));
 
 /** One run of a case in an arm. */
 export type CaseRun = {
-  readonly caseId: CaseId;
+  readonly caseId: BenchCaseId;
   readonly arm: Arm;
   readonly run: number;
   /** The run's folder under `.askboard/bench/<run>/cases/`. */
@@ -71,25 +72,30 @@ export const cleanEnv = (
 
 const ASKBOARD_SKILL_RULE = "Skill(askboard:askboard)";
 
-const ASKBOARD_TOOLS = [
-  "mcp__plugin_askboard_askboard__ask",
-  "mcp__plugin_askboard_askboard__collect",
-  "mcp__askboard__ask",
-  "mcp__askboard__collect",
-];
+// Every tool of AskBoard is pre-approved, as AskUserQuestion is: a rich ask may need `fetch` to read
+// a derived value, and a denied tool would cost the arm an answer it asked for.
+const ASKBOARD_TOOL_NAMES = ["ask", "collect", "fetch", "update", "snapshot"];
+const ASKBOARD_TOOLS = ASKBOARD_TOOL_NAMES.flatMap((name) => [
+  `mcp__plugin_askboard_askboard__${name}`,
+  `mcp__askboard__${name}`,
+]);
 
 // The baseline gets the AskBoard arm's tools but Skill, so that the two first requests differ only by
 // AskBoard and what it adds: the skill's listing entry is part of T (askboard-skills, decision 9).
 // The AskBoard arm lists the Skill tool but allows only AskBoard's skill: a bare `Skill` rule would
 // pre-approve every skill the session lists.
 const toolsOf = (run: CaseRun): { tools: string[]; allowed: string[] } => {
-  if (run.arm === "auq") return { tools: [AUQ_TOOL, "ToolSearch"], allowed: ["ToolSearch"] };
-  const agent = CASES[run.caseId].fromSubagent ? ["Agent"] : [];
+  // A rich case has the agent read the project's files, in both arms.
+  const read = isRichId(run.caseId) ? ["Read"] : [];
+  if (run.arm === "auq") {
+    return { tools: [AUQ_TOOL, "ToolSearch", ...read], allowed: ["ToolSearch", ...read] };
+  }
+  const agent = !isRichId(run.caseId) && CASES[run.caseId].fromSubagent ? ["Agent"] : [];
   const listed = run.arm === "askboard" ? ["Skill"] : [];
   const allowedSkill = run.arm === "askboard" ? [ASKBOARD_SKILL_RULE] : [];
   return {
-    tools: ["ToolSearch", ...listed, ...agent],
-    allowed: [...ASKBOARD_TOOLS, "ToolSearch", ...allowedSkill, ...agent],
+    tools: ["ToolSearch", ...listed, ...agent, ...read],
+    allowed: [...ASKBOARD_TOOLS, "ToolSearch", ...allowedSkill, ...agent, ...read],
   };
 };
 
@@ -171,7 +177,18 @@ export const buildLaunch = (
     ...(legacy ? { MCP_PROTOCOL_NEGOTIATION: "legacy" } : {}),
   };
   const files = [
-    { path: paths.plan, content: JSON.stringify(answerPlan(CASES[run.caseId]), null, 2) },
+    {
+      path: paths.plan,
+      content: JSON.stringify(
+        isRichId(run.caseId) ? richPlan(run.caseId) : answerPlan(CASES[run.caseId]),
+        null,
+        2,
+      ),
+    },
+    ...(isRichId(run.caseId) ? RICH_CASES[run.caseId].files : []).map((file) => ({
+      path: join(run.project, file.name),
+      content: file.content,
+    })),
     { path: path("run-settings.json"), content: JSON.stringify(runSettings, null, 2) },
     ...(arm === "askboard"
       ? [{ path: path("browser.sh"), content: browserScript(paths), mode: 0o755 }]

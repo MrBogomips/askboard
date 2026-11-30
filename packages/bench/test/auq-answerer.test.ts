@@ -37,6 +37,30 @@ const hookInput = (questions: unknown[]) => ({
 });
 
 describe("the AskUserQuestion answerer", () => {
+  test("an entry with detail answers in those words, as a user typing it would; 8 questions in 2 calls match the plan", () => {
+    const review = [
+      {
+        labels: ["Approve", "Reject"],
+        choice: ["Approve"],
+        detail: "Approve, but WP-04 is 8 days.",
+      },
+    ];
+    const question = {
+      question: "Review?",
+      header: "R",
+      multiSelect: false,
+      options: [{ label: "Approve" }, { label: "Reject" }],
+    };
+    const { input, matched } = answeredInput({ questions: [question] }, review);
+    expect(input.answers).toEqual({ "Review?": "Approve, but WP-04 is 8 days." });
+    expect(matched).toEqual([true]);
+    const marked = {
+      ...question,
+      options: [{ label: "Approve (Recommended)" }, { label: "Reject" }],
+    };
+    expect(answeredInput({ questions: [marked] }, review).matched).toEqual([true]);
+  });
+
   test("answers each question with the plan's label, keyed by its text", () => {
     const { input, matched } = answeredInput({ questions: [auqQuestion(0), auqQuestion(1)] }, plan);
     expect(input).toEqual({
