@@ -45,7 +45,7 @@ Steps 1, 3 and 7 start together; the others follow in order, because each rewrit
 | 3 | Scope | `ROADMAP.md` and the PRD: 13 widgets for 1.0.0; #125 to #129 and #90 moved to after 1.0.0 with a comment. | 0 |
 | 4 | Unshipped configurations | Codex interop (the `setup.sh` block, the `codex` CI job, the AGENTS section); the Bun executable, its launcher and cache (AD-19 and AD-22 amended in place); the `FormulaEngine` port, the own engine called directly. | 2 |
 | 5 | Tools | Remove the checks that guard nothing shipped once steps 2 and 4 are in (test-timing tables, shard merging, engine-specific runner options); keep `check:imports`, `check:licences`, `check:skills` and the chunk-size guard. The step lists what it removed and the lines saved. | 4 |
-| 6 | Packages | Ten packages to six: `core`, `hooks` and `molecules` move into `server` as folders; AD-1's diagram and `check:imports` follow. Behaviour unchanged, proven by the unchanged test suite. | 5 |
+| 6 | Packages | Ten packages to seven: `core`, `hooks` and `molecules` move into `server` as folders; AD-1's diagram and `check:imports` follow. Behaviour unchanged, proven by the unchanged test suite. | 5 |
 | 7 | Benchmark | `early-benchmark` rebased on `simplify`, completed, run under the cap; the result on #132. | 0 |
 | 8 | Hand over | One pull request `simplify` → `main` with the lines removed per step and what is left; the Issue on Tree, Gantt and Table; an Issue listing the browser cases worth moving to unit tests (not done in this run). | all |
 
