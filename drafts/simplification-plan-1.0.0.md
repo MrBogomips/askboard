@@ -76,3 +76,16 @@ Run closed on 2026-11-30. Against `main`: 401 files changed, 1,546 lines added, 
 - The unit tests are load-sensitive: under a busy machine `check:agent` failed on a different timing test at each run (#219 is one of them); CI was green.
 - The browser suites still start the session process on Bun while conformance runs on Node.
 - `openspec/specs/view-and-widgets/spec.md` line 2814 still names WebKit in a rendering-time requirement.
+
+## Round two (2026-11-30 to 2026-12-01)
+
+The PO's answers on the list above: the pull request `simplify` to `main` merged (#293); Tree, Gantt and Table stay editable (#278 closed); the benchmark stays; the eleven Firefox and WebKit Issues stay open, to be judged again if those engines return; the release gate on Chromium alone is accepted.
+
+| Work | State | Pull request | Notes |
+|---|---|---|---|
+| Browser cases to unit tests | merged into `simplify-2` | #296 | 19 cases moved; about 300 lines saved. #287 stays open, with the advice to stop there |
+| Rich-question benchmark | merged into `simplify-2` | #297 | Cases R1 to R3 on two models: AskBoard costs 1.2 to 3.1 times more per run, correctness equal. Results on #132 |
+| `simplify-2` to `main` | open, green | #298 | The PO merges or drops it |
+| Trim of the tools' tests | open, green | #295 | A proposal, the answer to #290: about 2,620 lines fewer |
+
+Left to the PO after round two: #298 and #295; #132, #287 and #290; the UX test proposed in `drafts/ux-test-proposal-1.0.0.md`; a trial of the WBS as a skill of the sibling `pm-artifacts` plugin, measured on case R3, handed to another session.
