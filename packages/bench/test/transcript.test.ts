@@ -173,7 +173,15 @@ describe("parseInit", () => {
         skills: ["askboard:askboard", 3],
       }),
       "garbage",
-      JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 6 }),
+      JSON.stringify({
+        type: "result",
+        subtype: "success",
+        is_error: false,
+        num_turns: 6,
+        total_cost_usd: 0.0123,
+        duration_ms: 9000,
+        result: "D1: Kubernetes",
+      }),
     ].join("\n");
     expect(parseInit(stream)).toEqual({
       model: "claude-opus-5-5",
@@ -185,7 +193,14 @@ describe("parseInit", () => {
       ],
       plugins: [{ name: "askboard", path: "/repo" }],
       skills: ["askboard:askboard"],
-      result: { subtype: "success", isError: false },
+      result: {
+        subtype: "success",
+        isError: false,
+        turns: 6,
+        costUsd: 0.0123,
+        durationMs: 9000,
+        text: "D1: Kubernetes",
+      },
     });
     expect(parseInit("")).toBeUndefined();
   });

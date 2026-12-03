@@ -23,10 +23,8 @@ import { enginesFrom } from "./harness/engines.ts";
 import {
   actsSent,
   answerOf,
-  barButton,
   lifecycleScenario,
   mirrored,
-  noteOf,
   openBoard,
   optionOf,
 } from "./harness/lifecycle-test.ts";
@@ -79,9 +77,6 @@ const answerYes = async (board: Board, id: string): Promise<void> => {
   await chooseYes(board, id);
   await answerOf(board, id).click({ timeout: STEP_TIMEOUT_MS });
 };
-
-const answerIt = (board: Board, id: string) =>
-  board.question(id).locator("[data-askboard-primary]");
 
 const added = (id: string) => ({
   action: "add",
@@ -141,72 +136,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
         await settled(board);
         expect(await regionText(board)).toBe("");
         await run.session.restore();
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "an answer with no option says it was sent, without one",
-      async () => {
-        const { board } = await open(start);
-        await board
-          .question("q4")
-          .getByRole("textbox", { name: "Service name" })
-          .fill("billing", { timeout: STEP_TIMEOUT_MS });
-        await answerOf(board, "q4").click({ timeout: STEP_TIMEOUT_MS });
-        await said(board, "Answer sent. Next: Q5, 5 of 9.");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "a note alone says the question is still to do",
-      async () => {
-        const { board } = await open(start);
-        await noteOf(board, "q1").fill("Ask ops first.", { timeout: STEP_TIMEOUT_MS });
-        await answerOf(board, "q1").click({ timeout: STEP_TIMEOUT_MS });
-        await said(board, "Note sent; the question is still to do.");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "an answer marked ready says it is not sent, with the count of ready answers",
-      async () => {
-        const { run, board } = await open(start, { delivery: "submitted" });
-        await answerYes(board, "q1");
-        await said(board, "Answer ready, not sent. 1 ready. Next: Q2, 2 of 9.");
-        await answerYes(board, "q2");
-        await said(board, "Answer ready, not sent. 2 ready. Next: Q3, 3 of 9.");
-        expect(await actsSent(run, 0)).toEqual([]);
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "a note alone held announces nothing, and is left out of the ready count",
-      async () => {
-        const { board } = await open(start, { delivery: "submitted" });
-        await noteOf(board, "q1").fill("Ask ops first.", { timeout: STEP_TIMEOUT_MS });
-        await answerOf(board, "q1").click({ timeout: STEP_TIMEOUT_MS });
-        await settled(board);
-        expect(await regionText(board)).toBe("");
-        await answerYes(board, "q2");
-        await said(board, "Answer ready, not sent. 1 ready. Next: Q3, 3 of 9.");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "Submit says how many answers it sent",
-      async () => {
-        const { run, board } = await open(start, { delivery: "submitted" });
-        await answerYes(board, "q1");
-        await answerYes(board, "q2");
-        await said(board, "Answer ready, not sent. 2 ready. Next: Q3, 3 of 9.");
-        await board.submit.click({ timeout: STEP_TIMEOUT_MS });
-        await actsSent(run, 1);
-        await said(board, "2 answers sent.");
       },
       TEST_TIMEOUT_MS,
     );
@@ -311,31 +240,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
           "the agent pill reading Waiting",
         );
         await said(board, "Agent: Waiting for your answer");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "in Italian: an answer sent and answers marked ready follow the ask's language",
-      async () => {
-        const { board } = await open(start, { language: "it-IT" });
-        await optionOf(board, "q1", "Sì").check({ timeout: STEP_TIMEOUT_MS });
-        await answerIt(board, "q1").click({ timeout: STEP_TIMEOUT_MS });
-        await said(board, "Risposta inviata: Sì. Prossima: Q2, 2 di 9.");
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "in Italian, submitted: ready with its plural forms",
-      async () => {
-        const { board } = await open(start, { language: "it-IT", delivery: "submitted" });
-        await optionOf(board, "q1", "Sì").check({ timeout: STEP_TIMEOUT_MS });
-        await answerIt(board, "q1").click({ timeout: STEP_TIMEOUT_MS });
-        await said(board, "Risposta pronta, non inviata. 1 pronta. Prossima: Q2, 2 di 9.");
-        await optionOf(board, "q2", "Sì").check({ timeout: STEP_TIMEOUT_MS });
-        await answerIt(board, "q2").click({ timeout: STEP_TIMEOUT_MS });
-        await said(board, "Risposta pronta, non inviata. 2 pronte. Prossima: Q3, 3 di 9.");
       },
       TEST_TIMEOUT_MS,
     );

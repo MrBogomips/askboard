@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { PreflightError } from "./plugin.ts";
 import type { Report } from "./report.ts";
+import { type RichReport, renderRichMarkdown } from "./rich-report.ts";
 import { rebuildReport, runBenchmark } from "./run.ts";
 import { parseCommand, USAGE, UsageError } from "./settings.ts";
 import { smoke } from "./smoke.ts";
@@ -27,6 +28,9 @@ const summary = (report: Report): string[] => [
   `invalid runs: ${report.invalid.length}`,
 ];
 
+const richSummary = (rich: RichReport | undefined): string[] =>
+  rich === undefined ? [] : renderRichMarkdown(rich).split("\n");
+
 const execute = async (argv: readonly string[], io: Io): Promise<number> => {
   const command = parseCommand(argv);
   switch (command.kind) {
@@ -34,13 +38,13 @@ const execute = async (argv: readonly string[], io: Io): Promise<number> => {
       io.out(USAGE);
       return 0;
     case "run": {
-      const { runDir, report, interrupted } = await runBenchmark(command.settings, {
+      const { runDir, report, rich, interrupted } = await runBenchmark(command.settings, {
         cwd: io.cwd,
         env: io.env,
         home: io.home,
         log: io.out,
       });
-      for (const line of summary(report)) io.out(line);
+      for (const line of rich === undefined ? summary(report) : richSummary(rich)) io.out(line);
       io.out(`run folder: ${runDir}`);
       // 128 + SIGINT, as a shell reports a command stopped by Ctrl-C.
       return interrupted ? 130 : 0;

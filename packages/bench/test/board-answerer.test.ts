@@ -217,6 +217,46 @@ describe("the board answerer", () => {
     expect(board.received).toHaveLength(1);
   });
 
+  test("a board of several questions is answered in one act, and ends when every one is answered", async () => {
+    const { plainChoiceBoardDocument } = await import("@askboard/contract/fixtures");
+    const [first] = plainChoiceBoardDocument.items;
+    const second = {
+      ...first,
+      id: "migrations",
+      props: {
+        ...first.props,
+        options: [{ label: "Flyway" }, { label: "Liquibase" }, { label: "By hand" }],
+      },
+    };
+    const document = { ...plainChoiceBoardDocument, items: [first, second] };
+    const open = (state: string) => ({
+      version: "1.0",
+      type: "state",
+      state: {
+        ask: "waiting",
+        questions: ["database", "migrations"].map((itemId) => ({ itemId, rev: 1, state })),
+      },
+    });
+    const board = fakeBoard([{ version: "1.0", type: "board", document }, open("open")]);
+    const record = await answerBoard({
+      link: board.link,
+      plan,
+      started: Date.now(),
+      deadlineMs: 400,
+    });
+    const act = JSON.parse(board.received[1] ?? "null");
+    expect(act).toMatchObject({
+      type: "act",
+      acts: [
+        { itemId: "database", choice: ["PostgreSQL"] },
+        { itemId: "migrations", choice: ["Flyway"] },
+      ],
+    });
+    expect(act.actionId).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(board.received).toHaveLength(2);
+    expect(record).toMatchObject({ matched: true, outcome: "timeout" });
+  });
+
   test("a board page nobody serves is an error", async () => {
     const link = `http://127.0.0.1:1/b/nobody-g7?t=${"x".repeat(22)}`;
     const record = await answerBoard({ link, plan, started: Date.now(), deadlineMs: 500 });

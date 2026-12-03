@@ -3,6 +3,7 @@
 // mode, so this is the scripted user of the AskBoard arm until `ask-core` appends scripted answers
 // itself (AD-17; proposal, open question 4). Its record holds times and labels, never the token.
 
+import { randomBytes } from "node:crypto";
 import {
   BOARD_PROTOCOL_VERSION,
   type BoardMessage,
@@ -11,6 +12,7 @@ import {
   type StateMessage,
 } from "@askboard/contract";
 import { chooseFor, type PlanEntry } from "../scenarios.ts";
+import { richActs } from "./rich-board.ts";
 
 export type BoardOutcome =
   | "answered"
@@ -103,18 +105,42 @@ export const answerBoard = async (options: AnswerBoardOptions): Promise<BoardRec
     };
     const timer = setTimeout(() => finish({ outcome: "timeout" }), deadlineMs);
 
+    // The questions the answer covers; the board is done when each of them shows answered.
+    let acted: readonly string[] = [];
+
     const answer = () => {
       if (board === undefined || state === undefined || record.answered !== undefined) return;
+      if (state.state.questions.some((status) => status.state !== "open")) {
+        return finish({ outcome: "not-open" });
+      }
       const [item] = board.document.items;
-      const [status] = state.state.questions;
-      if (status.state !== "open") return finish({ outcome: "not-open" });
+      const single = board.document.items.length === 1 && item?.type === "question";
+      const plain = single && (item.props.items ?? []).length === 0;
+      const answered = now();
+      const when = new Date(answered).toISOString();
+      if (!plain) {
+        // Several questions, areas or a widget: one act answers them all (rich cases).
+        const { acts, matched } = richActs(board.document.items, plan, when);
+        if (acts.length === 0)
+          return finish({ outcome: "error", problem: "no question to answer" });
+        acted = acts.map((act) => act.itemId);
+        record = { ...record, matched, answered };
+        socket.send(
+          JSON.stringify({
+            version: BOARD_PROTOCOL_VERSION,
+            type: "act",
+            actionId: randomBytes(16).toString("base64url"),
+            acts,
+          }),
+        );
+        return;
+      }
+      acted = [item.id];
       const { choice, matched } = chooseFor(
         plan,
         (item.props.options ?? []).map((option) => option.label),
       );
-      const answered = now();
       record = { ...record, itemId: item.id, rev: item.rev, choice, matched, answered };
-      const when = new Date(answered).toISOString();
       const command = {
         version: BOARD_PROTOCOL_VERSION,
         type: "answer",
@@ -163,8 +189,12 @@ export const answerBoard = async (options: AnswerBoardOptions): Promise<BoardRec
       if (message.type === "moved") return finish({ outcome: "error", problem: "moved" });
       if (message.type === "board") board = message;
       if (message.type === "state") {
-        const [status] = message.state.questions;
-        if (record.answered !== undefined && status.state === "answered") {
+        const covered = message.state.questions.filter((status) => acted.includes(status.itemId));
+        if (
+          record.answered !== undefined &&
+          covered.length === acted.length &&
+          covered.every((status) => status.state === "answered")
+        ) {
           return finish({ outcome: "answered", acknowledged: at });
         }
         state = message;

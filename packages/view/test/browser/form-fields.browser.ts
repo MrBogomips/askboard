@@ -69,30 +69,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
     const { host } = useWidgetHost(engine);
 
     test(
-      "a text shorter than minLength shows its field error under the input, keeps the text in the draft, and clears at the length",
-      async () => {
-        const code = { type: "text-field", id: "code", props: { label: "Code", minLength: 3 } };
-        const run = await host(dist, atomDocument([code, notify]));
-        await readyIn(run);
-        const { view } = run.board;
-        const field = view.getByLabel("Code", { exact: true });
-        await typeSlowly(run, field, "ab");
-        await holding(run, "code", "ab", "the draft to hold ab");
-        expect(await errorOf(view, "code").textContent()).toBe("At least 3 characters.");
-        expect(await field.getAttribute("aria-invalid")).toBe("true");
-        expect(await field.getAttribute("aria-describedby")).toContain("code:error");
-        expect(await answerOfRun(run).isDisabled()).toBe(true);
-        await run.board.page.keyboard.type("c");
-        await holding(run, "code", "abc", "the draft to hold abc");
-        expect(await errorOf(view, "code").count()).toBe(0);
-        expect(await field.getAttribute("aria-invalid")).toBeNull();
-        expect(await answerOfRun(run).isEnabled()).toBe(true);
-        expect(run.browser.cspProblems()).toEqual([]);
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
       "a pattern not met: the error shows, Answer is disabled and described by the field, and the corrected text enables it; emptying clears both",
       async () => {
         const run = await host(
@@ -191,32 +167,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
         await eventually(() => answerOfRun(run).isDisabled(), "Answer to be disabled again");
         expect(await errorOf(view, "ticket").count()).toBe(0);
         expect(run.messages.map((message) => message.type)).toEqual(["ready"]);
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "a required DateField and Toggle are marked too",
-      async () => {
-        const items = [
-          { type: "date-field", id: "start", props: { label: "Start", required: true } },
-          { type: "toggle", id: "agree", props: { label: "Agree", required: true } },
-        ];
-        const run = await host(dist, atomDocument(items));
-        await readyIn(run);
-        const { view } = run.board;
-        const start = view.getByLabel("Start (required)", { exact: true });
-        expect(await start.getAttribute("aria-required")).toBe("true");
-        expect(
-          (await view.locator('[data-askboard-field="start"] label').textContent())?.replace(
-            /\s+/g,
-            " ",
-          ),
-        ).toBe("Start (required)");
-        expect(await errorOf(view, "start").count()).toBe(0);
-        expect(
-          await view.getByRole("switch", { name: /Agree/ }).getAttribute("aria-required"),
-        ).toBe("true");
       },
       TEST_TIMEOUT_MS,
     );

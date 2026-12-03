@@ -13,7 +13,8 @@
 //     `asSent` and the field's result;
 // (e) the keyboard: Tab to the button and Enter acts as a click, and Ctrl+Enter on an untouched
 //     card sends nothing;
-// (f) in "All together" a Kanban question is marked ready, and Submit sends it with `asSent`;
+// (f) in "All together" a Kanban question is marked ready, and Submit sends it with `asSent`: unit
+//     tests (`card-acts-accept-as-sent.test.ts`, `submit-accept-as-sent.test.ts`);
 // (g) a reload keeps a Timeline question ready and accepted, and Submit sends it with `asSent`;
 // (h) a Snapshot of an accepted question names the acceptance and offers no button;
 // (i) revising an accepted answer: "Edit", a Tree edit and "Answer" replace it;
@@ -73,7 +74,6 @@ const NOTE = "Fine as it is";
 const MOD_ENTER = "Control+Enter";
 
 type Event = Readonly<Record<string, unknown>>;
-type Start = ReturnType<typeof useEngine>["start"];
 type Items = readonly unknown[];
 
 const treeQuestion = (extra: Readonly<Record<string, unknown>> = {}) => ({
@@ -271,34 +271,6 @@ for (const engine of enginesFrom(process.env.ASKBOARD_E2E_ENGINES)) {
         await board.page.keyboard.press("Enter");
         await actsSent(run, 1);
         expect(answersOf(run)[0]).toMatchObject({ itemId: "plan", asSent: true });
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "(f) Ready, then sent by Submit: a Kanban is marked ready in All together, nothing is sent, and Submit's command carries asSent and no values",
-      async () => {
-        const { run, board } = await open(
-          askOf("accept-kanban-f6a7", [questionWith([kanbanItem()]), cache()], "submitted"),
-          ["plan", "cache"],
-        );
-        await acceptOf(board).click({ timeout: STEP_TIMEOUT_MS });
-        await eventually(
-          async () => (await markOf(board).getAttribute("data-askboard-state")) === "ready",
-          "plan ready",
-        );
-        await said(board, "Answer ready, not sent. 1 ready.");
-        expect(sentActs(run)).toHaveLength(0);
-        await board.submit.click({ timeout: STEP_TIMEOUT_MS });
-        await actsSent(run, 1);
-        await actsDone(run, 1);
-        const [act, ...more] = answersOf(run);
-        expect(more).toEqual([]);
-        expect(act).toMatchObject({ itemId: "plan", asSent: true });
-        expect(act).not.toHaveProperty("values");
-        const [event] = await collectedAnswers(run);
-        expect(event).toMatchObject({ itemId: "plan", asSent: true });
-        expectNoCspProblem(run);
       },
       TEST_TIMEOUT_MS,
     );

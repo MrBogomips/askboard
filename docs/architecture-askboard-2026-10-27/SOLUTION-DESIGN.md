@@ -435,6 +435,9 @@ Browsers send no `Origin` on navigations or same-origin GET and HEAD [F31], so r
 | S5 | Diagram correction | AskBoard |
 | S6 | S1 sent from a subagent | AskBoard |
 | S7 | LaTeX formula | AskBoard |
+| R1 | Eight interdependent decisions with recommended options | AskBoard and AskUserQuestion |
+| R2 | Five choices citing requirement IDs, text in a project file | AskBoard and AskUserQuestion |
+| R3 | A 12-row work-breakdown table to review, correct and approve | AskBoard and AskUserQuestion |
 
 ## 8. Operational envelope (AD-18, AD-22)
 

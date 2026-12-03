@@ -166,7 +166,10 @@ describe("buildLaunch", () => {
       "--tools",
       "ToolSearch,Skill",
       "--allowedTools",
-      "mcp__plugin_askboard_askboard__ask,mcp__plugin_askboard_askboard__collect,mcp__askboard__ask,mcp__askboard__collect,ToolSearch,Skill(askboard:askboard)",
+      ["ask", "collect", "fetch", "update", "snapshot"]
+        .flatMap((name) => [`mcp__plugin_askboard_askboard__${name}`, `mcp__askboard__${name}`])
+        .concat(["ToolSearch", "Skill(askboard:askboard)"])
+        .join(","),
       "--max-turns",
       "12",
       "--output-format",
@@ -318,5 +321,36 @@ describe("parseVersion", () => {
   test("reads the version claude --version prints", () => {
     expect(parseVersion("2.1.314 (Claude Code)\n")).toBe("2.1.314");
     expect(parseVersion("nothing")).toBeUndefined();
+  });
+});
+
+describe("a rich case's launch", () => {
+  const arg = (args: readonly string[], name: string) => args[args.indexOf(name) + 1];
+
+  test("both arms may Read, the project's files are written there, and the plan is the rich plan", () => {
+    for (const arm of ["askboard", "auq"] as const) {
+      const launch = buildLaunch(caseRun({ caseId: "R3", arm }), "go", USER_ENV);
+      expect(arg(launch.args, "--tools")?.split(",")).toContain("Read");
+      expect(arg(launch.args, "--allowedTools")?.split(",")).toContain("Read");
+      expect(launch.args).not.toContain("Agent");
+      expect(launch.env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe("false");
+      const wbs = launch.files.find((file) => file.path === "/tmp/askboard-bench-x/wbs.md");
+      expect(wbs?.content).toContain("| WP-12 |");
+      const plan = launch.files.find((file) => file.path.endsWith("plan.json"));
+      expect(JSON.parse(plan?.content ?? "[]")[0].edits).toHaveLength(2);
+    }
+  });
+
+  test("every AskBoard tool is pre-approved in the AskBoard arm", () => {
+    const launch = buildLaunch(caseRun({ caseId: "R3" }), "go", USER_ENV);
+    const allowed = arg(launch.args, "--allowedTools")?.split(",") ?? [];
+    for (const name of ["ask", "collect", "fetch", "update", "snapshot"]) {
+      expect(allowed).toContain(`mcp__plugin_askboard_askboard__${name}`);
+    }
+  });
+
+  test("a plain case does not get Read", () => {
+    const launch = buildLaunch(caseRun(), "go", USER_ENV);
+    expect(arg(launch.args, "--tools")?.split(",")).not.toContain("Read");
   });
 });
