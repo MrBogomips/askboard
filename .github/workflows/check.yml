@@ -32,3 +32,16 @@ jobs:
         env:
           # The licence check asks the GitHub API whether direct dependencies are archived.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The workflows' syntax and expressions, from a pinned release checked against its published
+      # SHA-256 (Linux only: pull requests run there). It replaces the tests that restated the workflows.
+      - name: Lint the workflows (actionlint)
+        if: steps.paths.outputs.code == 'true' && runner.os == 'Linux'
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$archive"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color

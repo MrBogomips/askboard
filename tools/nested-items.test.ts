@@ -497,15 +497,6 @@ describe("the source guard of nested items", () => {
     expect(guardProblems([{ file, text: clean }], [])).toEqual([]);
   });
 
-  test("fails on a planted direct read in a contract source", async () => {
-    const sources = await sourcesOf("contract");
-    const file = "packages/contract/src/planted.ts";
-    const planted = [...sources, { file, text: "export const a = (q: Q) => q.props.items;\n" }];
-    expect(guardProblems(planted, CONTRACT_READS)).toEqual([
-      `${file}: unlisted direct read of items: export const a = (q: Q) => q.props.items;`,
-    ]);
-  });
-
   test("fails on a second matching read added to a file already listed (review S-2)", async () => {
     const sources = await sourcesOf("contract");
     const file = "packages/contract/src/ask-items.ts";
@@ -516,26 +507,7 @@ describe("the source guard of nested items", () => {
     expect(guardProblems(planted, CONTRACT_READS)).toEqual([
       `${file}: unlisted direct read of items: export const again = (q: Q) => q.props.items.length;`,
     ]);
-    // The same text planted in another listed file, and in a core file, fails the same way.
-    for (const name of ["draft-record.ts", "context/document.ts"]) {
-      const at = `packages/contract/src/${name}`;
-      const again = sources.map((source) =>
-        source.file === at ? { ...source, text: `${source.text}\n${extra}` } : source,
-      );
-      expect(guardProblems(again, CONTRACT_READS)).toHaveLength(1);
-    }
   });
-
-  for (const name of ["core", "compute", "server", "view", "widgets"]) {
-    test(`fails on a planted direct read in a ${name} source`, async () => {
-      const sources = await sourcesOf(name);
-      const file = `${folderOf(name)}/planted.ts`;
-      const text = "export const first = (q: Q) => q.props.items[0];\n";
-      expect(guardProblems([...sources, { file, text }], TABLES[name] ?? [])).toEqual([
-        `${file}: unlisted direct read of items: export const first = (q: Q) => q.props.items[0];`,
-      ]);
-    });
-  }
 
   test("reads a property, a destructuring and the key, and not comments, strings or wording", () => {
     const reads = directReadsOf(

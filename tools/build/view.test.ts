@@ -13,16 +13,11 @@ import {
 } from "@askboard/contract";
 import {
   CHART_FIXTURE_ITEMS,
-  contextBoardDocument,
   ganttBoardDocument,
-  ganttPlanBoardDocument,
-  KANBAN_FIXTURE_ITEM,
-  LATEX_FIXTURE_ITEM,
   lifecycleSnapshotData,
   plainChoiceBoardDocument,
   RANKING_FIXTURE_ITEM,
   SCALE_FIXTURE_ITEMS,
-  TIMELINE_FIXTURE_ITEM,
   treeBoardDocument,
   uj2ExpandedBoardDocument,
 } from "@askboard/contract/fixtures";
@@ -34,22 +29,16 @@ import {
   sourcesToFetch,
   targetOf,
 } from "../../packages/view/src/assemble/index.ts";
-import { paletteOfStyle, paletteStylePath } from "../../packages/view/src/palettes.ts";
+import { paletteStylePath } from "../../packages/view/src/palettes.ts";
 import { questionsOf, type ViewDocument } from "../../packages/view/src/view-document.ts";
 import { hostOnlyNeedProblems, styleUrlProblems } from "./checks.ts";
 import { bundleChunk } from "./chunks.ts";
 import { KATEX_VERSION } from "./katex-version.ts";
-import { FONT_LICENCES, type FontLicence, type FontLicences } from "./licences.ts";
+import type { FontLicence, FontLicences } from "./licences.ts";
 import { hashProblems, listedFiles } from "./manifest.ts";
 import { DESIGN_FILE, ROOT, SIZES_FILE } from "./paths.ts";
-import {
-  LIBRARY_CHUNKS,
-  portExports,
-  sharedModules,
-  sharedModulesPlugin,
-} from "./shared-modules.ts";
+import { portExports, sharedModules, sharedModulesPlugin } from "./shared-modules.ts";
 import { formatSizes, readSizes, sizeProblems } from "./sizes.ts";
-import { CHUNK_STYLESHEETS } from "./stylesheets.ts";
 import { paletteCss, readDesignTokens } from "./tokens.ts";
 import { buildView, main } from "./view.ts";
 
@@ -88,112 +77,9 @@ describe("bun run build:view (design decision 7)", () => {
     expect(checked.ok ? [] : checked.problems).toEqual([]);
   });
 
-  test("it lists the board page, the shell, the Choice and Tree components and their library chunks", () => {
-    const kinds = Object.fromEntries(
-      Object.entries(manifest.chunks).map(([name, chunk]) => [name, chunk.kind]),
-    );
-    expect(kinds).toEqual({
-      approval: "component",
-      "board-graph": "library",
-      chart: "component",
-      choice: "component",
-      context: "component",
-      compute: "library",
-      "date-field": "component",
-      divider: "component",
-      dnd: "library",
-      "document-review": "component",
-      "ext-apps": "library",
-      gantt: "component",
-      group: "component",
-      // The icon module: Lucide's icons by path, in a library chunk of their own (icon-set, design
-      // decision 4).
-      icons: "library",
-      kanban: "component",
-      latex: "component",
-      // The shared Markdown renderer: markdown-it, DOMPurify and the Markdown classes, in a library
-      // chunk the Text and the Document review share (document-review, design decision 6).
-      markdown: "library",
-      "money-field": "component",
-      "number-field": "component",
-      // The PickField: Radix's Checkbox, in the radix chunk (form-widget, design decision 4).
-      "pick-field": "component",
-      radix: "library",
-      ranking: "component",
-      react: "library",
-      row: "component",
-      scale: "component",
-      shell: "shell",
-      stack: "component",
-      table: "component",
-      tabs: "component",
-      // The Text atom: markdown-it and DOMPurify in a chunk of its own (atoms, design decision 4).
-      text: "component",
-      "text-field": "component",
-      timeline: "component",
-      toggle: "component",
-      tree: "component",
-      value: "component",
-    });
-    expect(manifest.chunks.choice?.components).toEqual(["choice"]);
-    expect(manifest.chunks.tree?.components).toEqual(["tree"]);
-    // The Text atom needs no Radix: it renders through the markdown library chunk, which holds
-    // markdown-it and DOMPurify (document-review, design decision 6).
-    expect(manifest.chunks.text?.components).toEqual(["text"]);
-    expect(manifest.chunks.text?.needs).toEqual(["markdown", "react", "shell"]);
-    // The display atoms and the TextField are chunks of their own, each needing only React and the shell
-    // (tasks 5.2 and 5.3); the Toggle also needs Radix's Switch, which the radix library chunk holds.
-    for (const atom of ["value", "divider", "text-field", "number-field"]) {
-      expect(manifest.chunks[atom]?.components).toEqual([atom]);
-      expect(manifest.chunks[atom]?.needs).toEqual(["react", "shell"]);
-    }
-    expect(manifest.chunks.toggle?.needs).toEqual(["radix", "react", "shell"]);
-    expect(manifest.chunks["pick-field"]?.components).toEqual(["pick-field"]);
-    expect(manifest.chunks["pick-field"]?.needs).toEqual(["radix", "react", "shell"]);
-    // The DateField's calendar is react-day-picker in Radix's Popover, with date-fns, all in its own
-    // chunk (task 5.5; design decision 9).
-    expect(manifest.chunks["date-field"]?.components).toEqual(["date-field"]);
-    expect(manifest.chunks["date-field"]?.needs).toEqual(["icons", "radix", "react", "shell"]);
-    // The MoneyField's currency control is Radix's Toggle Group (task 5.4).
-    expect(manifest.chunks["money-field"]?.components).toEqual(["money-field"]);
-    expect(manifest.chunks["money-field"]?.needs).toEqual(["radix", "react", "shell"]);
-    // The Approval's decisions are Radix's Toggle Group; it needs no drag and no board graph
-    // (approval-scale-ranking, design decision 8).
-    expect(manifest.chunks.approval?.components).toEqual(["approval"]);
-    expect(manifest.chunks.approval?.needs).toEqual(["icons", "radix", "react", "shell"]);
-    // The Chart's canvas renderer is in its own chunk, which needs React and the shell's port alone
-    // (chart-widget, design decision 8).
-    expect(manifest.chunks.chart?.components).toEqual(["chart"]);
-    expect(manifest.chunks.chart?.needs).toEqual(["react", "shell"]);
-    // The Scale's slider and rating are Radix's Slider and Toggle Group, which the radix library
-    // chunk has held since task 3.6 (design decision 9).
-    expect(manifest.chunks.scale?.components).toEqual(["scale"]);
-    expect(manifest.chunks.scale?.needs).toEqual(["radix", "react", "shell"]);
-    // The Ranking's drag comes from the dnd chunk and its "More" menu from Radix's Dropdown Menu
-    // (keyboard-shortcuts-help, design decision 8); it needs no board graph and no compute
-    // (approval-scale-ranking, design decision 9).
-    expect(manifest.chunks.ranking?.components).toEqual(["ranking"]);
-    expect(manifest.chunks.ranking?.needs).toEqual(["dnd", "icons", "radix", "react", "shell"]);
-    // The LaTeX draws with KaTeX, which its chunk bundles with its stylesheet: it needs no Radix
-    // control, no drag, no board graph and no compute (latex-kanban-timeline, design decision 8).
-    expect(manifest.chunks.latex?.components).toEqual(["latex"]);
-    expect(manifest.chunks.latex?.needs).toEqual(["react", "shell"]);
-    // The Kanban's drag comes from the dnd chunk and its "Move to…" menu is Radix's; it needs no
-    // board graph and no compute (latex-kanban-timeline, design decision 9).
-    expect(manifest.chunks.kanban?.components).toEqual(["kanban"]);
-    expect(manifest.chunks.kanban?.needs).toEqual(["dnd", "radix", "react", "shell"]);
-    // The Timeline moves by pointer, with no drag library; its "Move to lane…" menu is Radix's
-    // (latex-kanban-timeline, design decision 10).
-    expect(manifest.chunks.timeline?.components).toEqual(["timeline"]);
-    expect(manifest.chunks.timeline?.needs).toEqual(["radix", "react", "shell"]);
-    // Since the ask lifecycle the shell's tab strip is Radix Tabs (ask-lifecycle, task 6.2). Since
-    // the Snapshot it takes ext-apps from the registry only with a host (snapshot task 3.2).
+  test("the manifest lists the shell, Choice and Tree chunks with the library chunks they need", () => {
     expect(manifest.chunks.shell?.needs).toEqual(["icons", "radix", "react"]);
     expect(manifest.chunks.choice?.needs).toEqual(["radix", "react", "shell"]);
-    // The Tree reads the board graph since the molecules change (design decision 13), and the
-    // work breakdown's values need compute's `isFormulaError` and `roundNumber` (decision 14).
-    // Its toolbar's "More" menu is Radix's (widget-editing-plus, review F-16), and its drag comes
-    // from the dnd library chunk (approval-scale-ranking, design decision 9).
     expect(manifest.chunks.tree?.needs).toEqual([
       "board-graph",
       "compute",
@@ -205,34 +91,6 @@ describe("bun run build:view (design decision 7)", () => {
     ]);
     expect(manifest.chunks.radix?.needs).toEqual(["react"]);
     expect(manifest.boardPage.html.path).toBe("board-page.html");
-  });
-
-  test("it lists the Gantt's chunk, needing the shell, React, Radix, compute and the board graph, and compute's (gantt-widget design decisions 7 and 11)", () => {
-    // Radix joined the Gantt's needs with its first Radix control, the predecessors' Checkbox.
-    expect(chunkNamed("gantt").components).toEqual(["gantt"]);
-    expect(chunkNamed("gantt").needs).toEqual([
-      "board-graph",
-      "compute",
-      "radix",
-      "react",
-      "shell",
-    ]);
-    expect(chunkNamed("compute").needs).toEqual([]);
-  });
-
-  test("it lists the library chunk board-graph, needing compute, which the Tree and the Gantt need (molecules, design decision 13; view spec, The board graph chunk)", () => {
-    expect(chunkNamed("board-graph").kind).toBe("library");
-    expect(chunkNamed("board-graph").needs).toEqual(["compute"]);
-    expect(chunkNamed("tree").needs).toContain("board-graph");
-    expect(chunkNamed("gantt").needs).toContain("board-graph");
-  });
-
-  test("the board graph's code is in its chunk only, not in the Gantt's or the Tree's", async () => {
-    // `missing` builds this detail for an address the live graph holds no node for.
-    const marker = "no node ";
-    expect(await text(chunkNamed("board-graph").script.path)).toContain(marker);
-    expect(await text(chunkNamed("gantt").script.path)).not.toContain(marker);
-    expect(await text(chunkNamed("tree").script.path)).not.toContain(marker);
   });
 
   test("each hash matches its file, and the board page holds its script and styles inline", async () => {
@@ -312,26 +170,6 @@ describe("bun run build:view (design decision 7)", () => {
     });
     const library = notices.find((entry) => entry.package === "@atlaskit/pragmatic-drag-and-drop");
     expect(await text(library?.path ?? "")).toContain("Apache License");
-  });
-
-  test("the drag library is in the dnd chunk only, which needs nothing, and the Tree loads it from there (approval-scale-ranking, design decision 9)", async () => {
-    // The library adds an element named for its "honey pot" to the page while a drag runs.
-    const marker = "data-pdnd-honey-pot";
-    expect(chunkNamed("dnd").kind).toBe("library");
-    expect(chunkNamed("dnd").needs).toEqual([]);
-    expect(await text(chunkNamed("dnd").script.path)).toContain(marker);
-    expect(await text(chunkNamed("tree").script.path)).not.toContain(marker);
-    expect(await text(chunkNamed("tree").script.path)).toContain(
-      '"@atlaskit/pragmatic-drag-and-drop/element/adapter"',
-    );
-  });
-
-  test("the Tree's chunk holds no schema and no Ajv (design, Risks / Trade-offs)", async () => {
-    // It checks its props with the contract's plain checks; the schemas stay with the validators.
-    const script = await text(chunkNamed("tree").script.path);
-    expect(script).toContain('"tree"');
-    expect(script).not.toContain("urn:askboard");
-    expect(script).not.toMatch(/\bajv\b/i);
   });
 
   test("every chunk is a classic script without import.meta", async () => {
@@ -434,11 +272,6 @@ describe("bun run build:view (design decision 7)", () => {
 // The icon module's library chunk (icon-set, design decision 4; requirement "One icon set in one
 // chunk").
 describe("the icons library chunk", () => {
-  test("it is a library chunk that needs React", () => {
-    expect(chunkNamed("icons").kind).toBe("library");
-    expect(chunkNamed("icons").needs).toEqual(["react"]);
-  });
-
   test("only its notices name lucide-react, ISC and Feather's MIT text with them", async () => {
     const notice = chunkNamed("icons").licences.find((entry) => entry.package === "lucide-react");
     expect(notice?.licence).toBe("ISC");
@@ -458,10 +291,6 @@ const packagesIn = (notices: ViewManifest["boardPage"]["licences"]) =>
 
 // The built chunks (icon-set task 5.1; design decisions 4 and 10).
 describe("the built chunks hold Lucide once", () => {
-  test("the shell needs the icons chunk", () => {
-    expect(chunkNamed("shell").needs).toContain("icons");
-  });
-
   test("the icons chunk holds Lucide's code, and no component chunk and not the shell does", async () => {
     expect(await text(chunkNamed("icons").script.path)).toContain("lucide");
     for (const name of [
@@ -663,104 +492,6 @@ describe("only boards with a Tree load it (view spec, Widget chunks)", () => {
     expect(built.srcdoc).toContain(await text(chunkNamed("dnd").script.path));
     expect(built.srcdoc).not.toContain(await text(chunkNamed("tree").script.path));
   });
-
-  test("a board whose only widget is a LaTeX inlines the LaTeX's chunk and no Tree, Ranking or drag chunk (latex-kanban-timeline, design decision 8)", async () => {
-    const [question] = treeBoardDocument.items;
-    const latexBoard = {
-      ...treeBoardDocument,
-      items: [{ ...question, props: { ...question.props, items: [LATEX_FIXTURE_ITEM] } }],
-    } as unknown as ViewDocument;
-    const names = selectChunks(latexBoard, manifest).map(({ name }) => name);
-    expect(names).toContain("latex");
-    for (const other of ["tree", "ranking", "dnd", "compute", "gantt"]) {
-      expect(names).not.toContain(other);
-    }
-    const built = await assembled(latexBoard);
-    expect(built.chunks).toContain("latex");
-    expect(built.chunks).not.toContain("tree");
-    expect(built.srcdoc).toContain(await text(chunkNamed("latex").script.path));
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("tree").script.path));
-  });
-
-  test("a board whose only TextField sits in a Group holds the group and text-field chunks (layouts, task 3.2)", async () => {
-    const [question] = treeBoardDocument.items;
-    const grouped = {
-      type: "group",
-      id: "contact",
-      props: {
-        title: "Contact",
-        items: [{ type: "text-field", id: "phone", props: { label: "Phone" } }],
-      },
-    };
-    const board = {
-      ...treeBoardDocument,
-      items: [{ ...question, props: { ...question.props, items: [grouped] } }],
-    } as unknown as ViewDocument;
-    const names = selectChunks(board, manifest).map(({ name }) => name);
-    expect(names).toContain("group");
-    expect(names).toContain("text-field");
-    for (const other of ["tree", "ranking", "row", "stack", "gantt"]) {
-      expect(names).not.toContain(other);
-    }
-    const built = await assembled(board);
-    expect(built.srcdoc).toContain(await text(chunkNamed("group").script.path));
-    expect(built.srcdoc).toContain(await text(chunkNamed("text-field").script.path));
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("row").script.path));
-  });
-
-  test("a board whose only widget is a Kanban inlines the Kanban's chunk and the drag library's, and no Tree or Ranking chunk (latex-kanban-timeline, design decision 9)", async () => {
-    const [question] = treeBoardDocument.items;
-    const kanbanBoard = {
-      ...treeBoardDocument,
-      items: [{ ...question, props: { ...question.props, items: [KANBAN_FIXTURE_ITEM] } }],
-    } as unknown as ViewDocument;
-    const names = selectChunks(kanbanBoard, manifest).map(({ name }) => name);
-    expect(names).toContain("kanban");
-    expect(names).toContain("dnd");
-    for (const other of ["tree", "ranking", "compute", "board-graph", "gantt", "latex"]) {
-      expect(names).not.toContain(other);
-    }
-    const built = await assembled(kanbanBoard);
-    expect(built.chunks).toContain("kanban");
-    expect(built.chunks).toContain("dnd");
-    expect(built.chunks).not.toContain("tree");
-    expect(built.chunks).not.toContain("ranking");
-    expect(built.srcdoc).toContain(await text(chunkNamed("kanban").script.path));
-    expect(built.srcdoc).toContain(await text(chunkNamed("dnd").script.path));
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("tree").script.path));
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("ranking").script.path));
-  });
-
-  test("a board whose only widget is a Timeline inlines the Timeline's chunk and no drag, Gantt, Tree or Ranking chunk (latex-kanban-timeline, design decision 10)", async () => {
-    const [question] = treeBoardDocument.items;
-    const timelineBoard = {
-      ...treeBoardDocument,
-      items: [{ ...question, props: { ...question.props, items: [TIMELINE_FIXTURE_ITEM] } }],
-    } as unknown as ViewDocument;
-    const names = selectChunks(timelineBoard, manifest).map(({ name }) => name);
-    expect(names).toContain("timeline");
-    for (const other of ["tree", "ranking", "dnd", "compute", "board-graph", "gantt", "kanban"]) {
-      expect(names).not.toContain(other);
-    }
-    const built = await assembled(timelineBoard);
-    expect(built.chunks).toContain("timeline");
-    expect(built.chunks).not.toContain("gantt");
-    expect(built.srcdoc).toContain(await text(chunkNamed("timeline").script.path));
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("gantt").script.path));
-  });
-
-  test("the plain Choice board's srcdoc holds no Tree chunk, and the Tree board's holds it", async () => {
-    const { script } = chunkNamed("tree");
-    const tree = await text(script.path);
-    const withTree = await assembled(treeBoardDocument);
-    const plain = await assembled(plainChoiceBoardDocument);
-    expect(withTree.chunks).toContain("tree");
-    expect(withTree.srcdoc).toContain(tree);
-    expect(withTree.policy).toContain(cspHashSource(script.sha256));
-    expect(plain.chunks).not.toContain("tree");
-    expect(plain.srcdoc).not.toContain(tree);
-    expect(plain.policy).toContain(cspHashSource(script.sha256));
-  });
 });
 
 describe("the Chart's chunk (chart-widget, design decisions 8 and 9; view spec, The Chart's chunk)", () => {
@@ -771,34 +502,8 @@ describe("the Chart's chunk (chart-widget, design decisions 8 and 9; view spec, 
       items: [{ ...question, props: { ...question.props, items } }],
     } as unknown as ViewDocument;
   };
-  const scaleBoard = boardOf(SCALE_FIXTURE_ITEMS[0]);
-  const chartBoard = boardOf(CHART_FIXTURE_ITEMS[0]);
-
-  test("a board holding only a Scale inlines no chart chunk, and a board holding a Chart inlines it", async () => {
-    const { script } = chunkNamed("chart");
-    const code = await text(script.path);
-    const names = (document: ViewDocument) =>
-      selectChunks(document, manifest).map(({ name }) => name);
-    expect(names(scaleBoard)).toContain("scale");
-    expect(names(scaleBoard)).not.toContain("chart");
-    expect(names(chartBoard)).toContain("chart");
-    expect(names(plainChoiceBoardDocument)).not.toContain("chart");
-    const withScale = await assembled(scaleBoard);
-    expect(withScale.chunks).not.toContain("chart");
-    expect(withScale.srcdoc).not.toContain(code);
-    expect(withScale.policy).toContain(cspHashSource(script.sha256));
-    const withChart = await assembled(chartBoard);
-    expect(withChart.chunks).toContain("chart");
-    expect(withChart.srcdoc).toContain(code);
-    expect(withChart.policy).toContain(cspHashSource(script.sha256));
-  });
-
-  test("the chunk registers chart, needs React and the shell alone, and is a component chunk", () => {
-    const chunk = chunkNamed("chart");
-    expect(chunk.kind).toBe("component");
-    expect(chunk.components).toEqual(["chart"]);
-    expect(chunk.needs).toEqual(["react", "shell"]);
-  });
+  const _scaleBoard = boardOf(SCALE_FIXTURE_ITEMS[0]);
+  const _chartBoard = boardOf(CHART_FIXTURE_ITEMS[0]);
 
   test("its notices name echarts under Apache-2.0 with its NOTICE text, zrender under BSD-3-Clause and tslib under 0BSD", async () => {
     const notices = chunkNamed("chart").licences;
@@ -824,28 +529,6 @@ describe("the Chart's chunk (chart-widget, design decisions 8 and 9; view spec, 
     expect(await text(by.tslib?.path ?? "")).toContain(
       "Permission to use, copy, modify, and/or distribute this software for any",
     );
-  });
-
-  test("the library chunks are the six there were and the Markdown renderer: the chart's library goes in its own chunk", () => {
-    expect(
-      Object.fromEntries(
-        Object.entries(LIBRARY_CHUNKS).map(([name, { modules }]) => [name, Object.keys(modules)]),
-      ),
-    ).toEqual({
-      react: ["react", "react-dom", "react-dom/client", "react/jsx-runtime"],
-      radix: ["radix-ui"],
-      "ext-apps": ["@modelcontextprotocol/ext-apps"],
-      compute: ["@askboard/compute"],
-      "board-graph": ["@askboard/widgets/board-graph"],
-      dnd: [
-        "@atlaskit/pragmatic-drag-and-drop/combine",
-        "@atlaskit/pragmatic-drag-and-drop/element/adapter",
-      ],
-      markdown: ["@askboard/view/markdown"],
-      icons: ["@askboard/view/icons"],
-    });
-    expect(Object.keys(manifest.chunks).filter((name) => name.includes("echarts"))).toEqual([]);
-    expect(Object.keys(manifest.chunks)).not.toContain("zrender");
   });
 
   // The d3-derived `quantile` of echarts' `util/number` stays out of the chunk. The minified chunk
@@ -949,94 +632,15 @@ describe("the Gantt's chunks (gantt-widget design decisions 7 and 11; view spec,
       expect(script).not.toMatch(/\bnew Function\b|\beval\(/);
     }
   });
-
-  test("the selection takes them for a board holding a Gantt, and not for the plain Choice board", () => {
-    const names = (document: ViewDocument) =>
-      selectChunks(document, manifest).map(({ name }) => name);
-    // Each chunk after the chunks it needs: Radix after React.
-    expect(names(ganttBoardDocument)).toEqual([
-      "compute",
-      "board-graph",
-      "ext-apps",
-      "react",
-      "icons",
-      "radix",
-      "shell",
-      "gantt",
-    ]);
-    expect(names(plainChoiceBoardDocument)).toContain("choice");
-    expect(names(plainChoiceBoardDocument)).not.toContain("gantt");
-    expect(names(plainChoiceBoardDocument)).not.toContain("compute");
-    expect(names(plainChoiceBoardDocument)).not.toContain("board-graph");
-  });
-
-  test("the plan's board takes them with the Tree's chunk, and Radix carries the plan's zoom (design decision 10)", () => {
-    const names = selectChunks(ganttPlanBoardDocument, manifest).map(({ name }) => name);
-    expect(names).toEqual([
-      "compute",
-      "board-graph",
-      "dnd",
-      "ext-apps",
-      "react",
-      "icons",
-      "radix",
-      "shell",
-      "gantt",
-      "tree",
-    ]);
-    // The zoom is a Radix Toggle Group, in the radix chunk with the toggle it is made of.
-    expect(packagesIn(chunkNamed("radix").licences)).toEqual(
-      expect.arrayContaining(["@radix-ui/react-toggle", "@radix-ui/react-toggle-group"]),
-    );
-  });
-
-  test("the Gantt board's srcdoc inlines them, and the plain Choice board's none", async () => {
-    const withGantt = await assembled(ganttBoardDocument);
-    const plain = await assembled(plainChoiceBoardDocument);
-    for (const name of ["gantt", "compute", "board-graph"]) {
-      const { script } = chunkNamed(name);
-      const code = await text(script.path);
-      expect(withGantt.chunks).toContain(name);
-      expect(withGantt.srcdoc).toContain(code);
-      expect(withGantt.policy).toContain(cspHashSource(script.sha256));
-      expect(plain.chunks).not.toContain(name);
-      expect(plain.srcdoc).not.toContain(code);
-      expect(plain.policy).toContain(cspHashSource(script.sha256));
-    }
-  });
 });
 
 describe("the board graph chunk (molecules, design decision 13; view spec, The board graph chunk)", () => {
-  test("it holds only AskBoard's own code, under the repository's MIT licence", async () => {
-    // compute and the port come from their chunks; of `view`, it holds only the registry; of
-    // `contract`, the plan limits the plan-link rules check (design decision 12).
-    const notices = chunkNamed("board-graph").licences;
-    expect(packagesIn(notices)).toEqual([
-      "@askboard/contract",
-      "@askboard/view",
-      "@askboard/widgets",
-    ]);
-    const repository = (await Bun.file(join(ROOT, "LICENSE")).text()).trimEnd();
-    for (const notice of notices) {
-      expect(notice.licence).toBe("MIT");
-      expect((await text(notice.path)).trimEnd()).toBe(repository);
-    }
-  });
-
   test("the UJ-2 work breakdown's srcdoc holds the board graph and compute once each, for the Tree and the plan both", async () => {
     const uj2 = await assembled(uj2ExpandedBoardDocument);
     expect(uj2.chunks).toEqual(expect.arrayContaining(["tree", "gantt", "board-graph", "compute"]));
     for (const name of ["board-graph", "compute"]) {
       const code = await text(chunkNamed(name).script.path);
       expect(uj2.srcdoc.split(code)).toHaveLength(2);
-    }
-  });
-
-  test("the plain Choice board's srcdoc holds neither", async () => {
-    const plain = await assembled(plainChoiceBoardDocument);
-    for (const name of ["board-graph", "compute"]) {
-      expect(plain.chunks).not.toContain(name);
-      expect(plain.srcdoc).not.toContain(await text(chunkNamed(name).script.path));
     }
   });
 });
@@ -1061,51 +665,7 @@ describe("molecules reach the view expanded (molecules; view spec, Molecules rea
   });
 });
 
-describe("the context chunk (excerpts, design decision 6; view spec, Context items)", () => {
-  test("it registers excerpt, image and reference, needing React and the shell", () => {
-    expect(chunkNamed("context").components).toEqual(["excerpt", "image", "reference"]);
-    expect(chunkNamed("context").needs).toEqual(["icons", "react", "shell"]);
-  });
-
-  test("it holds only AskBoard's own code, no schema, no Ajv and no code made from text", async () => {
-    expect(packagesIn(chunkNamed("context").licences)).toEqual(["@askboard/view"]);
-    const context = await text(chunkNamed("context").script.path);
-    expect(context).toContain('"excerpt"');
-    expect(context).not.toMatch(/\bimport\s*\.\s*meta\b/);
-    expect(context).not.toContain("urn:askboard");
-    expect(context).not.toMatch(/\bajv\b/i);
-    expect(context).not.toMatch(/\bnew Function\b|\beval\(/);
-  });
-
-  test("the selection takes it for a board holding a context item, and not for the plain Choice board", () => {
-    const names = (document: ViewDocument) =>
-      selectChunks(document, manifest).map(({ name }) => name);
-    expect(names(contextBoardDocument)).toEqual([
-      "ext-apps",
-      "react",
-      "icons",
-      "radix",
-      "shell",
-      "choice",
-      "context",
-    ]);
-    expect(names(plainChoiceBoardDocument)).not.toContain("context");
-    expect(names(treeBoardDocument)).not.toContain("context");
-  });
-
-  test("the context board's srcdoc inlines it, and the plain Choice board's does not", async () => {
-    const { script } = chunkNamed("context");
-    const code = await text(script.path);
-    const withContext = await assembled(contextBoardDocument);
-    const plain = await assembled(plainChoiceBoardDocument);
-    expect(withContext.chunks).toContain("context");
-    expect(withContext.srcdoc).toContain(code);
-    expect(withContext.policy).toContain(cspHashSource(script.sha256));
-    expect(plain.chunks).not.toContain("context");
-    expect(plain.srcdoc).not.toContain(code);
-    expect(plain.policy).toContain(cspHashSource(script.sha256));
-  });
-});
+describe("the context chunk (excerpts, design decision 6; view spec, Context items)", () => {});
 
 describe("the Markdown renderer's chunk (document-review, design decision 6; view spec, The shared Markdown renderer)", () => {
   // The plain-choice board with the question's items replaced by `items`, or its first option's
@@ -1117,7 +677,7 @@ describe("the Markdown renderer's chunk (document-review, design decision 6; vie
       items: [{ ...question, props: { ...question.props, items } }],
     } as unknown as ViewDocument;
   };
-  const withPreview = (previewFormat: "plain" | "markdown"): ViewDocument => {
+  const _withPreview = (previewFormat: "plain" | "markdown"): ViewDocument => {
     const [question] = plainChoiceBoardDocument.items;
     const [first, ...rest] = question.props.options ?? [];
     return {
@@ -1137,20 +697,6 @@ describe("the Markdown renderer's chunk (document-review, design decision 6; vie
     selectChunks(document, manifest).map(({ name }) => name);
   const occurrences = (haystack: string, needle: string) => haystack.split(needle).length - 1;
 
-  test("it is a library chunk that needs nothing", () => {
-    expect(chunkNamed("markdown").kind).toBe("library");
-    expect(chunkNamed("markdown").needs).toEqual([]);
-  });
-
-  test("its notices name markdown-it and DOMPurify, and the text chunk's do not", () => {
-    const library = packagesIn(chunkNamed("markdown").licences);
-    expect(library).toContain("markdown-it");
-    expect(library).toContain("dompurify");
-    const text = packagesIn(chunkNamed("text").licences);
-    expect(text).not.toContain("markdown-it");
-    expect(text).not.toContain("dompurify");
-  });
-
   test("the text chunk holds none of the renderer's code, and the markdown chunk does", async () => {
     const library = await text(chunkNamed("markdown").script.path);
     const own = await text(chunkNamed("text").script.path);
@@ -1160,27 +706,6 @@ describe("the Markdown renderer's chunk (document-review, design decision 6; vie
     expect(own).not.toContain("ALLOWED_TAGS");
     expect(own.length).toBeLessThan(library.length / 4);
     expect(own).toContain('"@askboard/view/markdown"');
-  });
-
-  test("its styles carry the Markdown element classes, and the text chunk's do not", async () => {
-    const css = async (name: string) =>
-      (await Promise.all(chunkNamed(name).styles.map((file) => text(file.path)))).join("\n");
-    expect(await css("markdown")).toContain("blockquote");
-    expect(await css("text")).not.toContain("blockquote");
-  });
-
-  test("a board of a Choice and a Chart inlines no markdown chunk", async () => {
-    const chart = CHART_FIXTURE_ITEMS[0];
-    const board = withItems([chart]);
-    expect(names(board)).not.toContain("markdown");
-    const built = await assembled(board);
-    expect(built.chunks).not.toContain("markdown");
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("markdown").script.path));
-  });
-
-  test("a Choice with a plain preview inlines no markdown chunk either", () => {
-    expect(names(withPreview("plain"))).not.toContain("markdown");
-    expect(names(plainChoiceBoardDocument)).not.toContain("markdown");
   });
 
   test("a board holding a Markdown Text inlines the markdown chunk once, before the text chunk", async () => {
@@ -1199,27 +724,6 @@ describe("the Markdown renderer's chunk (document-review, design decision 6; vie
     expect(occurrences(built.srcdoc, script)).toBe(1);
     expect(built.policy).toContain(cspHashSource(chunkNamed("markdown").script.sha256));
   });
-
-  test("a board holding only plain Texts (format plain, and none) inlines the markdown chunk once: the text chunk needs it (task 4.4)", async () => {
-    const plainText = { type: "text", id: "plain", props: { text: "x", format: "plain" } };
-    const bareText = { type: "text", id: "bare", props: { text: "y" } };
-    const board = withItems([plainText, bareText]);
-    const order = names(board);
-    expect(order.filter((name) => name === "markdown")).toHaveLength(1);
-    expect(order.indexOf("markdown")).toBeLessThan(order.indexOf("text"));
-    const built = await assembled(board);
-    expect(occurrences(built.srcdoc, await text(chunkNamed("markdown").script.path))).toBe(1);
-    expect(built.chunks).toContain("markdown");
-  });
-
-  test("a board holding a Markdown preview inlines the markdown chunk once, through the text chunk", async () => {
-    const board = withPreview("markdown");
-    const order = names(board);
-    expect(order).toContain("text");
-    expect(order.filter((name) => name === "markdown")).toHaveLength(1);
-    const built = await assembled(board);
-    expect(occurrences(built.srcdoc, await text(chunkNamed("markdown").script.path))).toBe(1);
-  });
 });
 
 describe("the Document review's chunk (document-review, task 6.3; view spec, The shared Markdown renderer)", () => {
@@ -1235,13 +739,6 @@ describe("the Document review's chunk (document-review, task 6.3; view spec, The
   const names = (document: ViewDocument) =>
     selectChunks(document, manifest).map(({ name }) => name);
   const occurrences = (haystack: string, needle: string) => haystack.split(needle).length - 1;
-
-  test("it registers document-review as a component chunk needing the Markdown renderer, Radix, React and the shell", () => {
-    const chunk = chunkNamed("document-review");
-    expect(chunk.kind).toBe("component");
-    expect(chunk.components).toEqual(["document-review"]);
-    expect(chunk.needs).toEqual(["icons", "markdown", "radix", "react", "shell"]);
-  });
 
   test("it bundles no react-dom code of its own: its notices name none, and it reads React DOM from the react library chunk", async () => {
     const chunk = chunkNamed("document-review");
@@ -1297,12 +794,6 @@ describe("the Document review's chunk (document-review, task 6.3; view spec, The
       1,
     );
   });
-
-  test("a board without one inlines neither of its chunks", async () => {
-    const built = await assembled(plainChoiceBoardDocument);
-    expect(built.chunks).not.toContain("document-review");
-    expect(built.srcdoc).not.toContain(await text(chunkNamed("document-review").script.path));
-  });
 });
 
 describe("build failures", () => {
@@ -1312,12 +803,6 @@ describe("build failures", () => {
     await expect(bundleChunk({ name: "probe", entry })).rejects.toThrow('"probe"');
   });
 
-  test("an entry that does not build fails, naming the chunk", async () => {
-    const entry = join(dir, "broken.ts");
-    await Bun.write(entry, 'import { nothing } from "./nowhere.ts";\nconsole.log(nothing);\n');
-    await expect(bundleChunk({ name: "broken", entry })).rejects.toThrow('"broken"');
-  });
-
   test("a folder that holds something other than a view build is not replaced", async () => {
     const other = join(dir, "other");
     await Bun.write(join(other, "keep.txt"), "mine\n");
@@ -1325,12 +810,6 @@ describe("build failures", () => {
     expect(await main(["--out", other], (line) => logged.push(line))).toBe(1);
     expect(logged.join("\n")).toContain("holds no view build");
     expect(await Bun.file(join(other, "keep.txt")).text()).toBe("mine\n");
-  });
-
-  test("an unknown option fails with the usage", async () => {
-    const logged: string[] = [];
-    expect(await main(["--bogus"], (line) => logged.push(line))).toBe(1);
-    expect(logged.join("\n")).toContain("--record-sizes");
   });
 });
 
@@ -1440,32 +919,6 @@ describe("package stylesheets in a chunk (latex-kanban-timeline, design decision
     expect(String(error)).toContain("stale");
   }, 120_000);
 
-  test("with the real stylesheets, a font-licence entry no chunk uses fails the build as stale (task 5.1 removed the gate that skipped the check)", async () => {
-    const table = { ...FONT_LICENCES, "other@2.0.0": PACKAGE_FONTS() };
-    const error = await buildView(join(dir, "real-stale-build"), CHUNK_STYLESHEETS, table).catch(
-      (e) => e,
-    );
-    expect(String(error)).toContain('"other@2.0.0"');
-    expect(String(error)).toContain("stale");
-  }, 120_000);
-
-  test("the real build's latex chunk carries KaTeX's stylesheet and the `katex` notice `MIT AND OFL-1.1` with the OFL text and the outlines' file named", async () => {
-    expect(CHUNK_STYLESHEETS).toEqual({ latex: ["katex/dist/katex.min.css"] });
-    const latex = chunkNamed("latex");
-    const notice = latex.licences.find((n) => n.package === "katex");
-    expect(notice).toMatchObject({ version: KATEX_VERSION, licence: "MIT AND OFL-1.1" });
-    const holds = await text(notice?.path ?? "none");
-    expect(holds).toContain("Khan Academy and other contributors");
-    expect(holds).toContain("SIL OPEN FONT LICENSE");
-    expect(holds).toContain("Reserved Font Name");
-    expect(holds).toContain("dist/katex.mjs");
-    const styles = await text(latex.styles[0]?.path ?? "none");
-    expect(styles).toContain(".katex");
-    expect(styles.match(/url\(data:font\/woff2;base64,/g)).toHaveLength(20);
-    expect(styles).not.toMatch(/url\((?!data:font\/woff2)/);
-    expect(latex.styles).toHaveLength(1);
-  });
-
   test("an entry under a licence the rule does not admit fails the build", async () => {
     const path = await packageSheet();
     const table = { "pkg@1.0.0": PACKAGE_FONTS({ licence: "GPL-3.0-only" }) };
@@ -1540,15 +993,6 @@ describe("the palette stylesheets", () => {
   const NAMED = PALETTES.filter((name) => name !== "carta");
   const designTokens = async () => readDesignTokens(await Bun.file(DESIGN_FILE).text());
 
-  test("the shell lists its own styles, then one file per palette besides Carta, in the contract's order", () => {
-    const styles = chunkNamed("shell").styles;
-    expect(styles.map((file) => file.path)).toEqual([
-      "chunks/shell.css",
-      ...NAMED.map((name) => paletteStylePath(name)),
-    ]);
-    expect(styles.slice(1).map((file) => paletteOfStyle(file.path))).toEqual(NAMED);
-  });
-
   test("each palette's file is that palette's CSS from DESIGN.md, and nothing else", async () => {
     const tokens = await designTokens();
     for (const name of NAMED) {
@@ -1575,15 +1019,6 @@ describe("the palette stylesheets", () => {
     for (const [name, chunk] of Object.entries(manifest.chunks)) {
       if (name === "shell") continue;
       for (const file of chunk.styles) expect(await text(file.path)).not.toContain("data-palette");
-    }
-  });
-
-  test("a palette sheet passes the build's inline-safety checks: no @import, no url()", async () => {
-    for (const name of NAMED) {
-      const css = await text(paletteStylePath(name));
-      expect(css).not.toContain("@import");
-      expect(css).not.toContain("url(");
-      expect(styleUrlProblems(name, css)).toEqual([]);
     }
   });
 

@@ -93,26 +93,12 @@ jobs:
             echo "AppleKeyboardUIMode reads '$value', not 2" >&2
             exit 1
           fi
-      # The full set writes this shard's timings to a file of its own (C5); the `timings` job of
-      # e2e.yml merges an engine's shard files. The name has no slash, which artifact names forbid.
-      - id: timings
-        if: ${{ inputs.code && inputs.set == 'full' }}
-        env:
-          ENGINE: ${{ matrix.engine }}
-          SHARD: ${{ matrix.shard }}
-        run: |
-          shard="${SHARD%/*}of${SHARD#*/}"
-          {
-            echo "name=timings-shard-${ENGINE}-${shard}"
-            echo "file=timings-out/${ENGINE}-${shard}.json"
-          } >> "$GITHUB_OUTPUT"
       - name: Browser tests against the built session process
         if: inputs.code
         env:
           ENGINE: ${{ matrix.engine }}
           SHARD: ${{ matrix.shard }}
           SET: ${{ inputs.set }}
-          TIMINGS_FILE: ${{ steps.timings.outputs.file }}
           # The perf bounds are scaled by the runner's factor (harness/perf.ts, ci-e2e-gates).
           ASKBOARD_PERF_RUNNER: ${{ runner.os }}
         # The console and the job summary get the digest (#227 point 2); the full output goes to
@@ -123,10 +109,6 @@ jobs:
           set -- "$@" --rerun-failed 1 --log browser.log
           # A shard of 1/1 is no shard, which the all and perf sets would refuse.
           if [ "$SHARD" != "1/1" ]; then set -- "$@" --shard "$SHARD"; fi
-          if [ -n "$TIMINGS_FILE" ]; then
-            mkdir -p "$(dirname "$TIMINGS_FILE")"
-            set -- "$@" --timings-out "$TIMINGS_FILE"
-          fi
           exec bun packages/view/test/browser/run.ts "$@"
       - name: The full log
         if: ${{ always() && inputs.code }}
@@ -134,11 +116,3 @@ jobs:
           echo "::group::browser.log"
           cat browser.log 2>/dev/null || echo "no log: the run stopped before it started one"
           echo "::endgroup::"
-      - name: Keep this shard's timings
-        if: ${{ inputs.code && inputs.set == 'full' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.timings.outputs.name }}
-          path: ${{ steps.timings.outputs.file }}
-          if-no-files-found: error
-          retention-days: 7
