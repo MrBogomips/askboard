@@ -11,15 +11,15 @@
     "@askboard/compute": "workspace:*",
     "@askboard/contract": "workspace:*",
     "@askboard/view": "workspace:*",
-    "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
+    "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
     "echarts": "6.1.0",
     "katex": "0.19.1",
-    "radix-ui": "1.8.1",
+    "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"
   }
 }
