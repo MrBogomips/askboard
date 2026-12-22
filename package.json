@@ -30,13 +30,13 @@
     "@askboard/contract": "workspace:*",
     "@askboard/server": "workspace:*",
     "@askboard/view": "workspace:*",
-    "@biomejs/biome": "2.6.7",
-    "@modelcontextprotocol/client": "2.4.0",
+    "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/bun": "1.4.4",
     "ajv": "8.20.0",
     "lightningcss": "1.33.0",
-    "playwright": "1.65.0",
-    "typescript": "7.0.2"
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   },
   "volta": {
     "node": "24.22.2"
